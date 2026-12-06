@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تاجرلي — بيع جديد</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#175CD3',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#1246A0',
+        'primary-container': '#EAF2FF',
+        'on-primary-container': '#1246A0',
+        'background': '#F5F7FB',
+        'on-background': '#152238',
+        'surface': '#FFFFFF',
+        'on-surface': '#152238',
+        'surface-variant': '#EDF1F6',
+        'on-surface-variant': '#49586C',
+        'text-secondary': '#5B6A7F',
+        'outline': '#C9D3E0',
+        'outline-strong': '#748297',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4E5',
+        'on-warning-container': '#78350F',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-[136px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Focused Task Header -->
+    <header class="bg-surface border-b border-outline px-gutter-lg py-gutter-md flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../home-dashboard/HomeDashboard.html" aria-label="رجوع" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-md bg-surface-variant text-on-surface">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_forward</span>
+        </a>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">بيع جديد</h1>
+          <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">فاتورة #126 • اليوم</span>
+        </div>
+      </div>
+      <!-- COMPONENT: badge-warning -->
+      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit_note</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">مسودة</span>
+      </span>
+    </header>
+
+    <main class="p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Customer Picker Card -->
+      <section class="bg-surface rounded-lg border border-outline p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">store</span>
+          </div>
+          <div>
+            <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">محلات البركة — الحاج محمود</span>
+            <span class="font-label text-label-sm text-text-secondary tabular-nums" data-design-text-token="label-sm">رصيد سابق عليه: 3,250 ج.م</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <a href="../quick-add-sheets/QuickAddSheets.html" class="px-gutter-sm min-h-[40px] inline-flex items-center rounded-md bg-primary-container text-on-primary-container font-label text-label-sm">+ جديد</a>
+          <button type="button" class="px-gutter-md min-h-[40px] rounded-md bg-surface-variant text-primary font-label text-label-md">تغيير</button>
+        </div>
+      </section>
+
+      <!-- Price Tier Segmented Control -->
+      <section class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">قائمة الأسعار</span>
+        <div class="grid grid-cols-3 gap-gutter-xs bg-surface-variant p-gutter-xs rounded-md">
+          <button type="button" class="min-h-[44px] rounded-DEFAULT bg-primary text-on-primary font-label text-label-md">جملة</button>
+          <button type="button" class="min-h-[44px] rounded-DEFAULT text-on-surface-variant font-label text-label-md">نص جملة</button>
+          <button type="button" class="min-h-[44px] rounded-DEFAULT text-on-surface-variant font-label text-label-md">تجزئة</button>
+        </div>
+      </section>
+
+      <!-- Fast Item Search + Frequent Chips -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-on-surface-variant text-[22px] absolute right-gutter-md pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="أضف صنف بالاسم أو الكود..." class="w-full min-h-[48px] pr-11 pl-gutter-lg rounded-md bg-surface text-on-surface font-body text-body-lg border border-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div class="flex flex-wrap gap-gutter-xs">
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">+ مسحوق 3 كجم</button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline text-on-surface font-label text-label-sm">+ صابون سائل 1 لتر</button>
+          <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline text-on-surface font-label text-label-sm">+ منعم ملابس</button>
+        </div>
+      </section>
+
+      <!-- Invoice Line Items -->
+      <section class="flex flex-col gap-gutter-sm">
+        <article class="bg-surface rounded-lg border border-outline p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">مسحوق غسيل أوتوماتيك 3 كجم</h2>
+              <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">متاح: 24 كرتونة</span>
+            </div>
+            <button type="button" aria-label="حذف الصنف" class="text-danger p-gutter-xs">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm items-center pt-gutter-xs">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">الكمية</span>
+              <input type="number" inputmode="numeric" value="6" class="w-full min-h-[44px] px-gutter-sm rounded-DEFAULT bg-surface-variant text-on-surface font-title text-title-md text-center tabular-nums border border-outline-strong">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">السعر</span>
+              <input type="number" inputmode="decimal" value="440" class="w-full min-h-[44px] px-gutter-sm rounded-DEFAULT bg-surface-variant text-on-surface font-title text-title-md text-center tabular-nums border border-outline-strong">
+            </label>
+            <div class="text-left">
+              <span class="font-label text-label-sm text-text-secondary block" data-design-text-token="label-sm">المجموع</span>
+              <span class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">2,640 ج.م</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-surface rounded-lg border border-outline p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">صابون سائل للأطباق 1 لتر</h2>
+              <span class="font-label text-label-sm text-warning" data-design-text-token="label-sm">متاح: 3 كراتين</span>
+            </div>
+            <button type="button" aria-label="حذف الصنف" class="text-danger p-gutter-xs">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm items-center pt-gutter-xs">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">الكمية</span>
+              <input type="number" inputmode="numeric" value="2" class="w-full min-h-[44px] px-gutter-sm rounded-DEFAULT bg-surface-variant text-on-surface font-title text-title-md text-center tabular-nums border border-outline-strong">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">السعر</span>
+              <input type="number" inputmode="decimal" value="210" class="w-full min-h-[44px] px-gutter-sm rounded-DEFAULT bg-surface-variant text-on-surface font-title text-title-md text-center tabular-nums border border-outline-strong">
+            </label>
+            <div class="text-left">
+              <span class="font-label text-label-sm text-text-secondary block" data-design-text-token="label-sm">المجموع</span>
+              <span class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">420 ج.م</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Expanded Discount Card (Fixed or %) -->
+        <section class="bg-surface rounded-lg border border-outline p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">خصم على الفاتورة</span>
+            <div class="grid grid-cols-2 gap-gutter-xs bg-surface-variant p-gutter-xs rounded-DEFAULT">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm">ج.م</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant font-label text-label-sm">%</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <input type="number" inputmode="decimal" value="60" class="w-32 min-h-[44px] px-gutter-md rounded-DEFAULT bg-surface-variant text-on-surface font-title text-title-md text-center tabular-nums border border-outline-strong">
+            <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">الصافي بعد الخصم: 3,000 ج.م</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- Payment Mode -->
+      <section class="bg-surface rounded-lg border border-outline p-gutter-md flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">طريقة الدفع</span>
+        <div class="grid grid-cols-3 gap-gutter-xs bg-surface-variant p-gutter-xs rounded-md">
+          <button type="button" class="min-h-[44px] rounded-DEFAULT text-on-surface-variant font-label text-label-md">كاش</button>
+          <button type="button" class="min-h-[44px] rounded-DEFAULT text-on-surface-variant font-label text-label-md">آجل</button>
+          <button type="button" class="min-h-[44px] rounded-DEFAULT bg-primary text-on-primary font-label text-label-md">دفع جزء</button>
+        </div>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">دفع كام دلوقتي؟ (ج.م)</span>
+          <input type="number" inputmode="decimal" value="1500" class="w-full min-h-[52px] px-gutter-lg rounded-md bg-surface text-on-surface font-title text-title-lg tabular-nums border border-outline-strong focus:border-primary">
+        </label>
+      </section>
+    </main>
+
+    <!-- Sticky Save Summary Bar -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-[390px] mx-auto bg-surface border-t border-outline p-gutter-md flex flex-col gap-gutter-sm z-30">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-danger block tabular-nums" data-design-text-token="label-sm">المتبقي من الفاتورة: 1,500 ج.م</span>
+          <span class="font-label text-label-sm text-text-secondary block tabular-nums" data-design-text-token="label-sm">إجمالي عليه بعد البيع: 4,750 ج.م</span>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">3,000 ج.م</span>
+      </div>
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl rounded-md bg-primary text-on-primary hover:bg-primary-pressed">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">حفظ الفاتورة</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تاجرلي — التفعيل والدخول</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#175CD3',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#1246A0',
+        'primary-container': '#EAF2FF',
+        'on-primary-container': '#1246A0',
+        'background': '#F5F7FB',
+        'on-background': '#152238',
+        'surface': '#FFFFFF',
+        'on-surface': '#152238',
+        'surface-variant': '#EDF1F6',
+        'on-surface-variant': '#49586C',
+        'text-secondary': '#5B6A7F',
+        'outline': '#C9D3E0',
+        'outline-strong': '#748297',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4E5',
+        'on-warning-container': '#78350F',
+        'danger': '#B91C1C',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="pt-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">storefront</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">تفعيل تاجرلي</h1>
+          <p class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">مرة واحدة فقط على هذا الهاتف</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">أوفلاين</span>
+      </span>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg my-auto py-gutter-lg">
+      <section class="bg-surface rounded-lg border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">1. كود الجهاز الخاص بك</span>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">أرسله للدعم الفني</span>
+        </div>
+        <div class="bg-surface-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <span class="font-title text-title-lg text-on-surface tabular-nums" dir="ltr" data-design-text-token="title-lg">TGR-8492-EG</span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface border border-outline text-primary min-h-[40px]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">نسخ</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="bg-surface rounded-lg border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">2. اسم النشاط أو المندوب</span>
+          <input type="text" value="تاجر الشرق للتوزيع" placeholder="مثال: مكتب النور للتوزيع" class="w-full min-h-[52px] px-gutter-lg rounded-md bg-surface text-on-surface font-body text-body-lg border border-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-container">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">3. كود التفعيل</span>
+            <button type="button" class="font-label text-label-sm text-primary">لصق من الحافظة</button>
+          </div>
+          <input type="text" dir="ltr" value="ACT-9921-4088-K2" placeholder="الصق كود التفعيل هنا..." class="w-full min-h-[52px] px-gutter-lg rounded-md bg-surface text-on-surface font-title text-title-md tabular-nums border border-outline-strong focus:border-primary focus:ring-2 focus:ring-primary-container">
+        </label>
+
+        <div class="bg-surface-variant rounded-md p-gutter-md flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            العملة الافتراضية: الجنيه المصري (ج.م) — المخزن: العربية.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-gutter-md pb-gutter-md">
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary hover:bg-primary-pressed transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">تفعيل وبدء العمل</span>
+      </button>
+
+      <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restore</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">استعادة نسخة احتياطية سابقة</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

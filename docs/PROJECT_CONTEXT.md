@@ -1,0 +1,53 @@
+# Tagerly project context
+
+**Snapshot:** 6 December 2026. **Phase:** technical foundation documentation complete; application implementation has not started.
+
+## Current repository state
+
+The workspace contains only written requirements and Stitch reference material:
+
+- `docs/AGENT_TECHNICAL_FOUNDATION_PROMPT.md`
+- `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md`
+- `docs/BUSINESS_REQUIREMENTS.md`
+- `docs/DESIGN_SYSTEM.md`
+- `docs/USER_FLOWS.md`
+- `docs/UX_SCREEN_SPECIFICATIONS.md`
+- `design/stitch/` with seven Markdown references and 23 static `code.html` exports
+
+There is no `lib/`, `test/`, `integration_test/`, `pubspec.yaml`, Android project, or existing `AGENTS.md` before this phase. The workspace is not a Git repository, so Git history/diff status is unavailable. No Flutter, Dart, Android Debug Bridge, or Java executable was available on PATH. No dependency was installed and no application source was changed.
+
+## Product scope
+
+Tagerly is a generic commercial sales/distribution, vehicle-inventory and accounts app. It is Android-first, offline-first and usable without a server, login or Google services. The first user records purchases, sales, collections, supplier payments, returns, expenses and stock/cash counts from one phone. Each real operation is one user save; internal inventory, party, cash, ledger and projection effects are automatic and atomic.
+
+The first release is not a tax/e-invoicing system, ERP, cloud sync product, GPS/route tracker or multi-user/multi-branch platform. Windows remains an architectural seam, not a delivery target.
+
+## Source hierarchy
+
+1. Confirmed business requirements and data-integrity rules in `BUSINESS_REQUIREMENTS.md`.
+2. Approved owner decisions for the open Q items in that document.
+3. The validated portions of `FLUTTER_ARCHITECTURE_AND_REUSE.md`.
+4. UX and design-system proposals in the docs, validated by field testing later.
+5. Stitch exports as visual references only.
+
+The four duplicated Stitch Markdown files for business requirements, design system, user flows and screen specifications are byte-identical to their `docs/` counterparts. The three additional Stitch Markdown files add a visual/UX coverage handoff and are advisory. Their Q numbering collides with the BR Q numbering; the BR IDs remain authoritative.
+
+## Baseline decisions validated for implementation planning
+
+- Feature-first modular monolith, not a package-per-feature or microservice system.
+- Flutter/Dart, Material 3, Riverpod, GoRouter and Drift/SQLite, subject to toolchain and encryption verification.
+- Arabic RTL, generated localization, local licensed font, central formatting/parsing and directional layout.
+- One managed database lifetime, atomic business commands, canonical history plus rebuildable projections, stable operation keys and keyset-paged long history.
+- No UI access to DAOs or posted-money calculations; no manual posting, hidden stock receipt, destructive delete or fabricated success.
+- A small internal component showcase and representative tests are planned after implementation approval; they are not production navigation or financial demo data.
+
+## Open decision register
+
+The following BR Q IDs are still open and must not be resolved by implementation: Q-01 ownership/consignment, Q-02 supplier payment versus remittance, Q-03 supplier-return valuation, Q-04 later supplier-discount treatment, Q-05 FIFO versus moving-average costing, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 anonymous cash sales/advances/negative cash, Q-09 tax requirements, Q-10 mandatory party details, Q-11 opening-balance directions, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 supplier/warehouse multiplicity.
+
+The affected slices and gates are listed in `docs/TECHNICAL_FOUNDATION_GATES.md`. Do not reuse the Stitch coverage document's Q-01–Q-09 labels as new requirements.
+
+## Stitch advisory status
+
+The 23 HTML exports were inspected only for the visual direction: Arabic RTL, light Material-like surfaces, Cairo typography, blue primary action, large touch targets, concise labels, focused editors and four-tab navigation. They remain static visual references; they are not a runtime, performance proof, data model, route contract or accounting authority. Their CDN Tailwind/font references reinforce the need to bundle and verify local assets for the eventual Flutter app.
+
