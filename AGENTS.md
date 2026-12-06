@@ -1,0 +1,61 @@
+# Tagerly agent rules
+
+These rules apply to all future work in this repository. This file is persistent guidance, not an implementation plan.
+
+## Authority and scope
+
+- The current product is Tagerly / تاجرلي, an Arabic-first, offline Android sales, inventory and accounts app for one phone. Windows, sync, cloud, multi-user and multi-branch work are future considerations only.
+- Read `docs/PROJECT_CONTEXT.md` first, then the requirement documents it identifies. `docs/BUSINESS_REQUIREMENTS.md` is the business source of truth; `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md` is the proposed engineering contract; `docs/DESIGN_SYSTEM.md`, `docs/USER_FLOWS.md` and `docs/UX_SCREEN_SPECIFICATIONS.md` describe the proposed UX.
+- Resolve conflicts in this order: data and financial integrity, confirmed business requirements, simple real-world workflow, measured performance, optional features, then visual references.
+- `design/stitch/` is advisory visual material only. Do not copy HTML/Tailwind, repair its routes, treat static values as live behavior, or infer financial policy from a mockup. The Stitch Q labels do not override the BR Q IDs.
+- Preserve open BR Q/BD decisions. Never silently turn an assumption into a financial rule. If a decision affects only one slice, gate that slice rather than stopping unrelated foundation work.
+
+## Phase and change discipline
+
+- The technical-foundation phase is documentation-only until the owner approves the next milestone. Do not run `flutter create`, add dependencies, modify production source, build the full app, commit, or claim test success during that phase.
+- Before changing a document, preserve confirmed requirements and record the reason and affected IDs. Keep one authoritative location for each rule; cross-reference instead of duplicating long policy text.
+- Do not create empty module trees or speculative abstractions. Add a package only for a documented need, with compatibility and license evidence.
+- Never delete posted business data or rewrite Git history. Treat existing user changes as owned by the user.
+
+## Architecture and dependency direction
+
+- Use a feature-first modular Flutter monolith: `app`, `core`, `design_system`, `l10n`, `data`, `business`, `features`, and `services`. Grow the tree only as code requires it.
+- Keep dependencies flowing inward: app composition → features/controllers → business commands or read repositories → data repositories/DAOs → Drift/SQLite. `design_system` depends on Flutter/theme primitives only; it never imports features, business, repositories or SQL.
+- Use Riverpod for dependency composition and focused UI state, one centralized GoRouter registry, and one managed Drift database lifetime. Do not add Bloc/GetX/Provider, a second ORM, a service locator, an event bus, a backend, generic base repositories, giant base screens, or use-case classes for trivial queries.
+- Screens do not access DAOs, generated Drift rows, platform plugins or financial formulas. Project data into UI read models where that protects boundaries. Business code is pure Dart where possible and has no `BuildContext`, widgets or localized strings.
+- One business command owns one durable transaction and all related writes. DAOs used by it participate in the same transaction/connection; repositories must not commit parts independently.
+
+## UX and reusable design system
+
+- Arabic RTL is the first experience. Use generated ARB localization, `EdgeInsetsDirectional`/directional alignment, bidi-safe codes and phone numbers, and short Egyptian-friendly operational copy. Never put user-facing strings in business services.
+- Use Material 3 with centralized tokens and theme extensions where needed: primary `#175CD3`, light surfaces, 4/8/12/16/20/24/32 spacing, 8/12/16 radii, 48dp minimum touch targets, and a 52dp primary CTA. Bundle a locally licensed Cairo font only after license verification; no remote fonts/assets in core workflows.
+- Reuse real components: app shell, buttons, fields, money/quantity inputs, pickers, invoice lines/summary, ledger/count rows, paged lists, empty/loading/error states and feedback. Prefer native Material widgets and callbacks over wrappers around every primitive.
+- Keep editors focused and one-handed: direct quantity entry, visible defaults, optional fields collapsed, keyboard-safe sticky save, draft preservation, no routine confirmation and no fake success. Status always has text and an icon, never color alone. Test 320/360/412 logical pixels and up to 200% text scale.
+- Do not make a universal mega-form with sale/purchase/return flags. Share identical behavior; keep legitimate business differences explicit in the owning feature.
+
+## Financial and data invariants
+
+- Store money as integer minor units. Store quantities and unit costs using an explicit fixed-point/exact representation with checked bounds and documented rounding/allocation. Never use `double` as financial truth.
+- A sale, purchase, collection, supplier payment, return, expense or approved correction is one user save with atomic document, lines, stock movement, party balance, cash, ledger and affected projections. No manual posting, hidden stock receipt, duplicate effect or partial success.
+- Maintain canonical immutable documents/ledger history plus rebuildable balance and report projections in the same transaction. Enforce foreign keys, unique document/operation keys, stable IDs, historical prices/costs and audit links. Resolve retry or unknown-result saves by operation ID before allowing a retry.
+- A count stores an immutable expected/actual snapshot; blank is not zero. Saving a count does not silently adjust stock or cash. Adjustments are explicit, stale snapshots are detected, and the original count remains linked. Corrections reverse/link history rather than deleting it.
+- Do not invent costing, ownership, supplier discount, return valuation, shortage liability, advance, negative-cash or tax behavior. Map work to the approved BR Q decision before implementing the affected command.
+
+## Performance and reliability
+
+- Query only visible/needed data. Use real indexes, query plans, normalized Arabic search keys, keyset pagination with a stable tie-breaker, bounded caches and lazy lists. Never load or sum all history on the UI isolate or reset history annually.
+- Keep database and heavy export, backup, report and crypto work off the UI isolate where measurement supports it. Bound concurrency and chunks; prioritize financial saves; do not add artificial delays or hide failures.
+- Treat BR P95 numbers as targets until measured on agreed release/profile hardware, with encrypted DB and representative 1/5/10/15-year fixtures. The ten-year fixture is 547,500 sale documents and 2,737,500 five-line items before other records. Report actuals separately from targets.
+- Preserve drafts on failure, distinguish pending from durable success, and never create a fresh empty database after migration, corruption or low-storage failure.
+
+## Tests, migrations, security and release
+
+- For each slice run the available `dart format`, `flutter analyze`, `flutter test` and relevant integration tests; record unavailable commands and actual measurements. Test exact arithmetic, transaction rollback/idempotency, projections, corrections, migrations, RTL components, keyboard/overflow, accessibility, paging and interruption.
+- Use real SQLite integration tests, encrypted release-device checks, migration fixtures from every supported version, backup/restore verification and update-over-existing-APK tests before live data. Use mock repositories only for dev/test; never show fabricated success in production UI.
+- Enable and test SQLite foreign keys, durable transaction settings, WAL/encryption compatibility and safe backups before storing real financial data. A raw DB copy that ignores WAL is not a backup.
+- Keep signing keys, license private keys, recovery secrets and customer data out of source control, logs and unprotected temporary files. License failure must not erase data; restore must not silently move a device license.
+
+## Review checklist
+
+For every screen, command or PR, identify the BR/UF/S IDs, reuse opportunities, open decisions, import direction, transaction boundary, retry behavior, visible-data query scope, small-screen/RTL/large-text states, and tests actually run. Update the relevant documentation and status when an assumption or measured result changes.
+
