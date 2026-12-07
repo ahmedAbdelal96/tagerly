@@ -5,6 +5,7 @@ import '../../core/money/invoice_discount.dart';
 import '../../core/money/money.dart';
 import '../../core/money/moving_weighted_average.dart';
 import '../database/app_database.dart';
+import 'report_projection_repository.dart';
 import 'sale_posting_contracts.dart';
 
 /// Atomic production boundary for sales, customer collections and their
@@ -780,8 +781,13 @@ final class SalePostingRepository {
         );
   }
 
-  Future<void> _commitReceipt(String operationId, int epoch, int documentId) {
-    return (db.update(
+  Future<void> _commitReceipt(
+    String operationId,
+    int epoch,
+    int documentId,
+  ) async {
+    await ReportProjectionRepository.applyDocument(db, documentId);
+    await (db.update(
       db.operationReceipts,
     )..where((t) => t.operationId.equals(operationId))).write(
       OperationReceiptsCompanion(

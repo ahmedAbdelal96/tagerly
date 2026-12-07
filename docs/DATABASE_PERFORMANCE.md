@@ -170,6 +170,23 @@ is not part of the Phase 3.6.1 contract and was not claimed or benchmarked.
 These are encrypted Windows measurements only; Android encryption, TLS and
 release-device performance remain blockers.
 
+Phase 3.7 adds the daily financial summary primary-key range, product-profit
+source indexes and expense date/category access paths. On an encrypted Windows
+host using chacha20, a representative fixture of 20 products, 20 purchases,
+35 sales and 20 expenses measured 30 warm samples after five warmups:
+
+| Read | P95 |
+|---|---:|
+| Profit report from daily projection | 0.421 ms |
+| Product profit page (20 rows) | 1.244 ms |
+| Expense history page (20 rows) | 0.415 ms |
+
+The profit-report plan used `financial_daily_summaries`' integer primary-key
+range (`business_date>? AND business_date<?`). The encrypted file was 475,136
+bytes after a WAL truncate and WAL was 0 bytes. The benchmark emitted cipher
+`chacha20` and schema v8. These are Windows host measurements only; they do not
+claim Android P95, RSS, startup or frame performance.
+
 ## 8. Performance regression gates
 
 - Every vertical slice adds query-plan tests for its visible read shapes and a transaction timing sample.

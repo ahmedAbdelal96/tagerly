@@ -1,6 +1,6 @@
 # Tagerly project context
 
-**Snapshot:** 7 December 2026. **Phase:** Phase 3.6.1 stock/cash reconciliation adjustments completed locally. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; corrections, full reports, backup/restore and Android release acceptance remain gated.
+**Snapshot:** 7 December 2026. **Phase:** Phase 3.7 expenses, reports and profit completed locally. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; corrections, later rebates, backup/restore and Android release acceptance remain gated.
 
 ## Current repository state
 
@@ -17,9 +17,12 @@ stock pools and MWA costing, supplier/customer/cash/journal projections,
 master-data contracts, bounded read pages, migration support and rebuildable
 latest-price projection behavior. Corrections remain fail-closed and advanced
 variance/damaged-goods policies remain out of scope. Phase 3.6 adds bounded
-positive-stock and inline zero-stock reads, immutable blank-vs-zero snapshots,
-stale protection, explicit zero-variance confirmation and approved atomic
-stock/cash variance posting. Unsupported surplus valuation still fails closed.
+ positive-stock and inline zero-stock reads, immutable blank-vs-zero snapshots,
+ stale protection, explicit zero-variance confirmation and approved atomic
+ stock/cash variance posting. Phase 3.7 adds atomic trader operating expenses,
+ owner withdrawals, category snapshots, exact daily report projections,
+ historical product profit and bounded report reads. Unsupported later rebates,
+ corrections and surplus valuation still fail closed.
 
 ## Product scope
 
@@ -53,7 +56,7 @@ The four duplicated Stitch Markdown files for business requirements, design syst
 
 ## Open decision register
 
-The following BR Q IDs remain open or partially resolved as recorded: Q-02 exceptional remittance, Q-03 supplier-return valuation variance, Q-04 later supplier-discount treatment, Q-06 exceptional shortage responsibility beyond the approved trader variance account, Q-07 expense responsibility/classification, Q-08 damaged/exceptional customer returns, Q-09 tax requirements, Q-10 mandatory party details, Q-11 party opening offsets, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 multi-location UX. Q-01 and Q-05 plus the approved Phase 3.4 sale/collection, safe Phase 3.5 return, Phase 3.6 reconciliation and Phase 3.6.1 adjustment boundaries are implemented; see `docs/BUSINESS_DECISIONS.md`.
+The following BR Q IDs remain open or partially resolved as recorded: Q-02 exceptional remittance, Q-03 supplier-return valuation variance, Q-04 later supplier-discount treatment, Q-06 exceptional shortage responsibility beyond the approved trader variance account, Q-08 damaged/exceptional customer returns, Q-09 tax requirements, Q-10 mandatory party details, Q-11 party opening offsets, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 multi-location UX. Q-01 and Q-05 plus the approved Phase 3.4 sale/collection, safe Phase 3.5 return, Phase 3.6 reconciliation, Phase 3.6.1 adjustment and Phase 3.7 expense/reporting boundaries are implemented; see `docs/BUSINESS_DECISIONS.md`.
 
 The affected slices and gates are listed in `docs/TECHNICAL_FOUNDATION_GATES.md`. Do not reuse the Stitch coverage document's Q-01–Q-09 labels as new requirements.
 

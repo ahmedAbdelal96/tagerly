@@ -321,13 +321,13 @@ class FinancialDocuments extends Table {
 
   @override
   List<String> get customConstraints => [
-    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment'))",
+    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment', 'expense', 'owner_withdrawal'))",
     'CHECK (gross_total_minor >= 0)',
     'CHECK (discount_total_minor >= 0)',
     'CHECK (net_total_minor >= 0)',
     'CHECK (paid_total_minor >= 0)',
     'CHECK (discount_total_minor <= gross_total_minor)',
-    "CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
+    "CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment', 'expense', 'owner_withdrawal') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
     "CHECK (document_type IN ('sale', 'customer_collection') OR paid_total_minor <= net_total_minor)",
     "CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor)",
     'CHECK (posting_sequence > 0)',
@@ -336,6 +336,10 @@ class FinancialDocuments extends Table {
 
 /// Historical purchase line facts, including the entered unit and bonus.
 @TableIndex(name: 'idx_purchase_lines_product', columns: {#productId, #id})
+@TableIndex(
+  name: 'idx_purchase_lines_document_product',
+  columns: {#documentId, #productId, #id},
+)
 class PurchaseLines extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId => integer().references(FinancialDocuments, #id)();
@@ -372,6 +376,10 @@ class PurchaseLines extends Table {
 
 /// Immutable historical sales facts, including resolved price and COGS.
 @TableIndex(name: 'idx_sale_lines_product', columns: {#productId, #id})
+@TableIndex(
+  name: 'idx_sale_lines_document_product',
+  columns: {#documentId, #productId, #id},
+)
 class SaleLines extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId => integer().references(FinancialDocuments, #id)();
@@ -710,6 +718,137 @@ class CashBalances extends Table {
   List<String> get customConstraints => ['CHECK (balance_minor >= 0)'];
 }
 
+/// Stable expense categories. Renaming never changes historical snapshots.
+@TableIndex(
+  name: 'idx_expense_categories_active_name',
+  columns: {#active, #normalizedName, #id},
+)
+class ExpenseCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text().unique()();
+  TextColumn get name => text()();
+  TextColumn get normalizedName => text()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  BoolColumn get isSystem => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (length(trim(code)) > 0)',
+    'CHECK (length(trim(name)) > 0)',
+  ];
+}
+
+/// Immutable business expense fact linked to one posted expense document.
+@TableIndex(
+  name: 'idx_expense_entries_date_category',
+  columns: {#businessDate, #categoryId, #id},
+)
+class ExpenseEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().unique().references(FinancialDocuments, #id)();
+  IntColumn get categoryId => integer().references(ExpenseCategories, #id)();
+  TextColumn get categoryCodeSnapshot => text()();
+  TextColumn get categoryNameSnapshot => text()();
+  TextColumn get cashboxCode => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text()();
+  IntColumn get businessDate => integer()();
+  IntColumn get effectiveAtEpoch => integer()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (amount_minor > 0)',
+    'CHECK (length(trim(category_code_snapshot)) > 0)',
+    'CHECK (length(trim(category_name_snapshot)) > 0)',
+  ];
+}
+
+/// Immutable owner withdrawal fact. It is cash/equity movement, not expense.
+@TableIndex(name: 'idx_owner_withdrawals_date', columns: {#businessDate, #id})
+class OwnerWithdrawals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().unique().references(FinancialDocuments, #id)();
+  TextColumn get cashboxCode => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text()();
+  IntColumn get businessDate => integer()();
+  IntColumn get effectiveAtEpoch => integer()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => ['CHECK (amount_minor > 0)'];
+}
+
+/// Rebuildable exact daily contributions used by dashboard and profit reports.
+class FinancialDailySummaries extends Table {
+  IntColumn get businessDate => integer()();
+  IntColumn get grossSalesMinor => integer().withDefault(const Constant(0))();
+  IntColumn get salesDiscountMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get salesReturnMinor => integer().withDefault(const Constant(0))();
+  IntColumn get netCogsMinor => integer().withDefault(const Constant(0))();
+  IntColumn get cogsReversedMinor => integer().withDefault(const Constant(0))();
+  IntColumn get purchaseNetMinor => integer().withDefault(const Constant(0))();
+  IntColumn get purchaseReturnSettlementMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get salesCashInflowMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get customerCollectionMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get purchaseCashOutflowMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get supplierPaymentMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get saleReturnCashRefundMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get purchaseReturnCashRefundMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get cashFundingMinor => integer().withDefault(const Constant(0))();
+  IntColumn get businessExpenseMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get ownerWithdrawalMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get stockShortageMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get stockSurplusMinor => integer().withDefault(const Constant(0))();
+  IntColumn get cashShortageMinor => integer().withDefault(const Constant(0))();
+  IntColumn get cashSurplusMinor => integer().withDefault(const Constant(0))();
+  IntColumn get updatedAtEpoch => integer()();
+
+  @override
+  Set<Column> get primaryKey => {businessDate};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (gross_sales_minor >= 0)',
+    'CHECK (sales_discount_minor >= 0)',
+    'CHECK (sales_return_minor >= 0)',
+    'CHECK (net_cogs_minor >= 0)',
+    'CHECK (cogs_reversed_minor >= 0)',
+    'CHECK (purchase_net_minor >= 0)',
+    'CHECK (purchase_return_settlement_minor >= 0)',
+    'CHECK (sales_cash_inflow_minor >= 0)',
+    'CHECK (customer_collection_minor >= 0)',
+    'CHECK (purchase_cash_outflow_minor >= 0)',
+    'CHECK (supplier_payment_minor >= 0)',
+    'CHECK (sale_return_cash_refund_minor >= 0)',
+    'CHECK (purchase_return_cash_refund_minor >= 0)',
+    'CHECK (cash_funding_minor >= 0)',
+    'CHECK (business_expense_minor >= 0)',
+    'CHECK (owner_withdrawal_minor >= 0)',
+    'CHECK (stock_shortage_minor >= 0)',
+    'CHECK (stock_surplus_minor >= 0)',
+    'CHECK (cash_shortage_minor >= 0)',
+    'CHECK (cash_surplus_minor >= 0)',
+  ];
+}
+
 /// One internally balanced journal posting per financial document.
 class JournalEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -739,7 +878,7 @@ class JournalLines extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE (journal_entry_id, line_number)',
-    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs', 'stock_shortage_expense', 'stock_surplus_adjustment', 'cash_shortage_variance', 'cash_surplus_variance'))",
+    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs', 'stock_shortage_expense', 'stock_surplus_adjustment', 'cash_shortage_variance', 'cash_surplus_variance', 'business_expense', 'owner_withdrawal'))",
     'CHECK (debit_minor >= 0)',
     'CHECK (credit_minor >= 0)',
     'CHECK ((debit_minor = 0) != (credit_minor = 0))',
@@ -816,6 +955,10 @@ class PriceListEntries extends Table {
     CustomerEntries,
     StockReconciliationLines,
     CashReconciliations,
+    ExpenseCategories,
+    ExpenseEntries,
+    OwnerWithdrawals,
+    FinancialDailySummaries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -864,7 +1007,7 @@ class AppDatabase extends _$AppDatabase {
   final bool isEncrypted;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -874,6 +1017,17 @@ class AppDatabase extends _$AppDatabase {
         'CREATE UNIQUE INDEX idx_product_units_one_base '
         'ON product_units(product_id) WHERE is_base = 1;',
       );
+      await customStatement('''
+        INSERT INTO expense_categories
+          (code, name, normalized_name, active, is_system, created_at_epoch)
+        VALUES
+          ('fuel', 'Fuel', 'fuel', 1, 1, 0),
+          ('transport_loading', 'Transport and loading', 'transport and loading', 1, 1, 0),
+          ('vehicle_maintenance', 'Vehicle maintenance', 'vehicle maintenance', 1, 1, 0),
+          ('work_meals', 'Work meals', 'work meals', 1, 1, 0),
+          ('communications', 'Communications', 'communications', 1, 1, 0),
+          ('other', 'Other', 'other', 1, 1, 0);
+      ''');
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -893,6 +1047,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await _migrateToVersion7();
+      }
+      if (from < 8) {
+        await _migrateToVersion8();
       }
     },
     beforeOpen: (details) async {
@@ -1547,6 +1704,8 @@ class AppDatabase extends _$AppDatabase {
       CREATE INDEX idx_financial_documents_history ON financial_documents(effective_at_epoch, posting_sequence, id);
       CREATE INDEX idx_financial_documents_supplier_history ON financial_documents(supplier_id, effective_at_epoch, posting_sequence, id);
       CREATE INDEX idx_financial_documents_customer_history ON financial_documents(customer_id, effective_at_epoch, posting_sequence, id);
+      CREATE INDEX idx_purchase_lines_document_product ON purchase_lines(document_id, product_id, id);
+      CREATE INDEX idx_sale_lines_document_product ON sale_lines(document_id, product_id, id);
     ''');
     await customStatement('''
       CREATE INDEX idx_stock_balances_location_quantity
@@ -1699,6 +1858,217 @@ class AppDatabase extends _$AppDatabase {
         ADD COLUMN adjustment_journal_entry_id INTEGER REFERENCES journal_entries(id);
     ''');
     await customStatement('PRAGMA foreign_keys = ON;');
+  }
+
+  Future<void> _migrateToVersion8() async {
+    await customStatement('PRAGMA foreign_keys = OFF;');
+    await customStatement('''
+      CREATE TABLE financial_documents_v8 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        external_id TEXT NOT NULL UNIQUE,
+        operation_id TEXT NOT NULL UNIQUE REFERENCES operation_receipts(operation_id),
+        document_type TEXT NOT NULL,
+        supplier_id INTEGER REFERENCES catalog_parties(id),
+        customer_id INTEGER REFERENCES catalog_parties(id),
+        location_id INTEGER REFERENCES catalog_stock_locations(id),
+        cashbox_code TEXT,
+        currency_code TEXT NOT NULL,
+        business_date INTEGER NOT NULL,
+        effective_at_epoch INTEGER NOT NULL,
+        posting_sequence INTEGER NOT NULL,
+        gross_total_minor INTEGER NOT NULL,
+        discount_total_minor INTEGER NOT NULL,
+        net_total_minor INTEGER NOT NULL,
+        paid_total_minor INTEGER NOT NULL,
+        created_at_epoch INTEGER NOT NULL,
+        posted_at_epoch INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment', 'expense', 'owner_withdrawal')),
+        CHECK (gross_total_minor >= 0), CHECK (discount_total_minor >= 0),
+        CHECK (net_total_minor >= 0), CHECK (paid_total_minor >= 0),
+        CHECK (discount_total_minor <= gross_total_minor),
+        CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment', 'expense', 'owner_withdrawal') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor)),
+        CHECK (document_type IN ('sale', 'customer_collection') OR paid_total_minor <= net_total_minor),
+        CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor),
+        CHECK (posting_sequence > 0)
+      );
+      INSERT INTO financial_documents_v8 SELECT * FROM financial_documents;
+      DROP TABLE financial_documents;
+      ALTER TABLE financial_documents_v8 RENAME TO financial_documents;
+      CREATE INDEX idx_financial_documents_history ON financial_documents(effective_at_epoch, posting_sequence, id);
+      CREATE INDEX idx_financial_documents_supplier_history ON financial_documents(supplier_id, effective_at_epoch, posting_sequence, id);
+      CREATE INDEX idx_financial_documents_customer_history ON financial_documents(customer_id, effective_at_epoch, posting_sequence, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE journal_lines_v8 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journal_entry_id INTEGER NOT NULL REFERENCES journal_entries(id),
+        line_number INTEGER NOT NULL,
+        account_role TEXT NOT NULL,
+        party_id INTEGER REFERENCES catalog_parties(id),
+        debit_minor INTEGER NOT NULL,
+        credit_minor INTEGER NOT NULL,
+        UNIQUE (journal_entry_id, line_number),
+        CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs', 'stock_shortage_expense', 'stock_surplus_adjustment', 'cash_shortage_variance', 'cash_surplus_variance', 'business_expense', 'owner_withdrawal')),
+        CHECK (debit_minor >= 0), CHECK (credit_minor >= 0),
+        CHECK ((debit_minor = 0) != (credit_minor = 0))
+      );
+      INSERT INTO journal_lines_v8 SELECT * FROM journal_lines;
+      DROP TABLE journal_lines;
+      ALTER TABLE journal_lines_v8 RENAME TO journal_lines;
+    ''');
+    await customStatement('''
+      CREATE TABLE expense_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        code TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        is_system INTEGER NOT NULL DEFAULT 0,
+        created_at_epoch INTEGER NOT NULL,
+        CHECK (length(trim(code)) > 0), CHECK (length(trim(name)) > 0)
+      );
+      CREATE INDEX idx_expense_categories_active_name
+        ON expense_categories(active, normalized_name, id);
+      INSERT INTO expense_categories (code, name, normalized_name, active, is_system, created_at_epoch)
+      VALUES
+        ('fuel', 'Fuel', 'fuel', 1, 1, 0),
+        ('transport_loading', 'Transport and loading', 'transport and loading', 1, 1, 0),
+        ('vehicle_maintenance', 'Vehicle maintenance', 'vehicle maintenance', 1, 1, 0),
+        ('work_meals', 'Work meals', 'work meals', 1, 1, 0),
+        ('communications', 'Communications', 'communications', 1, 1, 0),
+        ('other', 'Other', 'other', 1, 1, 0);
+    ''');
+    await customStatement('''
+      CREATE TABLE expense_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL UNIQUE REFERENCES financial_documents(id),
+        category_id INTEGER NOT NULL REFERENCES expense_categories(id),
+        category_code_snapshot TEXT NOT NULL,
+        category_name_snapshot TEXT NOT NULL,
+        cashbox_code TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        currency_code TEXT NOT NULL,
+        business_date INTEGER NOT NULL,
+        effective_at_epoch INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at_epoch INTEGER NOT NULL,
+        CHECK (amount_minor > 0),
+        CHECK (length(trim(category_code_snapshot)) > 0),
+        CHECK (length(trim(category_name_snapshot)) > 0)
+      );
+      CREATE INDEX idx_expense_entries_date_category
+        ON expense_entries(business_date, category_id, id);
+      CREATE TABLE owner_withdrawals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL UNIQUE REFERENCES financial_documents(id),
+        cashbox_code TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        currency_code TEXT NOT NULL,
+        business_date INTEGER NOT NULL,
+        effective_at_epoch INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at_epoch INTEGER NOT NULL,
+        CHECK (amount_minor > 0)
+      );
+      CREATE INDEX idx_owner_withdrawals_date
+        ON owner_withdrawals(business_date, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE financial_daily_summaries (
+        business_date INTEGER PRIMARY KEY,
+        gross_sales_minor INTEGER NOT NULL DEFAULT 0,
+        sales_discount_minor INTEGER NOT NULL DEFAULT 0,
+        sales_return_minor INTEGER NOT NULL DEFAULT 0,
+        net_cogs_minor INTEGER NOT NULL DEFAULT 0,
+        cogs_reversed_minor INTEGER NOT NULL DEFAULT 0,
+        purchase_net_minor INTEGER NOT NULL DEFAULT 0,
+        purchase_return_settlement_minor INTEGER NOT NULL DEFAULT 0,
+        sales_cash_inflow_minor INTEGER NOT NULL DEFAULT 0,
+        customer_collection_minor INTEGER NOT NULL DEFAULT 0,
+        purchase_cash_outflow_minor INTEGER NOT NULL DEFAULT 0,
+        supplier_payment_minor INTEGER NOT NULL DEFAULT 0,
+        sale_return_cash_refund_minor INTEGER NOT NULL DEFAULT 0,
+        purchase_return_cash_refund_minor INTEGER NOT NULL DEFAULT 0,
+        cash_funding_minor INTEGER NOT NULL DEFAULT 0,
+        business_expense_minor INTEGER NOT NULL DEFAULT 0,
+        owner_withdrawal_minor INTEGER NOT NULL DEFAULT 0,
+        stock_shortage_minor INTEGER NOT NULL DEFAULT 0,
+        stock_surplus_minor INTEGER NOT NULL DEFAULT 0,
+        cash_shortage_minor INTEGER NOT NULL DEFAULT 0,
+        cash_surplus_minor INTEGER NOT NULL DEFAULT 0,
+        updated_at_epoch INTEGER NOT NULL,
+        CHECK (gross_sales_minor >= 0),
+        CHECK (sales_discount_minor >= 0),
+        CHECK (sales_return_minor >= 0),
+        CHECK (net_cogs_minor >= 0),
+        CHECK (cogs_reversed_minor >= 0),
+        CHECK (purchase_net_minor >= 0),
+        CHECK (purchase_return_settlement_minor >= 0),
+        CHECK (sales_cash_inflow_minor >= 0),
+        CHECK (customer_collection_minor >= 0),
+        CHECK (purchase_cash_outflow_minor >= 0),
+        CHECK (supplier_payment_minor >= 0),
+        CHECK (sale_return_cash_refund_minor >= 0),
+        CHECK (purchase_return_cash_refund_minor >= 0),
+        CHECK (cash_funding_minor >= 0),
+        CHECK (business_expense_minor >= 0),
+        CHECK (owner_withdrawal_minor >= 0),
+        CHECK (stock_shortage_minor >= 0),
+        CHECK (stock_surplus_minor >= 0),
+        CHECK (cash_shortage_minor >= 0),
+        CHECK (cash_surplus_minor >= 0)
+      );
+    ''');
+    await _backfillFinancialDailySummaries();
+    await customStatement('PRAGMA foreign_keys = ON;');
+  }
+
+  Future<void> _backfillFinancialDailySummaries() async {
+    await customStatement('''
+      INSERT INTO financial_daily_summaries (
+        business_date, gross_sales_minor, sales_discount_minor,
+        sales_return_minor, net_cogs_minor, cogs_reversed_minor,
+        purchase_net_minor, purchase_return_settlement_minor,
+        sales_cash_inflow_minor, customer_collection_minor,
+        purchase_cash_outflow_minor, supplier_payment_minor,
+        sale_return_cash_refund_minor, purchase_return_cash_refund_minor,
+        cash_funding_minor, business_expense_minor, owner_withdrawal_minor,
+        stock_shortage_minor, stock_surplus_minor, cash_shortage_minor,
+        cash_surplus_minor, updated_at_epoch
+      )
+      SELECT business_date, SUM(gross_sales_minor), SUM(sales_discount_minor),
+        SUM(sales_return_minor), SUM(net_cogs_minor), SUM(cogs_reversed_minor),
+        SUM(purchase_net_minor), SUM(purchase_return_settlement_minor),
+        SUM(sales_cash_inflow_minor), SUM(customer_collection_minor),
+        SUM(purchase_cash_outflow_minor), SUM(supplier_payment_minor),
+        SUM(sale_return_cash_refund_minor), SUM(purchase_return_cash_refund_minor),
+        SUM(cash_funding_minor), 0, 0, SUM(stock_shortage_minor),
+        SUM(stock_surplus_minor), SUM(cash_shortage_minor), SUM(cash_surplus_minor),
+        strftime('%s', 'now') * 1000
+      FROM (
+        SELECT d.business_date,
+          CASE WHEN d.document_type = 'sale' THEN d.gross_total_minor ELSE 0 END AS gross_sales_minor,
+          CASE WHEN d.document_type = 'sale' THEN d.discount_total_minor ELSE 0 END AS sales_discount_minor,
+          CASE WHEN d.document_type = 'sale_return' THEN COALESCE((SELECT SUM(settlement_minor) FROM sale_return_lines WHERE document_id = d.id), 0) ELSE 0 END AS sales_return_minor,
+          CASE WHEN d.document_type = 'sale' THEN COALESCE((SELECT SUM(cost_of_goods_sold_minor) FROM sale_lines WHERE document_id = d.id), 0) ELSE 0 END AS net_cogs_minor,
+          CASE WHEN d.document_type = 'sale_return' THEN COALESCE((SELECT SUM(reversed_cost_minor) FROM sale_return_lines WHERE document_id = d.id), 0) ELSE 0 END AS cogs_reversed_minor,
+          CASE WHEN d.document_type = 'purchase' THEN d.net_total_minor ELSE 0 END AS purchase_net_minor,
+          CASE WHEN d.document_type = 'purchase_return' THEN COALESCE((SELECT SUM(settlement_minor) FROM purchase_return_lines WHERE document_id = d.id), 0) ELSE 0 END AS purchase_return_settlement_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'sale_receipt' AND delta_minor > 0 THEN delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS sales_cash_inflow_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'customer_collection' AND delta_minor > 0 THEN delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS customer_collection_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'purchase_payment' AND delta_minor < 0 THEN -delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS purchase_cash_outflow_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'supplier_payment' AND delta_minor < 0 THEN -delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS supplier_payment_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'customer_return_cash_refund' AND delta_minor < 0 THEN -delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS sale_return_cash_refund_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'supplier_return_cash_refund' AND delta_minor < 0 THEN -delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS purchase_return_cash_refund_minor,
+          COALESCE((SELECT SUM(CASE WHEN entry_kind = 'cash_funding' AND delta_minor > 0 THEN delta_minor ELSE 0 END) FROM cash_entries WHERE document_id = d.id), 0) AS cash_funding_minor,
+          COALESCE((SELECT SUM(CASE WHEN account_role = 'stock_shortage_expense' THEN CASE WHEN debit_minor > 0 THEN debit_minor ELSE credit_minor END ELSE 0 END) FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE document_id = d.id)), 0) AS stock_shortage_minor,
+          COALESCE((SELECT SUM(CASE WHEN account_role = 'stock_surplus_adjustment' THEN CASE WHEN debit_minor > 0 THEN debit_minor ELSE credit_minor END ELSE 0 END) FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE document_id = d.id)), 0) AS stock_surplus_minor,
+          COALESCE((SELECT SUM(CASE WHEN account_role = 'cash_shortage_variance' THEN CASE WHEN debit_minor > 0 THEN debit_minor ELSE credit_minor END ELSE 0 END) FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE document_id = d.id)), 0) AS cash_shortage_minor,
+          COALESCE((SELECT SUM(CASE WHEN account_role = 'cash_surplus_variance' THEN CASE WHEN debit_minor > 0 THEN debit_minor ELSE credit_minor END ELSE 0 END) FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE document_id = d.id)), 0) AS cash_surplus_minor
+        FROM financial_documents d
+      ) GROUP BY business_date;
+    ''');
   }
 
   Future<bool> _tableExists(String tableName) async {

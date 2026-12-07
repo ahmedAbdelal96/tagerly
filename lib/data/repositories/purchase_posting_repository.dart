@@ -6,6 +6,7 @@ import '../../core/money/money.dart';
 import '../database/app_database.dart';
 import 'backend_read_repository.dart';
 import 'purchase_posting_contracts.dart';
+import 'report_projection_repository.dart';
 
 /// Production purchase and supplier-cash posting boundary.
 ///
@@ -289,14 +290,10 @@ final class PurchasePostingRepository {
       for (final productId in productIds) {
         await _readRepository.refreshLatestPurchasePriceProjection(productId);
       }
-      await (db.update(
-        db.operationReceipts,
-      )..where((t) => t.operationId.equals(command.operationId.trim()))).write(
-        OperationReceiptsCompanion(
-          status: const Value('committed'),
-          committedAtEpoch: Value(command.postedAtEpoch),
-          resultDocumentId: Value(documentId),
-        ),
+      await _commitReceipt(
+        command.operationId,
+        command.postedAtEpoch,
+        documentId,
       );
       return PurchasePostingResult(
         operationId: command.operationId.trim(),
@@ -589,8 +586,13 @@ final class PurchasePostingRepository {
         );
   }
 
-  Future<void> _commitReceipt(String operationId, int epoch, int documentId) {
-    return (db.update(
+  Future<void> _commitReceipt(
+    String operationId,
+    int epoch,
+    int documentId,
+  ) async {
+    await ReportProjectionRepository.applyDocument(db, documentId);
+    await (db.update(
       db.operationReceipts,
     )..where((t) => t.operationId.equals(operationId))).write(
       OperationReceiptsCompanion(

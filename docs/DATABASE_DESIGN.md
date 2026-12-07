@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.6.1 reconciliation snapshots and approved stock/cash adjustment posting implemented on schema v7 with encrypted host/integration evidence; corrections, backup/restore and Android acceptance remain gated.
+**Status:** Phase 3.7 expenses, withdrawals and rebuildable report projections implemented on schema v8 with encrypted host/integration evidence; corrections, backup/restore and Android acceptance remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,7 +13,7 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 through Phase 3.6.1 implementation boundary
+## 1.1 Phase 3.1 through Phase 3.7 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
 `lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
@@ -62,9 +62,12 @@ search keys and the production posting tables. `AppDatabase.encryptedFile` valid
 missing keys and configures WAL/FULL; Android key provisioning and packaging
   remain separate release gates. Production purchase, supplier payment and
   explicit cash funding, sale, customer collection, safe returns and
-  reconciliation snapshots now use schema v7 and the same transaction
+  reconciliation snapshots now use schema v8 and the same transaction
   boundary. Phase 3.6.1 adds adjustment references on reconciliation rows,
   reconciliation-linked inventory movements and dedicated journal roles.
+  Phase 3.7 adds expense categories and immutable category snapshots, owner
+  withdrawals, and a daily financial summary projection rebuilt from canonical
+  documents, cash entries, journal lines and sale/return facts.
 
 Schema v4 adds customer sale columns, `sale_lines`, `customer_entries`, signed
 outbound inventory movements and customer journal roles. Schema v3 adds
@@ -156,6 +159,9 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | `party_balances` | Current projection per party: receivable/payable/credit and supplier-advance buckets, last entry sequence | PK party; index kind/name for account screens | Rebuilt/incrementally updated atomically |
 | `cash_balances` | Current balance per cashbox/location with last entry sequence | PK cashbox; index active/default | Rebuilt/incrementally updated atomically |
 | `monthly_item_summaries` | Optional bounded report projection keyed by activity/month/product with net sales, COGS, quantity, returns and approved losses | PK `(activity_id,month,product_id)`; index month/product | Rebuildable; source remains canonical |
+| `expense_categories` / `expense_entries` | Practical category master plus immutable code/name snapshot, amount, date and document link | Unique code; active/name index; date/category index; document FK | Category master may rename/deactivate; posted snapshot never changes |
+| `owner_withdrawals` | Immutable owner cash/equity movement separate from business expenses | Unique document FK; date/id index; positive amount check | Append-only |
+| `financial_daily_summaries` | Exact daily report facts for sales, historical COGS/returns, cash movements, expenses, withdrawals and reconciliation variances | PK business date; nonnegative contribution checks | Incremental in transaction; set-based rebuildable projection |
 
 ## 4. Constraints and lifecycle rules
 
@@ -210,7 +216,10 @@ existing canonical rows are copied before
 foreign keys are restored; the migration adds no return effects to history.
 Schema v7 rebuilds the constrained movement and journal tables while copying
 all existing rows, then adds nullable reconciliation valuation and posting
-references. The migration is forward-only and preserves Phase 3.6 snapshots,
+  references. Schema v8 rebuilds document/journal enum constraints, creates
+  expense/withdrawal/report tables, seeds practical default categories and
+  backfills daily summaries from existing canonical v7 facts. The migration is
+  forward-only and preserves Phase 3.6 snapshots,
 price facts and prior movement/journal history.
 The
 production encrypted-file factory still fails closed and must be verified on

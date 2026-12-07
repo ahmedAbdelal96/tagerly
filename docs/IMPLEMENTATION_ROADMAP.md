@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.6.1 reconciliation snapshot and approved stock/cash adjustment posting completed; later financial slices remain sequenced and gated.
+**Status:** Phase 3.7 expenses, reports and profit completed; corrections, later rebates and release policies remain sequenced and gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -76,6 +76,19 @@ fallback; unsupported surplus cost fails closed. Dedicated internal variance
 accounts are used without assigning a person or party, and source links
 preserve historical integrity. No UI screen or Phase 3.7 work is included.
 
+## 1.7 Phase 3.7 completion boundary
+
+Phase 3.7 implements the approved backend-only expense, owner-withdrawal and
+historical-reporting slice. It adds active practical expense categories with
+immutable historical snapshots, atomic/idempotent cash-guarded expense and
+withdrawal commands, exact daily report contributions, rebuild support,
+half-open period reads, product-profit keyset pages, expense history and
+encrypted query-plan evidence. Funding, collections, supplier payments,
+purchase inventory and historical sale COGS remain economically separate.
+Presentation contracts expose practical totals and task-oriented rows only;
+accounting/journal terminology stays internal. No UI screen or Phase 3.8 work
+is included.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -90,7 +103,7 @@ preserve historical integrity. No UI screen or Phase 3.7 work is included.
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
 | 8. Returns | **Implemented in Phase 3.5 backend safe subset:** multi-line source-linked supplier/customer returns, full/partial/repeated lines, original facts, exact costs, settlement and bounded source reads | Q-03 variance and damaged-goods treatment remain gated; Q-05 and safe Q-08 subset apply | Return contracts/read repository, source aggregation indexes, rollback/idempotency/migration/encrypted benchmark tests |
 | 9. Counts and reconciliation | **Implemented in Phase 3.6.1:** bounded multi-line stock/cash snapshots, review/confirm contracts, approved shortage/surplus/cash variance posting, stale/idempotent handling and zero-variance confirmation | Exceptional person-liability treatment, unsupported surplus valuation and correction policy remain gated | Projection reads, exact MWA/acquisition valuation, blank-vs-zero, stale, rollback, encrypted benchmark and query-plan tests |
-| 10. Rebates, expenses and reports | Later supplier rebate, trader expenses, monthly item/financial reports | Q-04, Q-07, Q-09, Q-11; report definitions approved | Reuse date filters/paged rows/status; canonical-vs-projection reconciliation, long-range background reports |
+| 10. Rebates, expenses and reports | **Implemented in Phase 3.7 backend:** trader expenses, owner withdrawals, daily projection, profit/dashboard/operational/cash/reconciliation/product-profit reads and bounded expense history | Phase 3.7 owner approval; Q-04 later rebate, tax and opening-balance policies remain gated | Reuse exact historical facts, date filters, keyset rows, rebuild and encrypted query plans |
 | 11. Correction, backup and licensing | Linked reversal/replacement, rebuilds, encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
 | 12. Commercial Android release | Android ABI/device matrix, profile performance, update-over-install and signed release | TLS CA fixed, APK builds, Q-13, Q-12, backup/restore and all affected Q policies | Integration/acceptance tests on agreed low/mid devices; actual P95/RSS/frames/startup recorded |
 

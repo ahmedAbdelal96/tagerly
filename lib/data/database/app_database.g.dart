@@ -18398,6 +18398,3120 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
   }
 }
 
+class $ExpenseCategoriesTable extends ExpenseCategories
+    with TableInfo<$ExpenseCategoriesTable, ExpenseCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpenseCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalizedNameMeta = const VerificationMeta(
+    'normalizedName',
+  );
+  @override
+  late final GeneratedColumn<String> normalizedName = GeneratedColumn<String>(
+    'normalized_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isSystemMeta = const VerificationMeta(
+    'isSystem',
+  );
+  @override
+  late final GeneratedColumn<bool> isSystem = GeneratedColumn<bool>(
+    'is_system',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_system" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtEpochMeta = const VerificationMeta(
+    'createdAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtEpoch = GeneratedColumn<int>(
+    'created_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    name,
+    normalizedName,
+    active,
+    isSystem,
+    createdAtEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('normalized_name')) {
+      context.handle(
+        _normalizedNameMeta,
+        normalizedName.isAcceptableOrUnknown(
+          data['normalized_name']!,
+          _normalizedNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedNameMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('is_system')) {
+      context.handle(
+        _isSystemMeta,
+        isSystem.isAcceptableOrUnknown(data['is_system']!, _isSystemMeta),
+      );
+    }
+    if (data.containsKey('created_at_epoch')) {
+      context.handle(
+        _createdAtEpochMeta,
+        createdAtEpoch.isAcceptableOrUnknown(
+          data['created_at_epoch']!,
+          _createdAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtEpochMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExpenseCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseCategory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      normalizedName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized_name'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      isSystem: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_system'],
+      )!,
+      createdAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $ExpenseCategoriesTable createAlias(String alias) {
+    return $ExpenseCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class ExpenseCategory extends DataClass implements Insertable<ExpenseCategory> {
+  final int id;
+  final String code;
+  final String name;
+  final String normalizedName;
+  final bool active;
+  final bool isSystem;
+  final int createdAtEpoch;
+  const ExpenseCategory({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.normalizedName,
+    required this.active,
+    required this.isSystem,
+    required this.createdAtEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['normalized_name'] = Variable<String>(normalizedName);
+    map['active'] = Variable<bool>(active);
+    map['is_system'] = Variable<bool>(isSystem);
+    map['created_at_epoch'] = Variable<int>(createdAtEpoch);
+    return map;
+  }
+
+  ExpenseCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseCategoriesCompanion(
+      id: Value(id),
+      code: Value(code),
+      name: Value(name),
+      normalizedName: Value(normalizedName),
+      active: Value(active),
+      isSystem: Value(isSystem),
+      createdAtEpoch: Value(createdAtEpoch),
+    );
+  }
+
+  factory ExpenseCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseCategory(
+      id: serializer.fromJson<int>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      normalizedName: serializer.fromJson<String>(json['normalizedName']),
+      active: serializer.fromJson<bool>(json['active']),
+      isSystem: serializer.fromJson<bool>(json['isSystem']),
+      createdAtEpoch: serializer.fromJson<int>(json['createdAtEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'normalizedName': serializer.toJson<String>(normalizedName),
+      'active': serializer.toJson<bool>(active),
+      'isSystem': serializer.toJson<bool>(isSystem),
+      'createdAtEpoch': serializer.toJson<int>(createdAtEpoch),
+    };
+  }
+
+  ExpenseCategory copyWith({
+    int? id,
+    String? code,
+    String? name,
+    String? normalizedName,
+    bool? active,
+    bool? isSystem,
+    int? createdAtEpoch,
+  }) => ExpenseCategory(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    name: name ?? this.name,
+    normalizedName: normalizedName ?? this.normalizedName,
+    active: active ?? this.active,
+    isSystem: isSystem ?? this.isSystem,
+    createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+  );
+  ExpenseCategory copyWithCompanion(ExpenseCategoriesCompanion data) {
+    return ExpenseCategory(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      normalizedName: data.normalizedName.present
+          ? data.normalizedName.value
+          : this.normalizedName,
+      active: data.active.present ? data.active.value : this.active,
+      isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
+      createdAtEpoch: data.createdAtEpoch.present
+          ? data.createdAtEpoch.value
+          : this.createdAtEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseCategory(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('normalizedName: $normalizedName, ')
+          ..write('active: $active, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    code,
+    name,
+    normalizedName,
+    active,
+    isSystem,
+    createdAtEpoch,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseCategory &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.normalizedName == this.normalizedName &&
+          other.active == this.active &&
+          other.isSystem == this.isSystem &&
+          other.createdAtEpoch == this.createdAtEpoch);
+}
+
+class ExpenseCategoriesCompanion extends UpdateCompanion<ExpenseCategory> {
+  final Value<int> id;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> normalizedName;
+  final Value<bool> active;
+  final Value<bool> isSystem;
+  final Value<int> createdAtEpoch;
+  const ExpenseCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.normalizedName = const Value.absent(),
+    this.active = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.createdAtEpoch = const Value.absent(),
+  });
+  ExpenseCategoriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String code,
+    required String name,
+    required String normalizedName,
+    this.active = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    required int createdAtEpoch,
+  }) : code = Value(code),
+       name = Value(name),
+       normalizedName = Value(normalizedName),
+       createdAtEpoch = Value(createdAtEpoch);
+  static Insertable<ExpenseCategory> custom({
+    Expression<int>? id,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? normalizedName,
+    Expression<bool>? active,
+    Expression<bool>? isSystem,
+    Expression<int>? createdAtEpoch,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (normalizedName != null) 'normalized_name': normalizedName,
+      if (active != null) 'active': active,
+      if (isSystem != null) 'is_system': isSystem,
+      if (createdAtEpoch != null) 'created_at_epoch': createdAtEpoch,
+    });
+  }
+
+  ExpenseCategoriesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? code,
+    Value<String>? name,
+    Value<String>? normalizedName,
+    Value<bool>? active,
+    Value<bool>? isSystem,
+    Value<int>? createdAtEpoch,
+  }) {
+    return ExpenseCategoriesCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      normalizedName: normalizedName ?? this.normalizedName,
+      active: active ?? this.active,
+      isSystem: isSystem ?? this.isSystem,
+      createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (normalizedName.present) {
+      map['normalized_name'] = Variable<String>(normalizedName.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (isSystem.present) {
+      map['is_system'] = Variable<bool>(isSystem.value);
+    }
+    if (createdAtEpoch.present) {
+      map['created_at_epoch'] = Variable<int>(createdAtEpoch.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('normalizedName: $normalizedName, ')
+          ..write('active: $active, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExpenseEntriesTable extends ExpenseEntries
+    with TableInfo<$ExpenseEntriesTable, ExpenseEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpenseEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES expense_categories (id)',
+    ),
+  );
+  static const VerificationMeta _categoryCodeSnapshotMeta =
+      const VerificationMeta('categoryCodeSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryCodeSnapshot =
+      GeneratedColumn<String>(
+        'category_code_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _categoryNameSnapshotMeta =
+      const VerificationMeta('categoryNameSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryNameSnapshot =
+      GeneratedColumn<String>(
+        'category_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _cashboxCodeMeta = const VerificationMeta(
+    'cashboxCode',
+  );
+  @override
+  late final GeneratedColumn<String> cashboxCode = GeneratedColumn<String>(
+    'cashbox_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessDateMeta = const VerificationMeta(
+    'businessDate',
+  );
+  @override
+  late final GeneratedColumn<int> businessDate = GeneratedColumn<int>(
+    'business_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _effectiveAtEpochMeta = const VerificationMeta(
+    'effectiveAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> effectiveAtEpoch = GeneratedColumn<int>(
+    'effective_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtEpochMeta = const VerificationMeta(
+    'createdAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtEpoch = GeneratedColumn<int>(
+    'created_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    categoryId,
+    categoryCodeSnapshot,
+    categoryNameSnapshot,
+    cashboxCode,
+    amountMinor,
+    currencyCode,
+    businessDate,
+    effectiveAtEpoch,
+    note,
+    createdAtEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('category_code_snapshot')) {
+      context.handle(
+        _categoryCodeSnapshotMeta,
+        categoryCodeSnapshot.isAcceptableOrUnknown(
+          data['category_code_snapshot']!,
+          _categoryCodeSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryCodeSnapshotMeta);
+    }
+    if (data.containsKey('category_name_snapshot')) {
+      context.handle(
+        _categoryNameSnapshotMeta,
+        categoryNameSnapshot.isAcceptableOrUnknown(
+          data['category_name_snapshot']!,
+          _categoryNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryNameSnapshotMeta);
+    }
+    if (data.containsKey('cashbox_code')) {
+      context.handle(
+        _cashboxCodeMeta,
+        cashboxCode.isAcceptableOrUnknown(
+          data['cashbox_code']!,
+          _cashboxCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cashboxCodeMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('business_date')) {
+      context.handle(
+        _businessDateMeta,
+        businessDate.isAcceptableOrUnknown(
+          data['business_date']!,
+          _businessDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_businessDateMeta);
+    }
+    if (data.containsKey('effective_at_epoch')) {
+      context.handle(
+        _effectiveAtEpochMeta,
+        effectiveAtEpoch.isAcceptableOrUnknown(
+          data['effective_at_epoch']!,
+          _effectiveAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveAtEpochMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at_epoch')) {
+      context.handle(
+        _createdAtEpochMeta,
+        createdAtEpoch.isAcceptableOrUnknown(
+          data['created_at_epoch']!,
+          _createdAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtEpochMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExpenseEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      )!,
+      categoryCodeSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_code_snapshot'],
+      )!,
+      categoryNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_snapshot'],
+      )!,
+      cashboxCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashbox_code'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      businessDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}business_date'],
+      )!,
+      effectiveAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}effective_at_epoch'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      createdAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $ExpenseEntriesTable createAlias(String alias) {
+    return $ExpenseEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ExpenseEntry extends DataClass implements Insertable<ExpenseEntry> {
+  final int id;
+  final int documentId;
+  final int categoryId;
+  final String categoryCodeSnapshot;
+  final String categoryNameSnapshot;
+  final String cashboxCode;
+  final int amountMinor;
+  final String currencyCode;
+  final int businessDate;
+  final int effectiveAtEpoch;
+  final String note;
+  final int createdAtEpoch;
+  const ExpenseEntry({
+    required this.id,
+    required this.documentId,
+    required this.categoryId,
+    required this.categoryCodeSnapshot,
+    required this.categoryNameSnapshot,
+    required this.cashboxCode,
+    required this.amountMinor,
+    required this.currencyCode,
+    required this.businessDate,
+    required this.effectiveAtEpoch,
+    required this.note,
+    required this.createdAtEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['category_id'] = Variable<int>(categoryId);
+    map['category_code_snapshot'] = Variable<String>(categoryCodeSnapshot);
+    map['category_name_snapshot'] = Variable<String>(categoryNameSnapshot);
+    map['cashbox_code'] = Variable<String>(cashboxCode);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
+    map['business_date'] = Variable<int>(businessDate);
+    map['effective_at_epoch'] = Variable<int>(effectiveAtEpoch);
+    map['note'] = Variable<String>(note);
+    map['created_at_epoch'] = Variable<int>(createdAtEpoch);
+    return map;
+  }
+
+  ExpenseEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseEntriesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      categoryId: Value(categoryId),
+      categoryCodeSnapshot: Value(categoryCodeSnapshot),
+      categoryNameSnapshot: Value(categoryNameSnapshot),
+      cashboxCode: Value(cashboxCode),
+      amountMinor: Value(amountMinor),
+      currencyCode: Value(currencyCode),
+      businessDate: Value(businessDate),
+      effectiveAtEpoch: Value(effectiveAtEpoch),
+      note: Value(note),
+      createdAtEpoch: Value(createdAtEpoch),
+    );
+  }
+
+  factory ExpenseEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseEntry(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      categoryId: serializer.fromJson<int>(json['categoryId']),
+      categoryCodeSnapshot: serializer.fromJson<String>(
+        json['categoryCodeSnapshot'],
+      ),
+      categoryNameSnapshot: serializer.fromJson<String>(
+        json['categoryNameSnapshot'],
+      ),
+      cashboxCode: serializer.fromJson<String>(json['cashboxCode']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      businessDate: serializer.fromJson<int>(json['businessDate']),
+      effectiveAtEpoch: serializer.fromJson<int>(json['effectiveAtEpoch']),
+      note: serializer.fromJson<String>(json['note']),
+      createdAtEpoch: serializer.fromJson<int>(json['createdAtEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'categoryId': serializer.toJson<int>(categoryId),
+      'categoryCodeSnapshot': serializer.toJson<String>(categoryCodeSnapshot),
+      'categoryNameSnapshot': serializer.toJson<String>(categoryNameSnapshot),
+      'cashboxCode': serializer.toJson<String>(cashboxCode),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'businessDate': serializer.toJson<int>(businessDate),
+      'effectiveAtEpoch': serializer.toJson<int>(effectiveAtEpoch),
+      'note': serializer.toJson<String>(note),
+      'createdAtEpoch': serializer.toJson<int>(createdAtEpoch),
+    };
+  }
+
+  ExpenseEntry copyWith({
+    int? id,
+    int? documentId,
+    int? categoryId,
+    String? categoryCodeSnapshot,
+    String? categoryNameSnapshot,
+    String? cashboxCode,
+    int? amountMinor,
+    String? currencyCode,
+    int? businessDate,
+    int? effectiveAtEpoch,
+    String? note,
+    int? createdAtEpoch,
+  }) => ExpenseEntry(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    categoryId: categoryId ?? this.categoryId,
+    categoryCodeSnapshot: categoryCodeSnapshot ?? this.categoryCodeSnapshot,
+    categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+    cashboxCode: cashboxCode ?? this.cashboxCode,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
+    businessDate: businessDate ?? this.businessDate,
+    effectiveAtEpoch: effectiveAtEpoch ?? this.effectiveAtEpoch,
+    note: note ?? this.note,
+    createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+  );
+  ExpenseEntry copyWithCompanion(ExpenseEntriesCompanion data) {
+    return ExpenseEntry(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      categoryCodeSnapshot: data.categoryCodeSnapshot.present
+          ? data.categoryCodeSnapshot.value
+          : this.categoryCodeSnapshot,
+      categoryNameSnapshot: data.categoryNameSnapshot.present
+          ? data.categoryNameSnapshot.value
+          : this.categoryNameSnapshot,
+      cashboxCode: data.cashboxCode.present
+          ? data.cashboxCode.value
+          : this.cashboxCode,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+      businessDate: data.businessDate.present
+          ? data.businessDate.value
+          : this.businessDate,
+      effectiveAtEpoch: data.effectiveAtEpoch.present
+          ? data.effectiveAtEpoch.value
+          : this.effectiveAtEpoch,
+      note: data.note.present ? data.note.value : this.note,
+      createdAtEpoch: data.createdAtEpoch.present
+          ? data.createdAtEpoch.value
+          : this.createdAtEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseEntry(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryCodeSnapshot: $categoryCodeSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('effectiveAtEpoch: $effectiveAtEpoch, ')
+          ..write('note: $note, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    categoryId,
+    categoryCodeSnapshot,
+    categoryNameSnapshot,
+    cashboxCode,
+    amountMinor,
+    currencyCode,
+    businessDate,
+    effectiveAtEpoch,
+    note,
+    createdAtEpoch,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseEntry &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.categoryId == this.categoryId &&
+          other.categoryCodeSnapshot == this.categoryCodeSnapshot &&
+          other.categoryNameSnapshot == this.categoryNameSnapshot &&
+          other.cashboxCode == this.cashboxCode &&
+          other.amountMinor == this.amountMinor &&
+          other.currencyCode == this.currencyCode &&
+          other.businessDate == this.businessDate &&
+          other.effectiveAtEpoch == this.effectiveAtEpoch &&
+          other.note == this.note &&
+          other.createdAtEpoch == this.createdAtEpoch);
+}
+
+class ExpenseEntriesCompanion extends UpdateCompanion<ExpenseEntry> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> categoryId;
+  final Value<String> categoryCodeSnapshot;
+  final Value<String> categoryNameSnapshot;
+  final Value<String> cashboxCode;
+  final Value<int> amountMinor;
+  final Value<String> currencyCode;
+  final Value<int> businessDate;
+  final Value<int> effectiveAtEpoch;
+  final Value<String> note;
+  final Value<int> createdAtEpoch;
+  const ExpenseEntriesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.categoryCodeSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.cashboxCode = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.businessDate = const Value.absent(),
+    this.effectiveAtEpoch = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAtEpoch = const Value.absent(),
+  });
+  ExpenseEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int categoryId,
+    required String categoryCodeSnapshot,
+    required String categoryNameSnapshot,
+    required String cashboxCode,
+    required int amountMinor,
+    required String currencyCode,
+    required int businessDate,
+    required int effectiveAtEpoch,
+    this.note = const Value.absent(),
+    required int createdAtEpoch,
+  }) : documentId = Value(documentId),
+       categoryId = Value(categoryId),
+       categoryCodeSnapshot = Value(categoryCodeSnapshot),
+       categoryNameSnapshot = Value(categoryNameSnapshot),
+       cashboxCode = Value(cashboxCode),
+       amountMinor = Value(amountMinor),
+       currencyCode = Value(currencyCode),
+       businessDate = Value(businessDate),
+       effectiveAtEpoch = Value(effectiveAtEpoch),
+       createdAtEpoch = Value(createdAtEpoch);
+  static Insertable<ExpenseEntry> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? categoryId,
+    Expression<String>? categoryCodeSnapshot,
+    Expression<String>? categoryNameSnapshot,
+    Expression<String>? cashboxCode,
+    Expression<int>? amountMinor,
+    Expression<String>? currencyCode,
+    Expression<int>? businessDate,
+    Expression<int>? effectiveAtEpoch,
+    Expression<String>? note,
+    Expression<int>? createdAtEpoch,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (categoryCodeSnapshot != null)
+        'category_code_snapshot': categoryCodeSnapshot,
+      if (categoryNameSnapshot != null)
+        'category_name_snapshot': categoryNameSnapshot,
+      if (cashboxCode != null) 'cashbox_code': cashboxCode,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (businessDate != null) 'business_date': businessDate,
+      if (effectiveAtEpoch != null) 'effective_at_epoch': effectiveAtEpoch,
+      if (note != null) 'note': note,
+      if (createdAtEpoch != null) 'created_at_epoch': createdAtEpoch,
+    });
+  }
+
+  ExpenseEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? categoryId,
+    Value<String>? categoryCodeSnapshot,
+    Value<String>? categoryNameSnapshot,
+    Value<String>? cashboxCode,
+    Value<int>? amountMinor,
+    Value<String>? currencyCode,
+    Value<int>? businessDate,
+    Value<int>? effectiveAtEpoch,
+    Value<String>? note,
+    Value<int>? createdAtEpoch,
+  }) {
+    return ExpenseEntriesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      categoryId: categoryId ?? this.categoryId,
+      categoryCodeSnapshot: categoryCodeSnapshot ?? this.categoryCodeSnapshot,
+      categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+      cashboxCode: cashboxCode ?? this.cashboxCode,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
+      businessDate: businessDate ?? this.businessDate,
+      effectiveAtEpoch: effectiveAtEpoch ?? this.effectiveAtEpoch,
+      note: note ?? this.note,
+      createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (categoryCodeSnapshot.present) {
+      map['category_code_snapshot'] = Variable<String>(
+        categoryCodeSnapshot.value,
+      );
+    }
+    if (categoryNameSnapshot.present) {
+      map['category_name_snapshot'] = Variable<String>(
+        categoryNameSnapshot.value,
+      );
+    }
+    if (cashboxCode.present) {
+      map['cashbox_code'] = Variable<String>(cashboxCode.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (businessDate.present) {
+      map['business_date'] = Variable<int>(businessDate.value);
+    }
+    if (effectiveAtEpoch.present) {
+      map['effective_at_epoch'] = Variable<int>(effectiveAtEpoch.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAtEpoch.present) {
+      map['created_at_epoch'] = Variable<int>(createdAtEpoch.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('categoryCodeSnapshot: $categoryCodeSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('effectiveAtEpoch: $effectiveAtEpoch, ')
+          ..write('note: $note, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OwnerWithdrawalsTable extends OwnerWithdrawals
+    with TableInfo<$OwnerWithdrawalsTable, OwnerWithdrawal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwnerWithdrawalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _cashboxCodeMeta = const VerificationMeta(
+    'cashboxCode',
+  );
+  @override
+  late final GeneratedColumn<String> cashboxCode = GeneratedColumn<String>(
+    'cashbox_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessDateMeta = const VerificationMeta(
+    'businessDate',
+  );
+  @override
+  late final GeneratedColumn<int> businessDate = GeneratedColumn<int>(
+    'business_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _effectiveAtEpochMeta = const VerificationMeta(
+    'effectiveAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> effectiveAtEpoch = GeneratedColumn<int>(
+    'effective_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtEpochMeta = const VerificationMeta(
+    'createdAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtEpoch = GeneratedColumn<int>(
+    'created_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    cashboxCode,
+    amountMinor,
+    currencyCode,
+    businessDate,
+    effectiveAtEpoch,
+    note,
+    createdAtEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'owner_withdrawals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OwnerWithdrawal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('cashbox_code')) {
+      context.handle(
+        _cashboxCodeMeta,
+        cashboxCode.isAcceptableOrUnknown(
+          data['cashbox_code']!,
+          _cashboxCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cashboxCodeMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('business_date')) {
+      context.handle(
+        _businessDateMeta,
+        businessDate.isAcceptableOrUnknown(
+          data['business_date']!,
+          _businessDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_businessDateMeta);
+    }
+    if (data.containsKey('effective_at_epoch')) {
+      context.handle(
+        _effectiveAtEpochMeta,
+        effectiveAtEpoch.isAcceptableOrUnknown(
+          data['effective_at_epoch']!,
+          _effectiveAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveAtEpochMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at_epoch')) {
+      context.handle(
+        _createdAtEpochMeta,
+        createdAtEpoch.isAcceptableOrUnknown(
+          data['created_at_epoch']!,
+          _createdAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtEpochMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OwnerWithdrawal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OwnerWithdrawal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      cashboxCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashbox_code'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      businessDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}business_date'],
+      )!,
+      effectiveAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}effective_at_epoch'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      createdAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $OwnerWithdrawalsTable createAlias(String alias) {
+    return $OwnerWithdrawalsTable(attachedDatabase, alias);
+  }
+}
+
+class OwnerWithdrawal extends DataClass implements Insertable<OwnerWithdrawal> {
+  final int id;
+  final int documentId;
+  final String cashboxCode;
+  final int amountMinor;
+  final String currencyCode;
+  final int businessDate;
+  final int effectiveAtEpoch;
+  final String note;
+  final int createdAtEpoch;
+  const OwnerWithdrawal({
+    required this.id,
+    required this.documentId,
+    required this.cashboxCode,
+    required this.amountMinor,
+    required this.currencyCode,
+    required this.businessDate,
+    required this.effectiveAtEpoch,
+    required this.note,
+    required this.createdAtEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['cashbox_code'] = Variable<String>(cashboxCode);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
+    map['business_date'] = Variable<int>(businessDate);
+    map['effective_at_epoch'] = Variable<int>(effectiveAtEpoch);
+    map['note'] = Variable<String>(note);
+    map['created_at_epoch'] = Variable<int>(createdAtEpoch);
+    return map;
+  }
+
+  OwnerWithdrawalsCompanion toCompanion(bool nullToAbsent) {
+    return OwnerWithdrawalsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      cashboxCode: Value(cashboxCode),
+      amountMinor: Value(amountMinor),
+      currencyCode: Value(currencyCode),
+      businessDate: Value(businessDate),
+      effectiveAtEpoch: Value(effectiveAtEpoch),
+      note: Value(note),
+      createdAtEpoch: Value(createdAtEpoch),
+    );
+  }
+
+  factory OwnerWithdrawal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OwnerWithdrawal(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      cashboxCode: serializer.fromJson<String>(json['cashboxCode']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      businessDate: serializer.fromJson<int>(json['businessDate']),
+      effectiveAtEpoch: serializer.fromJson<int>(json['effectiveAtEpoch']),
+      note: serializer.fromJson<String>(json['note']),
+      createdAtEpoch: serializer.fromJson<int>(json['createdAtEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'cashboxCode': serializer.toJson<String>(cashboxCode),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'businessDate': serializer.toJson<int>(businessDate),
+      'effectiveAtEpoch': serializer.toJson<int>(effectiveAtEpoch),
+      'note': serializer.toJson<String>(note),
+      'createdAtEpoch': serializer.toJson<int>(createdAtEpoch),
+    };
+  }
+
+  OwnerWithdrawal copyWith({
+    int? id,
+    int? documentId,
+    String? cashboxCode,
+    int? amountMinor,
+    String? currencyCode,
+    int? businessDate,
+    int? effectiveAtEpoch,
+    String? note,
+    int? createdAtEpoch,
+  }) => OwnerWithdrawal(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    cashboxCode: cashboxCode ?? this.cashboxCode,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
+    businessDate: businessDate ?? this.businessDate,
+    effectiveAtEpoch: effectiveAtEpoch ?? this.effectiveAtEpoch,
+    note: note ?? this.note,
+    createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+  );
+  OwnerWithdrawal copyWithCompanion(OwnerWithdrawalsCompanion data) {
+    return OwnerWithdrawal(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      cashboxCode: data.cashboxCode.present
+          ? data.cashboxCode.value
+          : this.cashboxCode,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+      businessDate: data.businessDate.present
+          ? data.businessDate.value
+          : this.businessDate,
+      effectiveAtEpoch: data.effectiveAtEpoch.present
+          ? data.effectiveAtEpoch.value
+          : this.effectiveAtEpoch,
+      note: data.note.present ? data.note.value : this.note,
+      createdAtEpoch: data.createdAtEpoch.present
+          ? data.createdAtEpoch.value
+          : this.createdAtEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnerWithdrawal(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('effectiveAtEpoch: $effectiveAtEpoch, ')
+          ..write('note: $note, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    cashboxCode,
+    amountMinor,
+    currencyCode,
+    businessDate,
+    effectiveAtEpoch,
+    note,
+    createdAtEpoch,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OwnerWithdrawal &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.cashboxCode == this.cashboxCode &&
+          other.amountMinor == this.amountMinor &&
+          other.currencyCode == this.currencyCode &&
+          other.businessDate == this.businessDate &&
+          other.effectiveAtEpoch == this.effectiveAtEpoch &&
+          other.note == this.note &&
+          other.createdAtEpoch == this.createdAtEpoch);
+}
+
+class OwnerWithdrawalsCompanion extends UpdateCompanion<OwnerWithdrawal> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<String> cashboxCode;
+  final Value<int> amountMinor;
+  final Value<String> currencyCode;
+  final Value<int> businessDate;
+  final Value<int> effectiveAtEpoch;
+  final Value<String> note;
+  final Value<int> createdAtEpoch;
+  const OwnerWithdrawalsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.cashboxCode = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.businessDate = const Value.absent(),
+    this.effectiveAtEpoch = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAtEpoch = const Value.absent(),
+  });
+  OwnerWithdrawalsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required String cashboxCode,
+    required int amountMinor,
+    required String currencyCode,
+    required int businessDate,
+    required int effectiveAtEpoch,
+    this.note = const Value.absent(),
+    required int createdAtEpoch,
+  }) : documentId = Value(documentId),
+       cashboxCode = Value(cashboxCode),
+       amountMinor = Value(amountMinor),
+       currencyCode = Value(currencyCode),
+       businessDate = Value(businessDate),
+       effectiveAtEpoch = Value(effectiveAtEpoch),
+       createdAtEpoch = Value(createdAtEpoch);
+  static Insertable<OwnerWithdrawal> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<String>? cashboxCode,
+    Expression<int>? amountMinor,
+    Expression<String>? currencyCode,
+    Expression<int>? businessDate,
+    Expression<int>? effectiveAtEpoch,
+    Expression<String>? note,
+    Expression<int>? createdAtEpoch,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (cashboxCode != null) 'cashbox_code': cashboxCode,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (businessDate != null) 'business_date': businessDate,
+      if (effectiveAtEpoch != null) 'effective_at_epoch': effectiveAtEpoch,
+      if (note != null) 'note': note,
+      if (createdAtEpoch != null) 'created_at_epoch': createdAtEpoch,
+    });
+  }
+
+  OwnerWithdrawalsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<String>? cashboxCode,
+    Value<int>? amountMinor,
+    Value<String>? currencyCode,
+    Value<int>? businessDate,
+    Value<int>? effectiveAtEpoch,
+    Value<String>? note,
+    Value<int>? createdAtEpoch,
+  }) {
+    return OwnerWithdrawalsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      cashboxCode: cashboxCode ?? this.cashboxCode,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
+      businessDate: businessDate ?? this.businessDate,
+      effectiveAtEpoch: effectiveAtEpoch ?? this.effectiveAtEpoch,
+      note: note ?? this.note,
+      createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (cashboxCode.present) {
+      map['cashbox_code'] = Variable<String>(cashboxCode.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (businessDate.present) {
+      map['business_date'] = Variable<int>(businessDate.value);
+    }
+    if (effectiveAtEpoch.present) {
+      map['effective_at_epoch'] = Variable<int>(effectiveAtEpoch.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAtEpoch.present) {
+      map['created_at_epoch'] = Variable<int>(createdAtEpoch.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwnerWithdrawalsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('effectiveAtEpoch: $effectiveAtEpoch, ')
+          ..write('note: $note, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FinancialDailySummariesTable extends FinancialDailySummaries
+    with TableInfo<$FinancialDailySummariesTable, FinancialDailySummary> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinancialDailySummariesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _businessDateMeta = const VerificationMeta(
+    'businessDate',
+  );
+  @override
+  late final GeneratedColumn<int> businessDate = GeneratedColumn<int>(
+    'business_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _grossSalesMinorMeta = const VerificationMeta(
+    'grossSalesMinor',
+  );
+  @override
+  late final GeneratedColumn<int> grossSalesMinor = GeneratedColumn<int>(
+    'gross_sales_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _salesDiscountMinorMeta =
+      const VerificationMeta('salesDiscountMinor');
+  @override
+  late final GeneratedColumn<int> salesDiscountMinor = GeneratedColumn<int>(
+    'sales_discount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _salesReturnMinorMeta = const VerificationMeta(
+    'salesReturnMinor',
+  );
+  @override
+  late final GeneratedColumn<int> salesReturnMinor = GeneratedColumn<int>(
+    'sales_return_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _netCogsMinorMeta = const VerificationMeta(
+    'netCogsMinor',
+  );
+  @override
+  late final GeneratedColumn<int> netCogsMinor = GeneratedColumn<int>(
+    'net_cogs_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cogsReversedMinorMeta = const VerificationMeta(
+    'cogsReversedMinor',
+  );
+  @override
+  late final GeneratedColumn<int> cogsReversedMinor = GeneratedColumn<int>(
+    'cogs_reversed_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _purchaseNetMinorMeta = const VerificationMeta(
+    'purchaseNetMinor',
+  );
+  @override
+  late final GeneratedColumn<int> purchaseNetMinor = GeneratedColumn<int>(
+    'purchase_net_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _purchaseReturnSettlementMinorMeta =
+      const VerificationMeta('purchaseReturnSettlementMinor');
+  @override
+  late final GeneratedColumn<int> purchaseReturnSettlementMinor =
+      GeneratedColumn<int>(
+        'purchase_return_settlement_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _salesCashInflowMinorMeta =
+      const VerificationMeta('salesCashInflowMinor');
+  @override
+  late final GeneratedColumn<int> salesCashInflowMinor = GeneratedColumn<int>(
+    'sales_cash_inflow_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _customerCollectionMinorMeta =
+      const VerificationMeta('customerCollectionMinor');
+  @override
+  late final GeneratedColumn<int> customerCollectionMinor =
+      GeneratedColumn<int>(
+        'customer_collection_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _purchaseCashOutflowMinorMeta =
+      const VerificationMeta('purchaseCashOutflowMinor');
+  @override
+  late final GeneratedColumn<int> purchaseCashOutflowMinor =
+      GeneratedColumn<int>(
+        'purchase_cash_outflow_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _supplierPaymentMinorMeta =
+      const VerificationMeta('supplierPaymentMinor');
+  @override
+  late final GeneratedColumn<int> supplierPaymentMinor = GeneratedColumn<int>(
+    'supplier_payment_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _saleReturnCashRefundMinorMeta =
+      const VerificationMeta('saleReturnCashRefundMinor');
+  @override
+  late final GeneratedColumn<int> saleReturnCashRefundMinor =
+      GeneratedColumn<int>(
+        'sale_return_cash_refund_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _purchaseReturnCashRefundMinorMeta =
+      const VerificationMeta('purchaseReturnCashRefundMinor');
+  @override
+  late final GeneratedColumn<int> purchaseReturnCashRefundMinor =
+      GeneratedColumn<int>(
+        'purchase_return_cash_refund_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _cashFundingMinorMeta = const VerificationMeta(
+    'cashFundingMinor',
+  );
+  @override
+  late final GeneratedColumn<int> cashFundingMinor = GeneratedColumn<int>(
+    'cash_funding_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _businessExpenseMinorMeta =
+      const VerificationMeta('businessExpenseMinor');
+  @override
+  late final GeneratedColumn<int> businessExpenseMinor = GeneratedColumn<int>(
+    'business_expense_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _ownerWithdrawalMinorMeta =
+      const VerificationMeta('ownerWithdrawalMinor');
+  @override
+  late final GeneratedColumn<int> ownerWithdrawalMinor = GeneratedColumn<int>(
+    'owner_withdrawal_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stockShortageMinorMeta =
+      const VerificationMeta('stockShortageMinor');
+  @override
+  late final GeneratedColumn<int> stockShortageMinor = GeneratedColumn<int>(
+    'stock_shortage_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stockSurplusMinorMeta = const VerificationMeta(
+    'stockSurplusMinor',
+  );
+  @override
+  late final GeneratedColumn<int> stockSurplusMinor = GeneratedColumn<int>(
+    'stock_surplus_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cashShortageMinorMeta = const VerificationMeta(
+    'cashShortageMinor',
+  );
+  @override
+  late final GeneratedColumn<int> cashShortageMinor = GeneratedColumn<int>(
+    'cash_shortage_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cashSurplusMinorMeta = const VerificationMeta(
+    'cashSurplusMinor',
+  );
+  @override
+  late final GeneratedColumn<int> cashSurplusMinor = GeneratedColumn<int>(
+    'cash_surplus_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtEpochMeta = const VerificationMeta(
+    'updatedAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtEpoch = GeneratedColumn<int>(
+    'updated_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    businessDate,
+    grossSalesMinor,
+    salesDiscountMinor,
+    salesReturnMinor,
+    netCogsMinor,
+    cogsReversedMinor,
+    purchaseNetMinor,
+    purchaseReturnSettlementMinor,
+    salesCashInflowMinor,
+    customerCollectionMinor,
+    purchaseCashOutflowMinor,
+    supplierPaymentMinor,
+    saleReturnCashRefundMinor,
+    purchaseReturnCashRefundMinor,
+    cashFundingMinor,
+    businessExpenseMinor,
+    ownerWithdrawalMinor,
+    stockShortageMinor,
+    stockSurplusMinor,
+    cashShortageMinor,
+    cashSurplusMinor,
+    updatedAtEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'financial_daily_summaries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinancialDailySummary> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('business_date')) {
+      context.handle(
+        _businessDateMeta,
+        businessDate.isAcceptableOrUnknown(
+          data['business_date']!,
+          _businessDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gross_sales_minor')) {
+      context.handle(
+        _grossSalesMinorMeta,
+        grossSalesMinor.isAcceptableOrUnknown(
+          data['gross_sales_minor']!,
+          _grossSalesMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sales_discount_minor')) {
+      context.handle(
+        _salesDiscountMinorMeta,
+        salesDiscountMinor.isAcceptableOrUnknown(
+          data['sales_discount_minor']!,
+          _salesDiscountMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sales_return_minor')) {
+      context.handle(
+        _salesReturnMinorMeta,
+        salesReturnMinor.isAcceptableOrUnknown(
+          data['sales_return_minor']!,
+          _salesReturnMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('net_cogs_minor')) {
+      context.handle(
+        _netCogsMinorMeta,
+        netCogsMinor.isAcceptableOrUnknown(
+          data['net_cogs_minor']!,
+          _netCogsMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cogs_reversed_minor')) {
+      context.handle(
+        _cogsReversedMinorMeta,
+        cogsReversedMinor.isAcceptableOrUnknown(
+          data['cogs_reversed_minor']!,
+          _cogsReversedMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_net_minor')) {
+      context.handle(
+        _purchaseNetMinorMeta,
+        purchaseNetMinor.isAcceptableOrUnknown(
+          data['purchase_net_minor']!,
+          _purchaseNetMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_return_settlement_minor')) {
+      context.handle(
+        _purchaseReturnSettlementMinorMeta,
+        purchaseReturnSettlementMinor.isAcceptableOrUnknown(
+          data['purchase_return_settlement_minor']!,
+          _purchaseReturnSettlementMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sales_cash_inflow_minor')) {
+      context.handle(
+        _salesCashInflowMinorMeta,
+        salesCashInflowMinor.isAcceptableOrUnknown(
+          data['sales_cash_inflow_minor']!,
+          _salesCashInflowMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_collection_minor')) {
+      context.handle(
+        _customerCollectionMinorMeta,
+        customerCollectionMinor.isAcceptableOrUnknown(
+          data['customer_collection_minor']!,
+          _customerCollectionMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_cash_outflow_minor')) {
+      context.handle(
+        _purchaseCashOutflowMinorMeta,
+        purchaseCashOutflowMinor.isAcceptableOrUnknown(
+          data['purchase_cash_outflow_minor']!,
+          _purchaseCashOutflowMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supplier_payment_minor')) {
+      context.handle(
+        _supplierPaymentMinorMeta,
+        supplierPaymentMinor.isAcceptableOrUnknown(
+          data['supplier_payment_minor']!,
+          _supplierPaymentMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sale_return_cash_refund_minor')) {
+      context.handle(
+        _saleReturnCashRefundMinorMeta,
+        saleReturnCashRefundMinor.isAcceptableOrUnknown(
+          data['sale_return_cash_refund_minor']!,
+          _saleReturnCashRefundMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_return_cash_refund_minor')) {
+      context.handle(
+        _purchaseReturnCashRefundMinorMeta,
+        purchaseReturnCashRefundMinor.isAcceptableOrUnknown(
+          data['purchase_return_cash_refund_minor']!,
+          _purchaseReturnCashRefundMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_funding_minor')) {
+      context.handle(
+        _cashFundingMinorMeta,
+        cashFundingMinor.isAcceptableOrUnknown(
+          data['cash_funding_minor']!,
+          _cashFundingMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_expense_minor')) {
+      context.handle(
+        _businessExpenseMinorMeta,
+        businessExpenseMinor.isAcceptableOrUnknown(
+          data['business_expense_minor']!,
+          _businessExpenseMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('owner_withdrawal_minor')) {
+      context.handle(
+        _ownerWithdrawalMinorMeta,
+        ownerWithdrawalMinor.isAcceptableOrUnknown(
+          data['owner_withdrawal_minor']!,
+          _ownerWithdrawalMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock_shortage_minor')) {
+      context.handle(
+        _stockShortageMinorMeta,
+        stockShortageMinor.isAcceptableOrUnknown(
+          data['stock_shortage_minor']!,
+          _stockShortageMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock_surplus_minor')) {
+      context.handle(
+        _stockSurplusMinorMeta,
+        stockSurplusMinor.isAcceptableOrUnknown(
+          data['stock_surplus_minor']!,
+          _stockSurplusMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_shortage_minor')) {
+      context.handle(
+        _cashShortageMinorMeta,
+        cashShortageMinor.isAcceptableOrUnknown(
+          data['cash_shortage_minor']!,
+          _cashShortageMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_surplus_minor')) {
+      context.handle(
+        _cashSurplusMinorMeta,
+        cashSurplusMinor.isAcceptableOrUnknown(
+          data['cash_surplus_minor']!,
+          _cashSurplusMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_epoch')) {
+      context.handle(
+        _updatedAtEpochMeta,
+        updatedAtEpoch.isAcceptableOrUnknown(
+          data['updated_at_epoch']!,
+          _updatedAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtEpochMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {businessDate};
+  @override
+  FinancialDailySummary map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinancialDailySummary(
+      businessDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}business_date'],
+      )!,
+      grossSalesMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gross_sales_minor'],
+      )!,
+      salesDiscountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_discount_minor'],
+      )!,
+      salesReturnMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_return_minor'],
+      )!,
+      netCogsMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_cogs_minor'],
+      )!,
+      cogsReversedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cogs_reversed_minor'],
+      )!,
+      purchaseNetMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_net_minor'],
+      )!,
+      purchaseReturnSettlementMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_return_settlement_minor'],
+      )!,
+      salesCashInflowMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_cash_inflow_minor'],
+      )!,
+      customerCollectionMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_collection_minor'],
+      )!,
+      purchaseCashOutflowMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_cash_outflow_minor'],
+      )!,
+      supplierPaymentMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}supplier_payment_minor'],
+      )!,
+      saleReturnCashRefundMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sale_return_cash_refund_minor'],
+      )!,
+      purchaseReturnCashRefundMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_return_cash_refund_minor'],
+      )!,
+      cashFundingMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cash_funding_minor'],
+      )!,
+      businessExpenseMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}business_expense_minor'],
+      )!,
+      ownerWithdrawalMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}owner_withdrawal_minor'],
+      )!,
+      stockShortageMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_shortage_minor'],
+      )!,
+      stockSurplusMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_surplus_minor'],
+      )!,
+      cashShortageMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cash_shortage_minor'],
+      )!,
+      cashSurplusMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cash_surplus_minor'],
+      )!,
+      updatedAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $FinancialDailySummariesTable createAlias(String alias) {
+    return $FinancialDailySummariesTable(attachedDatabase, alias);
+  }
+}
+
+class FinancialDailySummary extends DataClass
+    implements Insertable<FinancialDailySummary> {
+  final int businessDate;
+  final int grossSalesMinor;
+  final int salesDiscountMinor;
+  final int salesReturnMinor;
+  final int netCogsMinor;
+  final int cogsReversedMinor;
+  final int purchaseNetMinor;
+  final int purchaseReturnSettlementMinor;
+  final int salesCashInflowMinor;
+  final int customerCollectionMinor;
+  final int purchaseCashOutflowMinor;
+  final int supplierPaymentMinor;
+  final int saleReturnCashRefundMinor;
+  final int purchaseReturnCashRefundMinor;
+  final int cashFundingMinor;
+  final int businessExpenseMinor;
+  final int ownerWithdrawalMinor;
+  final int stockShortageMinor;
+  final int stockSurplusMinor;
+  final int cashShortageMinor;
+  final int cashSurplusMinor;
+  final int updatedAtEpoch;
+  const FinancialDailySummary({
+    required this.businessDate,
+    required this.grossSalesMinor,
+    required this.salesDiscountMinor,
+    required this.salesReturnMinor,
+    required this.netCogsMinor,
+    required this.cogsReversedMinor,
+    required this.purchaseNetMinor,
+    required this.purchaseReturnSettlementMinor,
+    required this.salesCashInflowMinor,
+    required this.customerCollectionMinor,
+    required this.purchaseCashOutflowMinor,
+    required this.supplierPaymentMinor,
+    required this.saleReturnCashRefundMinor,
+    required this.purchaseReturnCashRefundMinor,
+    required this.cashFundingMinor,
+    required this.businessExpenseMinor,
+    required this.ownerWithdrawalMinor,
+    required this.stockShortageMinor,
+    required this.stockSurplusMinor,
+    required this.cashShortageMinor,
+    required this.cashSurplusMinor,
+    required this.updatedAtEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['business_date'] = Variable<int>(businessDate);
+    map['gross_sales_minor'] = Variable<int>(grossSalesMinor);
+    map['sales_discount_minor'] = Variable<int>(salesDiscountMinor);
+    map['sales_return_minor'] = Variable<int>(salesReturnMinor);
+    map['net_cogs_minor'] = Variable<int>(netCogsMinor);
+    map['cogs_reversed_minor'] = Variable<int>(cogsReversedMinor);
+    map['purchase_net_minor'] = Variable<int>(purchaseNetMinor);
+    map['purchase_return_settlement_minor'] = Variable<int>(
+      purchaseReturnSettlementMinor,
+    );
+    map['sales_cash_inflow_minor'] = Variable<int>(salesCashInflowMinor);
+    map['customer_collection_minor'] = Variable<int>(customerCollectionMinor);
+    map['purchase_cash_outflow_minor'] = Variable<int>(
+      purchaseCashOutflowMinor,
+    );
+    map['supplier_payment_minor'] = Variable<int>(supplierPaymentMinor);
+    map['sale_return_cash_refund_minor'] = Variable<int>(
+      saleReturnCashRefundMinor,
+    );
+    map['purchase_return_cash_refund_minor'] = Variable<int>(
+      purchaseReturnCashRefundMinor,
+    );
+    map['cash_funding_minor'] = Variable<int>(cashFundingMinor);
+    map['business_expense_minor'] = Variable<int>(businessExpenseMinor);
+    map['owner_withdrawal_minor'] = Variable<int>(ownerWithdrawalMinor);
+    map['stock_shortage_minor'] = Variable<int>(stockShortageMinor);
+    map['stock_surplus_minor'] = Variable<int>(stockSurplusMinor);
+    map['cash_shortage_minor'] = Variable<int>(cashShortageMinor);
+    map['cash_surplus_minor'] = Variable<int>(cashSurplusMinor);
+    map['updated_at_epoch'] = Variable<int>(updatedAtEpoch);
+    return map;
+  }
+
+  FinancialDailySummariesCompanion toCompanion(bool nullToAbsent) {
+    return FinancialDailySummariesCompanion(
+      businessDate: Value(businessDate),
+      grossSalesMinor: Value(grossSalesMinor),
+      salesDiscountMinor: Value(salesDiscountMinor),
+      salesReturnMinor: Value(salesReturnMinor),
+      netCogsMinor: Value(netCogsMinor),
+      cogsReversedMinor: Value(cogsReversedMinor),
+      purchaseNetMinor: Value(purchaseNetMinor),
+      purchaseReturnSettlementMinor: Value(purchaseReturnSettlementMinor),
+      salesCashInflowMinor: Value(salesCashInflowMinor),
+      customerCollectionMinor: Value(customerCollectionMinor),
+      purchaseCashOutflowMinor: Value(purchaseCashOutflowMinor),
+      supplierPaymentMinor: Value(supplierPaymentMinor),
+      saleReturnCashRefundMinor: Value(saleReturnCashRefundMinor),
+      purchaseReturnCashRefundMinor: Value(purchaseReturnCashRefundMinor),
+      cashFundingMinor: Value(cashFundingMinor),
+      businessExpenseMinor: Value(businessExpenseMinor),
+      ownerWithdrawalMinor: Value(ownerWithdrawalMinor),
+      stockShortageMinor: Value(stockShortageMinor),
+      stockSurplusMinor: Value(stockSurplusMinor),
+      cashShortageMinor: Value(cashShortageMinor),
+      cashSurplusMinor: Value(cashSurplusMinor),
+      updatedAtEpoch: Value(updatedAtEpoch),
+    );
+  }
+
+  factory FinancialDailySummary.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinancialDailySummary(
+      businessDate: serializer.fromJson<int>(json['businessDate']),
+      grossSalesMinor: serializer.fromJson<int>(json['grossSalesMinor']),
+      salesDiscountMinor: serializer.fromJson<int>(json['salesDiscountMinor']),
+      salesReturnMinor: serializer.fromJson<int>(json['salesReturnMinor']),
+      netCogsMinor: serializer.fromJson<int>(json['netCogsMinor']),
+      cogsReversedMinor: serializer.fromJson<int>(json['cogsReversedMinor']),
+      purchaseNetMinor: serializer.fromJson<int>(json['purchaseNetMinor']),
+      purchaseReturnSettlementMinor: serializer.fromJson<int>(
+        json['purchaseReturnSettlementMinor'],
+      ),
+      salesCashInflowMinor: serializer.fromJson<int>(
+        json['salesCashInflowMinor'],
+      ),
+      customerCollectionMinor: serializer.fromJson<int>(
+        json['customerCollectionMinor'],
+      ),
+      purchaseCashOutflowMinor: serializer.fromJson<int>(
+        json['purchaseCashOutflowMinor'],
+      ),
+      supplierPaymentMinor: serializer.fromJson<int>(
+        json['supplierPaymentMinor'],
+      ),
+      saleReturnCashRefundMinor: serializer.fromJson<int>(
+        json['saleReturnCashRefundMinor'],
+      ),
+      purchaseReturnCashRefundMinor: serializer.fromJson<int>(
+        json['purchaseReturnCashRefundMinor'],
+      ),
+      cashFundingMinor: serializer.fromJson<int>(json['cashFundingMinor']),
+      businessExpenseMinor: serializer.fromJson<int>(
+        json['businessExpenseMinor'],
+      ),
+      ownerWithdrawalMinor: serializer.fromJson<int>(
+        json['ownerWithdrawalMinor'],
+      ),
+      stockShortageMinor: serializer.fromJson<int>(json['stockShortageMinor']),
+      stockSurplusMinor: serializer.fromJson<int>(json['stockSurplusMinor']),
+      cashShortageMinor: serializer.fromJson<int>(json['cashShortageMinor']),
+      cashSurplusMinor: serializer.fromJson<int>(json['cashSurplusMinor']),
+      updatedAtEpoch: serializer.fromJson<int>(json['updatedAtEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'businessDate': serializer.toJson<int>(businessDate),
+      'grossSalesMinor': serializer.toJson<int>(grossSalesMinor),
+      'salesDiscountMinor': serializer.toJson<int>(salesDiscountMinor),
+      'salesReturnMinor': serializer.toJson<int>(salesReturnMinor),
+      'netCogsMinor': serializer.toJson<int>(netCogsMinor),
+      'cogsReversedMinor': serializer.toJson<int>(cogsReversedMinor),
+      'purchaseNetMinor': serializer.toJson<int>(purchaseNetMinor),
+      'purchaseReturnSettlementMinor': serializer.toJson<int>(
+        purchaseReturnSettlementMinor,
+      ),
+      'salesCashInflowMinor': serializer.toJson<int>(salesCashInflowMinor),
+      'customerCollectionMinor': serializer.toJson<int>(
+        customerCollectionMinor,
+      ),
+      'purchaseCashOutflowMinor': serializer.toJson<int>(
+        purchaseCashOutflowMinor,
+      ),
+      'supplierPaymentMinor': serializer.toJson<int>(supplierPaymentMinor),
+      'saleReturnCashRefundMinor': serializer.toJson<int>(
+        saleReturnCashRefundMinor,
+      ),
+      'purchaseReturnCashRefundMinor': serializer.toJson<int>(
+        purchaseReturnCashRefundMinor,
+      ),
+      'cashFundingMinor': serializer.toJson<int>(cashFundingMinor),
+      'businessExpenseMinor': serializer.toJson<int>(businessExpenseMinor),
+      'ownerWithdrawalMinor': serializer.toJson<int>(ownerWithdrawalMinor),
+      'stockShortageMinor': serializer.toJson<int>(stockShortageMinor),
+      'stockSurplusMinor': serializer.toJson<int>(stockSurplusMinor),
+      'cashShortageMinor': serializer.toJson<int>(cashShortageMinor),
+      'cashSurplusMinor': serializer.toJson<int>(cashSurplusMinor),
+      'updatedAtEpoch': serializer.toJson<int>(updatedAtEpoch),
+    };
+  }
+
+  FinancialDailySummary copyWith({
+    int? businessDate,
+    int? grossSalesMinor,
+    int? salesDiscountMinor,
+    int? salesReturnMinor,
+    int? netCogsMinor,
+    int? cogsReversedMinor,
+    int? purchaseNetMinor,
+    int? purchaseReturnSettlementMinor,
+    int? salesCashInflowMinor,
+    int? customerCollectionMinor,
+    int? purchaseCashOutflowMinor,
+    int? supplierPaymentMinor,
+    int? saleReturnCashRefundMinor,
+    int? purchaseReturnCashRefundMinor,
+    int? cashFundingMinor,
+    int? businessExpenseMinor,
+    int? ownerWithdrawalMinor,
+    int? stockShortageMinor,
+    int? stockSurplusMinor,
+    int? cashShortageMinor,
+    int? cashSurplusMinor,
+    int? updatedAtEpoch,
+  }) => FinancialDailySummary(
+    businessDate: businessDate ?? this.businessDate,
+    grossSalesMinor: grossSalesMinor ?? this.grossSalesMinor,
+    salesDiscountMinor: salesDiscountMinor ?? this.salesDiscountMinor,
+    salesReturnMinor: salesReturnMinor ?? this.salesReturnMinor,
+    netCogsMinor: netCogsMinor ?? this.netCogsMinor,
+    cogsReversedMinor: cogsReversedMinor ?? this.cogsReversedMinor,
+    purchaseNetMinor: purchaseNetMinor ?? this.purchaseNetMinor,
+    purchaseReturnSettlementMinor:
+        purchaseReturnSettlementMinor ?? this.purchaseReturnSettlementMinor,
+    salesCashInflowMinor: salesCashInflowMinor ?? this.salesCashInflowMinor,
+    customerCollectionMinor:
+        customerCollectionMinor ?? this.customerCollectionMinor,
+    purchaseCashOutflowMinor:
+        purchaseCashOutflowMinor ?? this.purchaseCashOutflowMinor,
+    supplierPaymentMinor: supplierPaymentMinor ?? this.supplierPaymentMinor,
+    saleReturnCashRefundMinor:
+        saleReturnCashRefundMinor ?? this.saleReturnCashRefundMinor,
+    purchaseReturnCashRefundMinor:
+        purchaseReturnCashRefundMinor ?? this.purchaseReturnCashRefundMinor,
+    cashFundingMinor: cashFundingMinor ?? this.cashFundingMinor,
+    businessExpenseMinor: businessExpenseMinor ?? this.businessExpenseMinor,
+    ownerWithdrawalMinor: ownerWithdrawalMinor ?? this.ownerWithdrawalMinor,
+    stockShortageMinor: stockShortageMinor ?? this.stockShortageMinor,
+    stockSurplusMinor: stockSurplusMinor ?? this.stockSurplusMinor,
+    cashShortageMinor: cashShortageMinor ?? this.cashShortageMinor,
+    cashSurplusMinor: cashSurplusMinor ?? this.cashSurplusMinor,
+    updatedAtEpoch: updatedAtEpoch ?? this.updatedAtEpoch,
+  );
+  FinancialDailySummary copyWithCompanion(
+    FinancialDailySummariesCompanion data,
+  ) {
+    return FinancialDailySummary(
+      businessDate: data.businessDate.present
+          ? data.businessDate.value
+          : this.businessDate,
+      grossSalesMinor: data.grossSalesMinor.present
+          ? data.grossSalesMinor.value
+          : this.grossSalesMinor,
+      salesDiscountMinor: data.salesDiscountMinor.present
+          ? data.salesDiscountMinor.value
+          : this.salesDiscountMinor,
+      salesReturnMinor: data.salesReturnMinor.present
+          ? data.salesReturnMinor.value
+          : this.salesReturnMinor,
+      netCogsMinor: data.netCogsMinor.present
+          ? data.netCogsMinor.value
+          : this.netCogsMinor,
+      cogsReversedMinor: data.cogsReversedMinor.present
+          ? data.cogsReversedMinor.value
+          : this.cogsReversedMinor,
+      purchaseNetMinor: data.purchaseNetMinor.present
+          ? data.purchaseNetMinor.value
+          : this.purchaseNetMinor,
+      purchaseReturnSettlementMinor: data.purchaseReturnSettlementMinor.present
+          ? data.purchaseReturnSettlementMinor.value
+          : this.purchaseReturnSettlementMinor,
+      salesCashInflowMinor: data.salesCashInflowMinor.present
+          ? data.salesCashInflowMinor.value
+          : this.salesCashInflowMinor,
+      customerCollectionMinor: data.customerCollectionMinor.present
+          ? data.customerCollectionMinor.value
+          : this.customerCollectionMinor,
+      purchaseCashOutflowMinor: data.purchaseCashOutflowMinor.present
+          ? data.purchaseCashOutflowMinor.value
+          : this.purchaseCashOutflowMinor,
+      supplierPaymentMinor: data.supplierPaymentMinor.present
+          ? data.supplierPaymentMinor.value
+          : this.supplierPaymentMinor,
+      saleReturnCashRefundMinor: data.saleReturnCashRefundMinor.present
+          ? data.saleReturnCashRefundMinor.value
+          : this.saleReturnCashRefundMinor,
+      purchaseReturnCashRefundMinor: data.purchaseReturnCashRefundMinor.present
+          ? data.purchaseReturnCashRefundMinor.value
+          : this.purchaseReturnCashRefundMinor,
+      cashFundingMinor: data.cashFundingMinor.present
+          ? data.cashFundingMinor.value
+          : this.cashFundingMinor,
+      businessExpenseMinor: data.businessExpenseMinor.present
+          ? data.businessExpenseMinor.value
+          : this.businessExpenseMinor,
+      ownerWithdrawalMinor: data.ownerWithdrawalMinor.present
+          ? data.ownerWithdrawalMinor.value
+          : this.ownerWithdrawalMinor,
+      stockShortageMinor: data.stockShortageMinor.present
+          ? data.stockShortageMinor.value
+          : this.stockShortageMinor,
+      stockSurplusMinor: data.stockSurplusMinor.present
+          ? data.stockSurplusMinor.value
+          : this.stockSurplusMinor,
+      cashShortageMinor: data.cashShortageMinor.present
+          ? data.cashShortageMinor.value
+          : this.cashShortageMinor,
+      cashSurplusMinor: data.cashSurplusMinor.present
+          ? data.cashSurplusMinor.value
+          : this.cashSurplusMinor,
+      updatedAtEpoch: data.updatedAtEpoch.present
+          ? data.updatedAtEpoch.value
+          : this.updatedAtEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialDailySummary(')
+          ..write('businessDate: $businessDate, ')
+          ..write('grossSalesMinor: $grossSalesMinor, ')
+          ..write('salesDiscountMinor: $salesDiscountMinor, ')
+          ..write('salesReturnMinor: $salesReturnMinor, ')
+          ..write('netCogsMinor: $netCogsMinor, ')
+          ..write('cogsReversedMinor: $cogsReversedMinor, ')
+          ..write('purchaseNetMinor: $purchaseNetMinor, ')
+          ..write(
+            'purchaseReturnSettlementMinor: $purchaseReturnSettlementMinor, ',
+          )
+          ..write('salesCashInflowMinor: $salesCashInflowMinor, ')
+          ..write('customerCollectionMinor: $customerCollectionMinor, ')
+          ..write('purchaseCashOutflowMinor: $purchaseCashOutflowMinor, ')
+          ..write('supplierPaymentMinor: $supplierPaymentMinor, ')
+          ..write('saleReturnCashRefundMinor: $saleReturnCashRefundMinor, ')
+          ..write(
+            'purchaseReturnCashRefundMinor: $purchaseReturnCashRefundMinor, ',
+          )
+          ..write('cashFundingMinor: $cashFundingMinor, ')
+          ..write('businessExpenseMinor: $businessExpenseMinor, ')
+          ..write('ownerWithdrawalMinor: $ownerWithdrawalMinor, ')
+          ..write('stockShortageMinor: $stockShortageMinor, ')
+          ..write('stockSurplusMinor: $stockSurplusMinor, ')
+          ..write('cashShortageMinor: $cashShortageMinor, ')
+          ..write('cashSurplusMinor: $cashSurplusMinor, ')
+          ..write('updatedAtEpoch: $updatedAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    businessDate,
+    grossSalesMinor,
+    salesDiscountMinor,
+    salesReturnMinor,
+    netCogsMinor,
+    cogsReversedMinor,
+    purchaseNetMinor,
+    purchaseReturnSettlementMinor,
+    salesCashInflowMinor,
+    customerCollectionMinor,
+    purchaseCashOutflowMinor,
+    supplierPaymentMinor,
+    saleReturnCashRefundMinor,
+    purchaseReturnCashRefundMinor,
+    cashFundingMinor,
+    businessExpenseMinor,
+    ownerWithdrawalMinor,
+    stockShortageMinor,
+    stockSurplusMinor,
+    cashShortageMinor,
+    cashSurplusMinor,
+    updatedAtEpoch,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinancialDailySummary &&
+          other.businessDate == this.businessDate &&
+          other.grossSalesMinor == this.grossSalesMinor &&
+          other.salesDiscountMinor == this.salesDiscountMinor &&
+          other.salesReturnMinor == this.salesReturnMinor &&
+          other.netCogsMinor == this.netCogsMinor &&
+          other.cogsReversedMinor == this.cogsReversedMinor &&
+          other.purchaseNetMinor == this.purchaseNetMinor &&
+          other.purchaseReturnSettlementMinor ==
+              this.purchaseReturnSettlementMinor &&
+          other.salesCashInflowMinor == this.salesCashInflowMinor &&
+          other.customerCollectionMinor == this.customerCollectionMinor &&
+          other.purchaseCashOutflowMinor == this.purchaseCashOutflowMinor &&
+          other.supplierPaymentMinor == this.supplierPaymentMinor &&
+          other.saleReturnCashRefundMinor == this.saleReturnCashRefundMinor &&
+          other.purchaseReturnCashRefundMinor ==
+              this.purchaseReturnCashRefundMinor &&
+          other.cashFundingMinor == this.cashFundingMinor &&
+          other.businessExpenseMinor == this.businessExpenseMinor &&
+          other.ownerWithdrawalMinor == this.ownerWithdrawalMinor &&
+          other.stockShortageMinor == this.stockShortageMinor &&
+          other.stockSurplusMinor == this.stockSurplusMinor &&
+          other.cashShortageMinor == this.cashShortageMinor &&
+          other.cashSurplusMinor == this.cashSurplusMinor &&
+          other.updatedAtEpoch == this.updatedAtEpoch);
+}
+
+class FinancialDailySummariesCompanion
+    extends UpdateCompanion<FinancialDailySummary> {
+  final Value<int> businessDate;
+  final Value<int> grossSalesMinor;
+  final Value<int> salesDiscountMinor;
+  final Value<int> salesReturnMinor;
+  final Value<int> netCogsMinor;
+  final Value<int> cogsReversedMinor;
+  final Value<int> purchaseNetMinor;
+  final Value<int> purchaseReturnSettlementMinor;
+  final Value<int> salesCashInflowMinor;
+  final Value<int> customerCollectionMinor;
+  final Value<int> purchaseCashOutflowMinor;
+  final Value<int> supplierPaymentMinor;
+  final Value<int> saleReturnCashRefundMinor;
+  final Value<int> purchaseReturnCashRefundMinor;
+  final Value<int> cashFundingMinor;
+  final Value<int> businessExpenseMinor;
+  final Value<int> ownerWithdrawalMinor;
+  final Value<int> stockShortageMinor;
+  final Value<int> stockSurplusMinor;
+  final Value<int> cashShortageMinor;
+  final Value<int> cashSurplusMinor;
+  final Value<int> updatedAtEpoch;
+  const FinancialDailySummariesCompanion({
+    this.businessDate = const Value.absent(),
+    this.grossSalesMinor = const Value.absent(),
+    this.salesDiscountMinor = const Value.absent(),
+    this.salesReturnMinor = const Value.absent(),
+    this.netCogsMinor = const Value.absent(),
+    this.cogsReversedMinor = const Value.absent(),
+    this.purchaseNetMinor = const Value.absent(),
+    this.purchaseReturnSettlementMinor = const Value.absent(),
+    this.salesCashInflowMinor = const Value.absent(),
+    this.customerCollectionMinor = const Value.absent(),
+    this.purchaseCashOutflowMinor = const Value.absent(),
+    this.supplierPaymentMinor = const Value.absent(),
+    this.saleReturnCashRefundMinor = const Value.absent(),
+    this.purchaseReturnCashRefundMinor = const Value.absent(),
+    this.cashFundingMinor = const Value.absent(),
+    this.businessExpenseMinor = const Value.absent(),
+    this.ownerWithdrawalMinor = const Value.absent(),
+    this.stockShortageMinor = const Value.absent(),
+    this.stockSurplusMinor = const Value.absent(),
+    this.cashShortageMinor = const Value.absent(),
+    this.cashSurplusMinor = const Value.absent(),
+    this.updatedAtEpoch = const Value.absent(),
+  });
+  FinancialDailySummariesCompanion.insert({
+    this.businessDate = const Value.absent(),
+    this.grossSalesMinor = const Value.absent(),
+    this.salesDiscountMinor = const Value.absent(),
+    this.salesReturnMinor = const Value.absent(),
+    this.netCogsMinor = const Value.absent(),
+    this.cogsReversedMinor = const Value.absent(),
+    this.purchaseNetMinor = const Value.absent(),
+    this.purchaseReturnSettlementMinor = const Value.absent(),
+    this.salesCashInflowMinor = const Value.absent(),
+    this.customerCollectionMinor = const Value.absent(),
+    this.purchaseCashOutflowMinor = const Value.absent(),
+    this.supplierPaymentMinor = const Value.absent(),
+    this.saleReturnCashRefundMinor = const Value.absent(),
+    this.purchaseReturnCashRefundMinor = const Value.absent(),
+    this.cashFundingMinor = const Value.absent(),
+    this.businessExpenseMinor = const Value.absent(),
+    this.ownerWithdrawalMinor = const Value.absent(),
+    this.stockShortageMinor = const Value.absent(),
+    this.stockSurplusMinor = const Value.absent(),
+    this.cashShortageMinor = const Value.absent(),
+    this.cashSurplusMinor = const Value.absent(),
+    required int updatedAtEpoch,
+  }) : updatedAtEpoch = Value(updatedAtEpoch);
+  static Insertable<FinancialDailySummary> custom({
+    Expression<int>? businessDate,
+    Expression<int>? grossSalesMinor,
+    Expression<int>? salesDiscountMinor,
+    Expression<int>? salesReturnMinor,
+    Expression<int>? netCogsMinor,
+    Expression<int>? cogsReversedMinor,
+    Expression<int>? purchaseNetMinor,
+    Expression<int>? purchaseReturnSettlementMinor,
+    Expression<int>? salesCashInflowMinor,
+    Expression<int>? customerCollectionMinor,
+    Expression<int>? purchaseCashOutflowMinor,
+    Expression<int>? supplierPaymentMinor,
+    Expression<int>? saleReturnCashRefundMinor,
+    Expression<int>? purchaseReturnCashRefundMinor,
+    Expression<int>? cashFundingMinor,
+    Expression<int>? businessExpenseMinor,
+    Expression<int>? ownerWithdrawalMinor,
+    Expression<int>? stockShortageMinor,
+    Expression<int>? stockSurplusMinor,
+    Expression<int>? cashShortageMinor,
+    Expression<int>? cashSurplusMinor,
+    Expression<int>? updatedAtEpoch,
+  }) {
+    return RawValuesInsertable({
+      if (businessDate != null) 'business_date': businessDate,
+      if (grossSalesMinor != null) 'gross_sales_minor': grossSalesMinor,
+      if (salesDiscountMinor != null)
+        'sales_discount_minor': salesDiscountMinor,
+      if (salesReturnMinor != null) 'sales_return_minor': salesReturnMinor,
+      if (netCogsMinor != null) 'net_cogs_minor': netCogsMinor,
+      if (cogsReversedMinor != null) 'cogs_reversed_minor': cogsReversedMinor,
+      if (purchaseNetMinor != null) 'purchase_net_minor': purchaseNetMinor,
+      if (purchaseReturnSettlementMinor != null)
+        'purchase_return_settlement_minor': purchaseReturnSettlementMinor,
+      if (salesCashInflowMinor != null)
+        'sales_cash_inflow_minor': salesCashInflowMinor,
+      if (customerCollectionMinor != null)
+        'customer_collection_minor': customerCollectionMinor,
+      if (purchaseCashOutflowMinor != null)
+        'purchase_cash_outflow_minor': purchaseCashOutflowMinor,
+      if (supplierPaymentMinor != null)
+        'supplier_payment_minor': supplierPaymentMinor,
+      if (saleReturnCashRefundMinor != null)
+        'sale_return_cash_refund_minor': saleReturnCashRefundMinor,
+      if (purchaseReturnCashRefundMinor != null)
+        'purchase_return_cash_refund_minor': purchaseReturnCashRefundMinor,
+      if (cashFundingMinor != null) 'cash_funding_minor': cashFundingMinor,
+      if (businessExpenseMinor != null)
+        'business_expense_minor': businessExpenseMinor,
+      if (ownerWithdrawalMinor != null)
+        'owner_withdrawal_minor': ownerWithdrawalMinor,
+      if (stockShortageMinor != null)
+        'stock_shortage_minor': stockShortageMinor,
+      if (stockSurplusMinor != null) 'stock_surplus_minor': stockSurplusMinor,
+      if (cashShortageMinor != null) 'cash_shortage_minor': cashShortageMinor,
+      if (cashSurplusMinor != null) 'cash_surplus_minor': cashSurplusMinor,
+      if (updatedAtEpoch != null) 'updated_at_epoch': updatedAtEpoch,
+    });
+  }
+
+  FinancialDailySummariesCompanion copyWith({
+    Value<int>? businessDate,
+    Value<int>? grossSalesMinor,
+    Value<int>? salesDiscountMinor,
+    Value<int>? salesReturnMinor,
+    Value<int>? netCogsMinor,
+    Value<int>? cogsReversedMinor,
+    Value<int>? purchaseNetMinor,
+    Value<int>? purchaseReturnSettlementMinor,
+    Value<int>? salesCashInflowMinor,
+    Value<int>? customerCollectionMinor,
+    Value<int>? purchaseCashOutflowMinor,
+    Value<int>? supplierPaymentMinor,
+    Value<int>? saleReturnCashRefundMinor,
+    Value<int>? purchaseReturnCashRefundMinor,
+    Value<int>? cashFundingMinor,
+    Value<int>? businessExpenseMinor,
+    Value<int>? ownerWithdrawalMinor,
+    Value<int>? stockShortageMinor,
+    Value<int>? stockSurplusMinor,
+    Value<int>? cashShortageMinor,
+    Value<int>? cashSurplusMinor,
+    Value<int>? updatedAtEpoch,
+  }) {
+    return FinancialDailySummariesCompanion(
+      businessDate: businessDate ?? this.businessDate,
+      grossSalesMinor: grossSalesMinor ?? this.grossSalesMinor,
+      salesDiscountMinor: salesDiscountMinor ?? this.salesDiscountMinor,
+      salesReturnMinor: salesReturnMinor ?? this.salesReturnMinor,
+      netCogsMinor: netCogsMinor ?? this.netCogsMinor,
+      cogsReversedMinor: cogsReversedMinor ?? this.cogsReversedMinor,
+      purchaseNetMinor: purchaseNetMinor ?? this.purchaseNetMinor,
+      purchaseReturnSettlementMinor:
+          purchaseReturnSettlementMinor ?? this.purchaseReturnSettlementMinor,
+      salesCashInflowMinor: salesCashInflowMinor ?? this.salesCashInflowMinor,
+      customerCollectionMinor:
+          customerCollectionMinor ?? this.customerCollectionMinor,
+      purchaseCashOutflowMinor:
+          purchaseCashOutflowMinor ?? this.purchaseCashOutflowMinor,
+      supplierPaymentMinor: supplierPaymentMinor ?? this.supplierPaymentMinor,
+      saleReturnCashRefundMinor:
+          saleReturnCashRefundMinor ?? this.saleReturnCashRefundMinor,
+      purchaseReturnCashRefundMinor:
+          purchaseReturnCashRefundMinor ?? this.purchaseReturnCashRefundMinor,
+      cashFundingMinor: cashFundingMinor ?? this.cashFundingMinor,
+      businessExpenseMinor: businessExpenseMinor ?? this.businessExpenseMinor,
+      ownerWithdrawalMinor: ownerWithdrawalMinor ?? this.ownerWithdrawalMinor,
+      stockShortageMinor: stockShortageMinor ?? this.stockShortageMinor,
+      stockSurplusMinor: stockSurplusMinor ?? this.stockSurplusMinor,
+      cashShortageMinor: cashShortageMinor ?? this.cashShortageMinor,
+      cashSurplusMinor: cashSurplusMinor ?? this.cashSurplusMinor,
+      updatedAtEpoch: updatedAtEpoch ?? this.updatedAtEpoch,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (businessDate.present) {
+      map['business_date'] = Variable<int>(businessDate.value);
+    }
+    if (grossSalesMinor.present) {
+      map['gross_sales_minor'] = Variable<int>(grossSalesMinor.value);
+    }
+    if (salesDiscountMinor.present) {
+      map['sales_discount_minor'] = Variable<int>(salesDiscountMinor.value);
+    }
+    if (salesReturnMinor.present) {
+      map['sales_return_minor'] = Variable<int>(salesReturnMinor.value);
+    }
+    if (netCogsMinor.present) {
+      map['net_cogs_minor'] = Variable<int>(netCogsMinor.value);
+    }
+    if (cogsReversedMinor.present) {
+      map['cogs_reversed_minor'] = Variable<int>(cogsReversedMinor.value);
+    }
+    if (purchaseNetMinor.present) {
+      map['purchase_net_minor'] = Variable<int>(purchaseNetMinor.value);
+    }
+    if (purchaseReturnSettlementMinor.present) {
+      map['purchase_return_settlement_minor'] = Variable<int>(
+        purchaseReturnSettlementMinor.value,
+      );
+    }
+    if (salesCashInflowMinor.present) {
+      map['sales_cash_inflow_minor'] = Variable<int>(
+        salesCashInflowMinor.value,
+      );
+    }
+    if (customerCollectionMinor.present) {
+      map['customer_collection_minor'] = Variable<int>(
+        customerCollectionMinor.value,
+      );
+    }
+    if (purchaseCashOutflowMinor.present) {
+      map['purchase_cash_outflow_minor'] = Variable<int>(
+        purchaseCashOutflowMinor.value,
+      );
+    }
+    if (supplierPaymentMinor.present) {
+      map['supplier_payment_minor'] = Variable<int>(supplierPaymentMinor.value);
+    }
+    if (saleReturnCashRefundMinor.present) {
+      map['sale_return_cash_refund_minor'] = Variable<int>(
+        saleReturnCashRefundMinor.value,
+      );
+    }
+    if (purchaseReturnCashRefundMinor.present) {
+      map['purchase_return_cash_refund_minor'] = Variable<int>(
+        purchaseReturnCashRefundMinor.value,
+      );
+    }
+    if (cashFundingMinor.present) {
+      map['cash_funding_minor'] = Variable<int>(cashFundingMinor.value);
+    }
+    if (businessExpenseMinor.present) {
+      map['business_expense_minor'] = Variable<int>(businessExpenseMinor.value);
+    }
+    if (ownerWithdrawalMinor.present) {
+      map['owner_withdrawal_minor'] = Variable<int>(ownerWithdrawalMinor.value);
+    }
+    if (stockShortageMinor.present) {
+      map['stock_shortage_minor'] = Variable<int>(stockShortageMinor.value);
+    }
+    if (stockSurplusMinor.present) {
+      map['stock_surplus_minor'] = Variable<int>(stockSurplusMinor.value);
+    }
+    if (cashShortageMinor.present) {
+      map['cash_shortage_minor'] = Variable<int>(cashShortageMinor.value);
+    }
+    if (cashSurplusMinor.present) {
+      map['cash_surplus_minor'] = Variable<int>(cashSurplusMinor.value);
+    }
+    if (updatedAtEpoch.present) {
+      map['updated_at_epoch'] = Variable<int>(updatedAtEpoch.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialDailySummariesCompanion(')
+          ..write('businessDate: $businessDate, ')
+          ..write('grossSalesMinor: $grossSalesMinor, ')
+          ..write('salesDiscountMinor: $salesDiscountMinor, ')
+          ..write('salesReturnMinor: $salesReturnMinor, ')
+          ..write('netCogsMinor: $netCogsMinor, ')
+          ..write('cogsReversedMinor: $cogsReversedMinor, ')
+          ..write('purchaseNetMinor: $purchaseNetMinor, ')
+          ..write(
+            'purchaseReturnSettlementMinor: $purchaseReturnSettlementMinor, ',
+          )
+          ..write('salesCashInflowMinor: $salesCashInflowMinor, ')
+          ..write('customerCollectionMinor: $customerCollectionMinor, ')
+          ..write('purchaseCashOutflowMinor: $purchaseCashOutflowMinor, ')
+          ..write('supplierPaymentMinor: $supplierPaymentMinor, ')
+          ..write('saleReturnCashRefundMinor: $saleReturnCashRefundMinor, ')
+          ..write(
+            'purchaseReturnCashRefundMinor: $purchaseReturnCashRefundMinor, ',
+          )
+          ..write('cashFundingMinor: $cashFundingMinor, ')
+          ..write('businessExpenseMinor: $businessExpenseMinor, ')
+          ..write('ownerWithdrawalMinor: $ownerWithdrawalMinor, ')
+          ..write('stockShortageMinor: $stockShortageMinor, ')
+          ..write('stockSurplusMinor: $stockSurplusMinor, ')
+          ..write('cashShortageMinor: $cashShortageMinor, ')
+          ..write('cashSurplusMinor: $cashSurplusMinor, ')
+          ..write('updatedAtEpoch: $updatedAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -18450,6 +21564,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CashReconciliationsTable cashReconciliations =
       $CashReconciliationsTable(this);
+  late final $ExpenseCategoriesTable expenseCategories =
+      $ExpenseCategoriesTable(this);
+  late final $ExpenseEntriesTable expenseEntries = $ExpenseEntriesTable(this);
+  late final $OwnerWithdrawalsTable ownerWithdrawals = $OwnerWithdrawalsTable(
+    this,
+  );
+  late final $FinancialDailySummariesTable financialDailySummaries =
+      $FinancialDailySummariesTable(this);
   late final Index idxCatalogProductsSearch = Index(
     'idx_catalog_products_search',
     'CREATE INDEX idx_catalog_products_search ON catalog_products (normalized_name, id)',
@@ -18498,6 +21620,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_purchase_lines_product',
     'CREATE INDEX idx_purchase_lines_product ON purchase_lines (product_id, id)',
   );
+  late final Index idxPurchaseLinesDocumentProduct = Index(
+    'idx_purchase_lines_document_product',
+    'CREATE INDEX idx_purchase_lines_document_product ON purchase_lines (document_id, product_id, id)',
+  );
   late final Index idxInventoryMovementsProductLocation = Index(
     'idx_inventory_movements_product_location',
     'CREATE INDEX idx_inventory_movements_product_location ON inventory_movements (product_id, location_id, id)',
@@ -18530,6 +21656,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_sale_lines_product',
     'CREATE INDEX idx_sale_lines_product ON sale_lines (product_id, id)',
   );
+  late final Index idxSaleLinesDocumentProduct = Index(
+    'idx_sale_lines_document_product',
+    'CREATE INDEX idx_sale_lines_document_product ON sale_lines (document_id, product_id, id)',
+  );
   late final Index idxCustomerEntriesPartyHistory = Index(
     'idx_customer_entries_party_history',
     'CREATE INDEX idx_customer_entries_party_history ON customer_entries (party_id, effective_at_epoch, posting_sequence, id)',
@@ -18545,6 +21675,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxCashReconciliationsCashbox = Index(
     'idx_cash_reconciliations_cashbox',
     'CREATE INDEX idx_cash_reconciliations_cashbox ON cash_reconciliations (cashbox_code, id)',
+  );
+  late final Index idxExpenseCategoriesActiveName = Index(
+    'idx_expense_categories_active_name',
+    'CREATE INDEX idx_expense_categories_active_name ON expense_categories (active, normalized_name, id)',
+  );
+  late final Index idxExpenseEntriesDateCategory = Index(
+    'idx_expense_entries_date_category',
+    'CREATE INDEX idx_expense_entries_date_category ON expense_entries (business_date, category_id, id)',
+  );
+  late final Index idxOwnerWithdrawalsDate = Index(
+    'idx_owner_withdrawals_date',
+    'CREATE INDEX idx_owner_withdrawals_date ON owner_withdrawals (business_date, id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -18579,6 +21721,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     journalLines,
     customerEntries,
     cashReconciliations,
+    expenseCategories,
+    expenseEntries,
+    ownerWithdrawals,
+    financialDailySummaries,
     idxCatalogProductsSearch,
     idxCatalogProductsCodeSearch,
     idxCatalogPartiesSearch,
@@ -18591,6 +21737,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxFinancialDocumentsSupplierHistory,
     idxFinancialDocumentsCustomerHistory,
     idxPurchaseLinesProduct,
+    idxPurchaseLinesDocumentProduct,
     idxInventoryMovementsProductLocation,
     idxInventoryMovementsReconciliationLine,
     idxPurchaseReturnLinesSource,
@@ -18599,10 +21746,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxSupplierEntriesPartyHistory,
     idxCashEntriesCashboxHistory,
     idxSaleLinesProduct,
+    idxSaleLinesDocumentProduct,
     idxCustomerEntriesPartyHistory,
     idxStockReconciliationLinesProduct,
     idxStockReconciliationLinesDocument,
     idxCashReconciliationsCashbox,
+    idxExpenseCategoriesActiveName,
+    idxExpenseEntriesDateCategory,
+    idxOwnerWithdrawalsDate,
   ];
 }
 
@@ -26634,6 +29785,44 @@ final class $$FinancialDocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ExpenseEntriesTable, List<ExpenseEntry>>
+  _expenseEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.expenseEntries,
+    aliasName: 'financial_documents__id__expense_entries__document_id',
+  );
+
+  $$ExpenseEntriesTableProcessedTableManager get expenseEntriesRefs {
+    final manager = $$ExpenseEntriesTableTableManager(
+      $_db,
+      $_db.expenseEntries,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_expenseEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$OwnerWithdrawalsTable, List<OwnerWithdrawal>>
+  _ownerWithdrawalsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ownerWithdrawals,
+    aliasName: 'financial_documents__id__owner_withdrawals__document_id',
+  );
+
+  $$OwnerWithdrawalsTableProcessedTableManager get ownerWithdrawalsRefs {
+    final manager = $$OwnerWithdrawalsTableTableManager(
+      $_db,
+      $_db.ownerWithdrawals,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _ownerWithdrawalsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$FinancialDocumentsTableFilterComposer
@@ -27029,6 +30218,56 @@ class $$FinancialDocumentsTableFilterComposer
           }) => $$CustomerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.customerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> expenseEntriesRefs(
+    Expression<bool> Function($$ExpenseEntriesTableFilterComposer f) f,
+  ) {
+    final $$ExpenseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseEntries,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ownerWithdrawalsRefs(
+    Expression<bool> Function($$OwnerWithdrawalsTableFilterComposer f) f,
+  ) {
+    final $$OwnerWithdrawalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownerWithdrawals,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OwnerWithdrawalsTableFilterComposer(
+            $db: $db,
+            $table: $db.ownerWithdrawals,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -27617,6 +30856,56 @@ class $$FinancialDocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> expenseEntriesRefs<T extends Object>(
+    Expression<T> Function($$ExpenseEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$ExpenseEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseEntries,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ownerWithdrawalsRefs<T extends Object>(
+    Expression<T> Function($$OwnerWithdrawalsTableAnnotationComposer a) f,
+  ) {
+    final $$OwnerWithdrawalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ownerWithdrawals,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OwnerWithdrawalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ownerWithdrawals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FinancialDocumentsTableTableManager
@@ -27646,6 +30935,8 @@ class $$FinancialDocumentsTableTableManager
             bool supplierEntriesRefs,
             bool cashEntriesRefs,
             bool customerEntriesRefs,
+            bool expenseEntriesRefs,
+            bool ownerWithdrawalsRefs,
           })
         > {
   $$FinancialDocumentsTableTableManager(
@@ -27773,6 +31064,8 @@ class $$FinancialDocumentsTableTableManager
                 supplierEntriesRefs = false,
                 cashEntriesRefs = false,
                 customerEntriesRefs = false,
+                expenseEntriesRefs = false,
+                ownerWithdrawalsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -27786,6 +31079,8 @@ class $$FinancialDocumentsTableTableManager
                     if (supplierEntriesRefs) db.supplierEntries,
                     if (cashEntriesRefs) db.cashEntries,
                     if (customerEntriesRefs) db.customerEntries,
+                    if (expenseEntriesRefs) db.expenseEntries,
+                    if (ownerWithdrawalsRefs) db.ownerWithdrawals,
                   ],
                   addJoins:
                       <
@@ -28036,6 +31331,46 @@ class $$FinancialDocumentsTableTableManager
                           referencedColumn: 'document_id',
                           typedResults: items,
                         ),
+                      if (expenseEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          ExpenseEntry,
+                          $ExpenseEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._expenseEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).expenseEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
+                      if (ownerWithdrawalsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          OwnerWithdrawal,
+                          $OwnerWithdrawalsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._ownerWithdrawalsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ownerWithdrawalsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -28070,6 +31405,8 @@ typedef $$FinancialDocumentsTableProcessedTableManager =
         bool supplierEntriesRefs,
         bool cashEntriesRefs,
         bool customerEntriesRefs,
+        bool expenseEntriesRefs,
+        bool ownerWithdrawalsRefs,
       })
     >;
 typedef $$PurchaseLinesTableCreateCompanionBuilder =
@@ -37956,6 +41293,1910 @@ typedef $$CashReconciliationsTableProcessedTableManager =
         bool adjustmentJournalEntryId,
       })
     >;
+typedef $$ExpenseCategoriesTableCreateCompanionBuilder =
+    ExpenseCategoriesCompanion Function({
+      Value<int> id,
+      required String code,
+      required String name,
+      required String normalizedName,
+      Value<bool> active,
+      Value<bool> isSystem,
+      required int createdAtEpoch,
+    });
+typedef $$ExpenseCategoriesTableUpdateCompanionBuilder =
+    ExpenseCategoriesCompanion Function({
+      Value<int> id,
+      Value<String> code,
+      Value<String> name,
+      Value<String> normalizedName,
+      Value<bool> active,
+      Value<bool> isSystem,
+      Value<int> createdAtEpoch,
+    });
+
+final class $$ExpenseCategoriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ExpenseCategoriesTable,
+          ExpenseCategory
+        > {
+  $$ExpenseCategoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$ExpenseEntriesTable, List<ExpenseEntry>>
+  _expenseEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.expenseEntries,
+    aliasName: 'expense_categories__id__expense_entries__category_id',
+  );
+
+  $$ExpenseEntriesTableProcessedTableManager get expenseEntriesRefs {
+    final manager = $$ExpenseEntriesTableTableManager(
+      $_db,
+      $_db.expenseEntries,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_expenseEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ExpenseCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpenseCategoriesTable> {
+  $$ExpenseCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSystem => $composableBuilder(
+    column: $table.isSystem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> expenseEntriesRefs(
+    Expression<bool> Function($$ExpenseEntriesTableFilterComposer f) f,
+  ) {
+    final $$ExpenseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseEntries,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExpenseCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpenseCategoriesTable> {
+  $$ExpenseCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSystem => $composableBuilder(
+    column: $table.isSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExpenseCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpenseCategoriesTable> {
+  $$ExpenseCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedName => $composableBuilder(
+    column: $table.normalizedName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSystem =>
+      $composableBuilder(column: $table.isSystem, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => column,
+  );
+
+  Expression<T> expenseEntriesRefs<T extends Object>(
+    Expression<T> Function($$ExpenseEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$ExpenseEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expenseEntries,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExpenseCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpenseCategoriesTable,
+          ExpenseCategory,
+          $$ExpenseCategoriesTableFilterComposer,
+          $$ExpenseCategoriesTableOrderingComposer,
+          $$ExpenseCategoriesTableAnnotationComposer,
+          $$ExpenseCategoriesTableCreateCompanionBuilder,
+          $$ExpenseCategoriesTableUpdateCompanionBuilder,
+          (ExpenseCategory, $$ExpenseCategoriesTableReferences),
+          ExpenseCategory,
+          PrefetchHooks Function({bool expenseEntriesRefs})
+        > {
+  $$ExpenseCategoriesTableTableManager(
+    _$AppDatabase db,
+    $ExpenseCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpenseCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpenseCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpenseCategoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> normalizedName = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<bool> isSystem = const Value.absent(),
+                Value<int> createdAtEpoch = const Value.absent(),
+              }) => ExpenseCategoriesCompanion(
+                id: id,
+                code: code,
+                name: name,
+                normalizedName: normalizedName,
+                active: active,
+                isSystem: isSystem,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String code,
+                required String name,
+                required String normalizedName,
+                Value<bool> active = const Value.absent(),
+                Value<bool> isSystem = const Value.absent(),
+                required int createdAtEpoch,
+              }) => ExpenseCategoriesCompanion.insert(
+                id: id,
+                code: code,
+                name: name,
+                normalizedName: normalizedName,
+                active: active,
+                isSystem: isSystem,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpenseCategoriesTable, ExpenseCategory>(table),
+                  $$ExpenseCategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({expenseEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (expenseEntriesRefs) db.expenseEntries,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (expenseEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ExpenseCategory,
+                      $ExpenseCategoriesTable,
+                      ExpenseEntry,
+                      $ExpenseEntriesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ExpenseCategoriesTableReferences
+                          ._expenseEntriesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ExpenseCategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).expenseEntriesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'category_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExpenseCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpenseCategoriesTable,
+      ExpenseCategory,
+      $$ExpenseCategoriesTableFilterComposer,
+      $$ExpenseCategoriesTableOrderingComposer,
+      $$ExpenseCategoriesTableAnnotationComposer,
+      $$ExpenseCategoriesTableCreateCompanionBuilder,
+      $$ExpenseCategoriesTableUpdateCompanionBuilder,
+      (ExpenseCategory, $$ExpenseCategoriesTableReferences),
+      ExpenseCategory,
+      PrefetchHooks Function({bool expenseEntriesRefs})
+    >;
+typedef $$ExpenseEntriesTableCreateCompanionBuilder =
+    ExpenseEntriesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int categoryId,
+      required String categoryCodeSnapshot,
+      required String categoryNameSnapshot,
+      required String cashboxCode,
+      required int amountMinor,
+      required String currencyCode,
+      required int businessDate,
+      required int effectiveAtEpoch,
+      Value<String> note,
+      required int createdAtEpoch,
+    });
+typedef $$ExpenseEntriesTableUpdateCompanionBuilder =
+    ExpenseEntriesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> categoryId,
+      Value<String> categoryCodeSnapshot,
+      Value<String> categoryNameSnapshot,
+      Value<String> cashboxCode,
+      Value<int> amountMinor,
+      Value<String> currencyCode,
+      Value<int> businessDate,
+      Value<int> effectiveAtEpoch,
+      Value<String> note,
+      Value<int> createdAtEpoch,
+    });
+
+final class $$ExpenseEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $ExpenseEntriesTable, ExpenseEntry> {
+  $$ExpenseEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) => db
+      .financialDocuments
+      .createAlias('expense_entries__document_id__financial_documents__id');
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ExpenseCategoriesTable _categoryIdTable(_$AppDatabase db) => db
+      .expenseCategories
+      .createAlias('expense_entries__category_id__expense_categories__id');
+
+  $$ExpenseCategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<int>('category_id')!;
+
+    final manager = $$ExpenseCategoriesTableTableManager(
+      $_db,
+      $_db.expenseCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExpenseEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpenseEntriesTable> {
+  $$ExpenseEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryCodeSnapshot => $composableBuilder(
+    column: $table.categoryCodeSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExpenseCategoriesTableFilterComposer get categoryId {
+    final $$ExpenseCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.expenseCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpenseEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpenseEntriesTable> {
+  $$ExpenseEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryCodeSnapshot => $composableBuilder(
+    column: $table.categoryCodeSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExpenseCategoriesTableOrderingComposer get categoryId {
+    final $$ExpenseCategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.expenseCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.expenseCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpenseEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpenseEntriesTable> {
+  $$ExpenseEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryCodeSnapshot => $composableBuilder(
+    column: $table.categoryCodeSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ExpenseCategoriesTableAnnotationComposer get categoryId {
+    final $$ExpenseCategoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.expenseCategories,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExpenseCategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.expenseCategories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$ExpenseEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpenseEntriesTable,
+          ExpenseEntry,
+          $$ExpenseEntriesTableFilterComposer,
+          $$ExpenseEntriesTableOrderingComposer,
+          $$ExpenseEntriesTableAnnotationComposer,
+          $$ExpenseEntriesTableCreateCompanionBuilder,
+          $$ExpenseEntriesTableUpdateCompanionBuilder,
+          (ExpenseEntry, $$ExpenseEntriesTableReferences),
+          ExpenseEntry,
+          PrefetchHooks Function({bool documentId, bool categoryId})
+        > {
+  $$ExpenseEntriesTableTableManager(
+    _$AppDatabase db,
+    $ExpenseEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpenseEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpenseEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpenseEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> categoryId = const Value.absent(),
+                Value<String> categoryCodeSnapshot = const Value.absent(),
+                Value<String> categoryNameSnapshot = const Value.absent(),
+                Value<String> cashboxCode = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<int> businessDate = const Value.absent(),
+                Value<int> effectiveAtEpoch = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> createdAtEpoch = const Value.absent(),
+              }) => ExpenseEntriesCompanion(
+                id: id,
+                documentId: documentId,
+                categoryId: categoryId,
+                categoryCodeSnapshot: categoryCodeSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                cashboxCode: cashboxCode,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
+                businessDate: businessDate,
+                effectiveAtEpoch: effectiveAtEpoch,
+                note: note,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int categoryId,
+                required String categoryCodeSnapshot,
+                required String categoryNameSnapshot,
+                required String cashboxCode,
+                required int amountMinor,
+                required String currencyCode,
+                required int businessDate,
+                required int effectiveAtEpoch,
+                Value<String> note = const Value.absent(),
+                required int createdAtEpoch,
+              }) => ExpenseEntriesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                categoryId: categoryId,
+                categoryCodeSnapshot: categoryCodeSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                cashboxCode: cashboxCode,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
+                businessDate: businessDate,
+                effectiveAtEpoch: effectiveAtEpoch,
+                note: note,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpenseEntriesTable, ExpenseEntry>(table),
+                  $$ExpenseEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false, categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$ExpenseEntriesTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$ExpenseEntriesTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$ExpenseEntriesTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$ExpenseEntriesTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExpenseEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpenseEntriesTable,
+      ExpenseEntry,
+      $$ExpenseEntriesTableFilterComposer,
+      $$ExpenseEntriesTableOrderingComposer,
+      $$ExpenseEntriesTableAnnotationComposer,
+      $$ExpenseEntriesTableCreateCompanionBuilder,
+      $$ExpenseEntriesTableUpdateCompanionBuilder,
+      (ExpenseEntry, $$ExpenseEntriesTableReferences),
+      ExpenseEntry,
+      PrefetchHooks Function({bool documentId, bool categoryId})
+    >;
+typedef $$OwnerWithdrawalsTableCreateCompanionBuilder =
+    OwnerWithdrawalsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required String cashboxCode,
+      required int amountMinor,
+      required String currencyCode,
+      required int businessDate,
+      required int effectiveAtEpoch,
+      Value<String> note,
+      required int createdAtEpoch,
+    });
+typedef $$OwnerWithdrawalsTableUpdateCompanionBuilder =
+    OwnerWithdrawalsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<String> cashboxCode,
+      Value<int> amountMinor,
+      Value<String> currencyCode,
+      Value<int> businessDate,
+      Value<int> effectiveAtEpoch,
+      Value<String> note,
+      Value<int> createdAtEpoch,
+    });
+
+final class $$OwnerWithdrawalsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $OwnerWithdrawalsTable, OwnerWithdrawal> {
+  $$OwnerWithdrawalsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) => db
+      .financialDocuments
+      .createAlias('owner_withdrawals__document_id__financial_documents__id');
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OwnerWithdrawalsTableFilterComposer
+    extends Composer<_$AppDatabase, $OwnerWithdrawalsTable> {
+  $$OwnerWithdrawalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnerWithdrawalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OwnerWithdrawalsTable> {
+  $$OwnerWithdrawalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OwnerWithdrawalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OwnerWithdrawalsTable> {
+  $$OwnerWithdrawalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get effectiveAtEpoch => $composableBuilder(
+    column: $table.effectiveAtEpoch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$OwnerWithdrawalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwnerWithdrawalsTable,
+          OwnerWithdrawal,
+          $$OwnerWithdrawalsTableFilterComposer,
+          $$OwnerWithdrawalsTableOrderingComposer,
+          $$OwnerWithdrawalsTableAnnotationComposer,
+          $$OwnerWithdrawalsTableCreateCompanionBuilder,
+          $$OwnerWithdrawalsTableUpdateCompanionBuilder,
+          (OwnerWithdrawal, $$OwnerWithdrawalsTableReferences),
+          OwnerWithdrawal,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$OwnerWithdrawalsTableTableManager(
+    _$AppDatabase db,
+    $OwnerWithdrawalsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OwnerWithdrawalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OwnerWithdrawalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OwnerWithdrawalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> cashboxCode = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<int> businessDate = const Value.absent(),
+                Value<int> effectiveAtEpoch = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> createdAtEpoch = const Value.absent(),
+              }) => OwnerWithdrawalsCompanion(
+                id: id,
+                documentId: documentId,
+                cashboxCode: cashboxCode,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
+                businessDate: businessDate,
+                effectiveAtEpoch: effectiveAtEpoch,
+                note: note,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required String cashboxCode,
+                required int amountMinor,
+                required String currencyCode,
+                required int businessDate,
+                required int effectiveAtEpoch,
+                Value<String> note = const Value.absent(),
+                required int createdAtEpoch,
+              }) => OwnerWithdrawalsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                cashboxCode: cashboxCode,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
+                businessDate: businessDate,
+                effectiveAtEpoch: effectiveAtEpoch,
+                note: note,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OwnerWithdrawalsTable, OwnerWithdrawal>(table),
+                  $$OwnerWithdrawalsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$OwnerWithdrawalsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$OwnerWithdrawalsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OwnerWithdrawalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwnerWithdrawalsTable,
+      OwnerWithdrawal,
+      $$OwnerWithdrawalsTableFilterComposer,
+      $$OwnerWithdrawalsTableOrderingComposer,
+      $$OwnerWithdrawalsTableAnnotationComposer,
+      $$OwnerWithdrawalsTableCreateCompanionBuilder,
+      $$OwnerWithdrawalsTableUpdateCompanionBuilder,
+      (OwnerWithdrawal, $$OwnerWithdrawalsTableReferences),
+      OwnerWithdrawal,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$FinancialDailySummariesTableCreateCompanionBuilder =
+    FinancialDailySummariesCompanion Function({
+      Value<int> businessDate,
+      Value<int> grossSalesMinor,
+      Value<int> salesDiscountMinor,
+      Value<int> salesReturnMinor,
+      Value<int> netCogsMinor,
+      Value<int> cogsReversedMinor,
+      Value<int> purchaseNetMinor,
+      Value<int> purchaseReturnSettlementMinor,
+      Value<int> salesCashInflowMinor,
+      Value<int> customerCollectionMinor,
+      Value<int> purchaseCashOutflowMinor,
+      Value<int> supplierPaymentMinor,
+      Value<int> saleReturnCashRefundMinor,
+      Value<int> purchaseReturnCashRefundMinor,
+      Value<int> cashFundingMinor,
+      Value<int> businessExpenseMinor,
+      Value<int> ownerWithdrawalMinor,
+      Value<int> stockShortageMinor,
+      Value<int> stockSurplusMinor,
+      Value<int> cashShortageMinor,
+      Value<int> cashSurplusMinor,
+      required int updatedAtEpoch,
+    });
+typedef $$FinancialDailySummariesTableUpdateCompanionBuilder =
+    FinancialDailySummariesCompanion Function({
+      Value<int> businessDate,
+      Value<int> grossSalesMinor,
+      Value<int> salesDiscountMinor,
+      Value<int> salesReturnMinor,
+      Value<int> netCogsMinor,
+      Value<int> cogsReversedMinor,
+      Value<int> purchaseNetMinor,
+      Value<int> purchaseReturnSettlementMinor,
+      Value<int> salesCashInflowMinor,
+      Value<int> customerCollectionMinor,
+      Value<int> purchaseCashOutflowMinor,
+      Value<int> supplierPaymentMinor,
+      Value<int> saleReturnCashRefundMinor,
+      Value<int> purchaseReturnCashRefundMinor,
+      Value<int> cashFundingMinor,
+      Value<int> businessExpenseMinor,
+      Value<int> ownerWithdrawalMinor,
+      Value<int> stockShortageMinor,
+      Value<int> stockSurplusMinor,
+      Value<int> cashShortageMinor,
+      Value<int> cashSurplusMinor,
+      Value<int> updatedAtEpoch,
+    });
+
+class $$FinancialDailySummariesTableFilterComposer
+    extends Composer<_$AppDatabase, $FinancialDailySummariesTable> {
+  $$FinancialDailySummariesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get grossSalesMinor => $composableBuilder(
+    column: $table.grossSalesMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get salesDiscountMinor => $composableBuilder(
+    column: $table.salesDiscountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get salesReturnMinor => $composableBuilder(
+    column: $table.salesReturnMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get netCogsMinor => $composableBuilder(
+    column: $table.netCogsMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cogsReversedMinor => $composableBuilder(
+    column: $table.cogsReversedMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchaseNetMinor => $composableBuilder(
+    column: $table.purchaseNetMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchaseReturnSettlementMinor => $composableBuilder(
+    column: $table.purchaseReturnSettlementMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get salesCashInflowMinor => $composableBuilder(
+    column: $table.salesCashInflowMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get customerCollectionMinor => $composableBuilder(
+    column: $table.customerCollectionMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchaseCashOutflowMinor => $composableBuilder(
+    column: $table.purchaseCashOutflowMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get supplierPaymentMinor => $composableBuilder(
+    column: $table.supplierPaymentMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get saleReturnCashRefundMinor => $composableBuilder(
+    column: $table.saleReturnCashRefundMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purchaseReturnCashRefundMinor => $composableBuilder(
+    column: $table.purchaseReturnCashRefundMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cashFundingMinor => $composableBuilder(
+    column: $table.cashFundingMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get businessExpenseMinor => $composableBuilder(
+    column: $table.businessExpenseMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ownerWithdrawalMinor => $composableBuilder(
+    column: $table.ownerWithdrawalMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stockShortageMinor => $composableBuilder(
+    column: $table.stockShortageMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stockSurplusMinor => $composableBuilder(
+    column: $table.stockSurplusMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cashShortageMinor => $composableBuilder(
+    column: $table.cashShortageMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cashSurplusMinor => $composableBuilder(
+    column: $table.cashSurplusMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtEpoch => $composableBuilder(
+    column: $table.updatedAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FinancialDailySummariesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinancialDailySummariesTable> {
+  $$FinancialDailySummariesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get grossSalesMinor => $composableBuilder(
+    column: $table.grossSalesMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get salesDiscountMinor => $composableBuilder(
+    column: $table.salesDiscountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get salesReturnMinor => $composableBuilder(
+    column: $table.salesReturnMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get netCogsMinor => $composableBuilder(
+    column: $table.netCogsMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cogsReversedMinor => $composableBuilder(
+    column: $table.cogsReversedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchaseNetMinor => $composableBuilder(
+    column: $table.purchaseNetMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchaseReturnSettlementMinor => $composableBuilder(
+    column: $table.purchaseReturnSettlementMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get salesCashInflowMinor => $composableBuilder(
+    column: $table.salesCashInflowMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get customerCollectionMinor => $composableBuilder(
+    column: $table.customerCollectionMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchaseCashOutflowMinor => $composableBuilder(
+    column: $table.purchaseCashOutflowMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get supplierPaymentMinor => $composableBuilder(
+    column: $table.supplierPaymentMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get saleReturnCashRefundMinor => $composableBuilder(
+    column: $table.saleReturnCashRefundMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get purchaseReturnCashRefundMinor => $composableBuilder(
+    column: $table.purchaseReturnCashRefundMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cashFundingMinor => $composableBuilder(
+    column: $table.cashFundingMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get businessExpenseMinor => $composableBuilder(
+    column: $table.businessExpenseMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ownerWithdrawalMinor => $composableBuilder(
+    column: $table.ownerWithdrawalMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stockShortageMinor => $composableBuilder(
+    column: $table.stockShortageMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stockSurplusMinor => $composableBuilder(
+    column: $table.stockSurplusMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cashShortageMinor => $composableBuilder(
+    column: $table.cashShortageMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cashSurplusMinor => $composableBuilder(
+    column: $table.cashSurplusMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtEpoch => $composableBuilder(
+    column: $table.updatedAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FinancialDailySummariesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinancialDailySummariesTable> {
+  $$FinancialDailySummariesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get grossSalesMinor => $composableBuilder(
+    column: $table.grossSalesMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get salesDiscountMinor => $composableBuilder(
+    column: $table.salesDiscountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get salesReturnMinor => $composableBuilder(
+    column: $table.salesReturnMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get netCogsMinor => $composableBuilder(
+    column: $table.netCogsMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cogsReversedMinor => $composableBuilder(
+    column: $table.cogsReversedMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get purchaseNetMinor => $composableBuilder(
+    column: $table.purchaseNetMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get purchaseReturnSettlementMinor => $composableBuilder(
+    column: $table.purchaseReturnSettlementMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get salesCashInflowMinor => $composableBuilder(
+    column: $table.salesCashInflowMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get customerCollectionMinor => $composableBuilder(
+    column: $table.customerCollectionMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get purchaseCashOutflowMinor => $composableBuilder(
+    column: $table.purchaseCashOutflowMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get supplierPaymentMinor => $composableBuilder(
+    column: $table.supplierPaymentMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get saleReturnCashRefundMinor => $composableBuilder(
+    column: $table.saleReturnCashRefundMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get purchaseReturnCashRefundMinor => $composableBuilder(
+    column: $table.purchaseReturnCashRefundMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cashFundingMinor => $composableBuilder(
+    column: $table.cashFundingMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get businessExpenseMinor => $composableBuilder(
+    column: $table.businessExpenseMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ownerWithdrawalMinor => $composableBuilder(
+    column: $table.ownerWithdrawalMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stockShortageMinor => $composableBuilder(
+    column: $table.stockShortageMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stockSurplusMinor => $composableBuilder(
+    column: $table.stockSurplusMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cashShortageMinor => $composableBuilder(
+    column: $table.cashShortageMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cashSurplusMinor => $composableBuilder(
+    column: $table.cashSurplusMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtEpoch => $composableBuilder(
+    column: $table.updatedAtEpoch,
+    builder: (column) => column,
+  );
+}
+
+class $$FinancialDailySummariesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinancialDailySummariesTable,
+          FinancialDailySummary,
+          $$FinancialDailySummariesTableFilterComposer,
+          $$FinancialDailySummariesTableOrderingComposer,
+          $$FinancialDailySummariesTableAnnotationComposer,
+          $$FinancialDailySummariesTableCreateCompanionBuilder,
+          $$FinancialDailySummariesTableUpdateCompanionBuilder,
+          (
+            FinancialDailySummary,
+            BaseReferences<
+              _$AppDatabase,
+              $FinancialDailySummariesTable,
+              FinancialDailySummary
+            >,
+          ),
+          FinancialDailySummary,
+          PrefetchHooks Function()
+        > {
+  $$FinancialDailySummariesTableTableManager(
+    _$AppDatabase db,
+    $FinancialDailySummariesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinancialDailySummariesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FinancialDailySummariesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FinancialDailySummariesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> businessDate = const Value.absent(),
+                Value<int> grossSalesMinor = const Value.absent(),
+                Value<int> salesDiscountMinor = const Value.absent(),
+                Value<int> salesReturnMinor = const Value.absent(),
+                Value<int> netCogsMinor = const Value.absent(),
+                Value<int> cogsReversedMinor = const Value.absent(),
+                Value<int> purchaseNetMinor = const Value.absent(),
+                Value<int> purchaseReturnSettlementMinor = const Value.absent(),
+                Value<int> salesCashInflowMinor = const Value.absent(),
+                Value<int> customerCollectionMinor = const Value.absent(),
+                Value<int> purchaseCashOutflowMinor = const Value.absent(),
+                Value<int> supplierPaymentMinor = const Value.absent(),
+                Value<int> saleReturnCashRefundMinor = const Value.absent(),
+                Value<int> purchaseReturnCashRefundMinor = const Value.absent(),
+                Value<int> cashFundingMinor = const Value.absent(),
+                Value<int> businessExpenseMinor = const Value.absent(),
+                Value<int> ownerWithdrawalMinor = const Value.absent(),
+                Value<int> stockShortageMinor = const Value.absent(),
+                Value<int> stockSurplusMinor = const Value.absent(),
+                Value<int> cashShortageMinor = const Value.absent(),
+                Value<int> cashSurplusMinor = const Value.absent(),
+                Value<int> updatedAtEpoch = const Value.absent(),
+              }) => FinancialDailySummariesCompanion(
+                businessDate: businessDate,
+                grossSalesMinor: grossSalesMinor,
+                salesDiscountMinor: salesDiscountMinor,
+                salesReturnMinor: salesReturnMinor,
+                netCogsMinor: netCogsMinor,
+                cogsReversedMinor: cogsReversedMinor,
+                purchaseNetMinor: purchaseNetMinor,
+                purchaseReturnSettlementMinor: purchaseReturnSettlementMinor,
+                salesCashInflowMinor: salesCashInflowMinor,
+                customerCollectionMinor: customerCollectionMinor,
+                purchaseCashOutflowMinor: purchaseCashOutflowMinor,
+                supplierPaymentMinor: supplierPaymentMinor,
+                saleReturnCashRefundMinor: saleReturnCashRefundMinor,
+                purchaseReturnCashRefundMinor: purchaseReturnCashRefundMinor,
+                cashFundingMinor: cashFundingMinor,
+                businessExpenseMinor: businessExpenseMinor,
+                ownerWithdrawalMinor: ownerWithdrawalMinor,
+                stockShortageMinor: stockShortageMinor,
+                stockSurplusMinor: stockSurplusMinor,
+                cashShortageMinor: cashShortageMinor,
+                cashSurplusMinor: cashSurplusMinor,
+                updatedAtEpoch: updatedAtEpoch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> businessDate = const Value.absent(),
+                Value<int> grossSalesMinor = const Value.absent(),
+                Value<int> salesDiscountMinor = const Value.absent(),
+                Value<int> salesReturnMinor = const Value.absent(),
+                Value<int> netCogsMinor = const Value.absent(),
+                Value<int> cogsReversedMinor = const Value.absent(),
+                Value<int> purchaseNetMinor = const Value.absent(),
+                Value<int> purchaseReturnSettlementMinor = const Value.absent(),
+                Value<int> salesCashInflowMinor = const Value.absent(),
+                Value<int> customerCollectionMinor = const Value.absent(),
+                Value<int> purchaseCashOutflowMinor = const Value.absent(),
+                Value<int> supplierPaymentMinor = const Value.absent(),
+                Value<int> saleReturnCashRefundMinor = const Value.absent(),
+                Value<int> purchaseReturnCashRefundMinor = const Value.absent(),
+                Value<int> cashFundingMinor = const Value.absent(),
+                Value<int> businessExpenseMinor = const Value.absent(),
+                Value<int> ownerWithdrawalMinor = const Value.absent(),
+                Value<int> stockShortageMinor = const Value.absent(),
+                Value<int> stockSurplusMinor = const Value.absent(),
+                Value<int> cashShortageMinor = const Value.absent(),
+                Value<int> cashSurplusMinor = const Value.absent(),
+                required int updatedAtEpoch,
+              }) => FinancialDailySummariesCompanion.insert(
+                businessDate: businessDate,
+                grossSalesMinor: grossSalesMinor,
+                salesDiscountMinor: salesDiscountMinor,
+                salesReturnMinor: salesReturnMinor,
+                netCogsMinor: netCogsMinor,
+                cogsReversedMinor: cogsReversedMinor,
+                purchaseNetMinor: purchaseNetMinor,
+                purchaseReturnSettlementMinor: purchaseReturnSettlementMinor,
+                salesCashInflowMinor: salesCashInflowMinor,
+                customerCollectionMinor: customerCollectionMinor,
+                purchaseCashOutflowMinor: purchaseCashOutflowMinor,
+                supplierPaymentMinor: supplierPaymentMinor,
+                saleReturnCashRefundMinor: saleReturnCashRefundMinor,
+                purchaseReturnCashRefundMinor: purchaseReturnCashRefundMinor,
+                cashFundingMinor: cashFundingMinor,
+                businessExpenseMinor: businessExpenseMinor,
+                ownerWithdrawalMinor: ownerWithdrawalMinor,
+                stockShortageMinor: stockShortageMinor,
+                stockSurplusMinor: stockSurplusMinor,
+                cashShortageMinor: cashShortageMinor,
+                cashSurplusMinor: cashSurplusMinor,
+                updatedAtEpoch: updatedAtEpoch,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FinancialDailySummariesTable,
+                    FinancialDailySummary
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FinancialDailySummariesTable,
+                    FinancialDailySummary
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FinancialDailySummariesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinancialDailySummariesTable,
+      FinancialDailySummary,
+      $$FinancialDailySummariesTableFilterComposer,
+      $$FinancialDailySummariesTableOrderingComposer,
+      $$FinancialDailySummariesTableAnnotationComposer,
+      $$FinancialDailySummariesTableCreateCompanionBuilder,
+      $$FinancialDailySummariesTableUpdateCompanionBuilder,
+      (
+        FinancialDailySummary,
+        BaseReferences<
+          _$AppDatabase,
+          $FinancialDailySummariesTable,
+          FinancialDailySummary
+        >,
+      ),
+      FinancialDailySummary,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -38026,4 +43267,15 @@ class $AppDatabaseManager {
       $$CustomerEntriesTableTableManager(_db, _db.customerEntries);
   $$CashReconciliationsTableTableManager get cashReconciliations =>
       $$CashReconciliationsTableTableManager(_db, _db.cashReconciliations);
+  $$ExpenseCategoriesTableTableManager get expenseCategories =>
+      $$ExpenseCategoriesTableTableManager(_db, _db.expenseCategories);
+  $$ExpenseEntriesTableTableManager get expenseEntries =>
+      $$ExpenseEntriesTableTableManager(_db, _db.expenseEntries);
+  $$OwnerWithdrawalsTableTableManager get ownerWithdrawals =>
+      $$OwnerWithdrawalsTableTableManager(_db, _db.ownerWithdrawals);
+  $$FinancialDailySummariesTableTableManager get financialDailySummaries =>
+      $$FinancialDailySummariesTableTableManager(
+        _db,
+        _db.financialDailySummaries,
+      );
 }

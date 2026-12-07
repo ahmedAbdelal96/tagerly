@@ -1,6 +1,6 @@
 # Tagerly business rules and operation contracts
 
-**Status:** engineering specification for review; not an approval of open Q decisions.
+**Status:** Phase 3.7 expense/reporting policies approved for the implemented operating slice; remaining Q decisions stay gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md`; decision status in `docs/BUSINESS_DECISIONS.md`.
 **Scope:** trader-owned buy-and-resell V1, offline Android, one phone, one user activity.
 
@@ -42,7 +42,10 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 | Purchase return | Supplier, source purchase line(s), actual paid/bonus quantity, supplier credit/refund, location; original price is automatic and cumulative quantity cannot be exceeded | Stock decrease, supplier payable/advance or actual cash refund, exact MWA carrying release, source-linked history; nonzero value variance fails closed | Q-03 safe equal-value subset and costing Q-05 |
 | Customer return | Original sale line(s), eligible resalable quantity and refund/credit mode; original price/discount are automatic and cumulative quantity cannot be exceeded | Stock increase with original posted COGS, sales-return history, cash refund or customer receivable/credit effect; damaged goods remain gated | Q-05, Q-08 safe subset and damaged-goods policy |
 | Later supplier rebate | Supplier, linked invoice/period, amount, settlement mode, reason; no silent invoice mutation | Separate supplier/rebate document, account settlement and approved inventory/COGS allocation | Q-04 |
-| Expense | Amount, approved category, cash source, date, note; not supplier payment/withdrawal/capital | Cash decrease, expense posting, report classification | Q-07 and Q-08 cash policy |
+| Expense | Amount, active practical category, cash source, date, note; not supplier payment/withdrawal/capital | Cash decrease, business-expense posting, category snapshot and report classification | Phase 3.7 approved; later supplier rebate/reimbursement remains gated |
+| Owner withdrawal | Amount, cash source, date and optional note; never a business expense | Cash decrease, owner-equity posting and cash-flow classification; no profit effect | Phase 3.7 approved |
+| Cash funding | Amount, source (owner capital or borrowing), cashbox and date | Cash increase and equity/borrowing posting; no revenue/profit effect | Phase 3.3/3.7 approved |
+| Profit/report read | Half-open business-date range and optional bounded cursor/filter | Exact historical sales, COGS, expense, reconciliation and practical cash/report totals from rebuildable projections | Phase 3.7 approved; tax/rebate policy remains gated |
 | Stock/cash count | Selected location/cashbox, expected projection, actual quantity/balance, blank distinct from zero, review status | Immutable multi-line snapshot; bounded positive-stock/zero-stock reads; no stock/cash or profit effect on save | Phase 3.6.1 owner-approved posting policy |
 | Approved count adjustment | Count ID, actual values, explicit confirmation and stale-snapshot check | One linked atomic adjustment document; stock/cash projection and dedicated internal variance accounts update; no party/person effect; count remains unchanged | Phase 3.6.1 approved; exceptional responsibility policies remain gated |
 | Correction/reversal | Posted document, reason and dependency/backdate checks; unsafe requests are rejected | Original remains readable; Phase 3.5 writes no correction until the approved linked reversal policy exists | Q-05, Q-06 and period/backdating policy |
@@ -58,7 +61,7 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 
 - Purchase: `العمليات → شراء → supplier + lines + discount + payment → حفظ`.
 - Sale: `العمليات → بيع → customer/approved cash identity + price list + lines + payment → حفظ`.
-- Collection/payment/expense: one focused editor with amount, party/category and visible before/after balance.
+- Collection/payment/expense/withdrawal: one focused editor with amount, party/category where needed and visible practical before/after balance; known values are automatic.
 - Count: show expected and actual side-by-side; save the snapshot; review and confirm from the same workflow. Blank remains uncounted, zero is explicit absence, and unsupported adjustments stay gated.
 - Use existing `EditorScaffold`, `MoneyInput`, `QuantityInput`, pickers, invoice line/summary, `PrimaryButton`, feedback and paged list components. Do not create a universal sale/purchase/return mega-form.
 

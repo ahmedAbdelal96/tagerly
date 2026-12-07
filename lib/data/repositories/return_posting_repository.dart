@@ -4,6 +4,7 @@ import '../../core/errors/app_error.dart';
 import '../../core/money/money.dart';
 import '../../core/money/moving_weighted_average.dart';
 import '../database/app_database.dart';
+import 'report_projection_repository.dart';
 import 'return_posting_contracts.dart';
 
 /// Atomic posting boundary for supplier and customer returns.
@@ -1079,6 +1080,7 @@ final class ReturnPostingRepository {
     int epoch,
     int documentId,
   ) async {
+    await ReportProjectionRepository.applyDocument(db, documentId);
     await (db.update(
       db.operationReceipts,
     )..where((t) => t.operationId.equals(operation.trim()))).write(

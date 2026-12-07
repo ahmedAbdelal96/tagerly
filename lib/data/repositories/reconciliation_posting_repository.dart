@@ -6,6 +6,7 @@ import '../../core/money/moving_weighted_average.dart';
 import '../database/app_database.dart' hide StockReconciliationLine;
 import '../database/app_database.dart' as database;
 import 'reconciliation_contracts.dart';
+import 'report_projection_repository.dart';
 
 /// Atomic stock/cash snapshot and confirmation boundary.
 ///
@@ -946,6 +947,7 @@ final class ReconciliationPostingRepository {
     int epoch,
     int documentId,
   ) async {
+    await ReportProjectionRepository.applyDocument(db, documentId);
     await (db.update(
       db.operationReceipts,
     )..where((t) => t.operationId.equals(operationId.trim()))).write(

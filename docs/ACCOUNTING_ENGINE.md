@@ -1,6 +1,6 @@
 # Tagerly accounting and inventory engine
 
-**Status:** Phase 3.6.1 purchase, sale, collection, exact MWA, safe returns and atomic reconciliation adjustment posting implemented; corrections, rebates, full reports and release policies remain gated.
+**Status:** Phase 3.7 purchase, sale, collection, exact MWA, safe returns, reconciliation adjustments, expenses, withdrawals and historical profit reports implemented; corrections, later rebates and release policies remain gated.
 **Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
@@ -13,7 +13,7 @@ perpetual moving weighted average for V1. The production commands implement
 purchase, ordinary supplier settlement, explicit cash funding, sale, customer
 collection and identified-customer credit usage. Later rebates (Q-04), return
 valuation variance (Q-03), exceptional shortage liability beyond the approved trader account (Q-06), taxes (Q-09), party opening
-offsets (Q-11) and corrections remain explicit gates. Phase 3.6.1 uses the
+  offsets (Q-11) and corrections remain explicit gates. Phase 3.6.1 uses the
 owner-approved trader stock-shortage/surplus and cash-variance accounts without
 assigning a person or party.
 
@@ -66,10 +66,22 @@ The chart is internal and automatically generated from user operations. Normal s
 | Purchase return | Dr Supplier payable/advance or Cash for accepted credit/refund; Cr Inventory for exact MWA carrying value; reject nonzero variance | Reduce stock; update supplier/cash; preserve source line/document link | Q-03 safe equal-value subset, Q-05 |
 | Customer return, resalable | Dr Sales return; Cr Cash or customer receivable/credit; Dr Inventory / Cr COGS using original posted cost | Stock and customer/cash change; original sale remains immutable | Q-05, Q-08 safe subset; damaged-goods policy gated |
 | Later supplier rebate | Separate Dr Supplier payable/Cash or rebate receivable; Cr approved rebate account, with separate inventory/COGS allocation if selected | Settlement and cost projections update atomically | Q-04 |
-| Expense | Dr approved expense account / Cr Cash or payable | Cash and P&L update | Q-07, Q-08 |
+| Expense | Dr business expense / Cr Cash | Cash and P&L update once; category label is snapshotted for history | Phase 3.7 owner approval |
+| Owner withdrawal | Dr owner withdrawal / Cr Cash | Cash and owner equity movement; never P&L | Phase 3.7 owner approval |
+| Cash funding | Dr Cash / Cr owner capital or borrowing | Cash and equity/liability movement; never revenue or P&L | Phase 3.3/3.7 approval |
 | Count snapshot | No journal | Store immutable expected/actual/variance and carrying-cost/source snapshots only; save has no projection effect | Q-06 not needed to save snapshot |
 | Approved count adjustment | Shortage: Dr stock-shortage expense / Cr Inventory at captured MWA cost. Surplus: Dr Inventory / Cr stock-surplus adjustment at documented acquisition cost. Cash variance: dedicated cash-shortage or cash-surplus variance account against Cash. | Update only the confirmed stock/cash balance; preserve expected/actual/variance, links and immutable count. No customer, supplier or employee balance and no historical COGS rewrite. Missing surplus cost fails closed. | Phase 3.6.1 owner approval; exceptional person-liability treatment remains gated |
 | Correction/reversal | Preserve original; Phase 3.5 rejects unsafe/backdated/dependent corrections before writes | No projection mutation until correction policy and dependency checks are approved | Q-05/Q-06/backdating policy |
+
+### 3.1 Historical profit/report contract
+
+The report read model aggregates the immutable posted sales totals, discounts,
+source-line COGS, return settlements and approved internal reconciliation
+variance facts by business date. It subtracts operating expenses and adds or
+subtracts separately identifiable stock/cash variance gains and losses. Current
+purchase price, current MWA and later master edits never rewrite a historical
+period. The daily aggregate is rebuildable from canonical rows and is updated
+inside the same transaction as each financial operation.
 
 ## 4. Costing policy — Q-05 selected for V1
 

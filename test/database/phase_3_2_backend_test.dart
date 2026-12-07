@@ -337,7 +337,7 @@ void main() {
       final migrated = AppDatabase(NativeDatabase(file));
       final health = await migrated.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 7);
+      expect(health.schemaVersion, 8);
       final reconciliationTables = await migrated
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "

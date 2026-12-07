@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.6.1 reconciliation snapshot and approved stock/cash adjustment posting recorded; corrections, rebates, full reports and release policies remain gated.
+**Status:** Phase 3.7 expenses, reports and profit policies recorded and implemented; corrections, later rebates and release policies remain gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -93,6 +93,24 @@ variance accounts. Neither stock nor cash variance creates a party balance or
 employee liability, and no prior sale COGS is rewritten. Each confirmed
 adjustment is atomic, idempotent, stale-safe and linked to the immutable count.
 
+### Phase 3.7 owner approvals
+
+The product owner approved the Phase 3.7 expense, withdrawal, funding,
+reconciliation and profit-reporting policies. Ordinary trader operating
+expenses reduce cash and profit once; owner withdrawals reduce cash and owner
+equity but never profit; funding is capital/borrowing cash movement and never
+revenue; collections and supplier payments remain settlement movements; and
+purchase cost is recognized through historical sale COGS rather than at
+purchase time. Reconciliation losses and gains remain separately identifiable
+internal variance movements. The implementation seeds simple operating
+categories, snapshots the category label on each expense, and keeps all
+valuation and journal terminology internal.
+
+Reports use the half-open business-date range `[start, end)`, immutable posted
+prices and COGS, exact minor-unit arithmetic, bounded keyset pages and a
+rebuildable daily projection. Later rebates, tax, reimbursement, damaged goods,
+person-liability and correction policies remain outside this approval.
+
 ### Phase 3.1 price semantic clarification
 
 For product master/read-model use, the latest actual purchase price is kept
@@ -113,7 +131,7 @@ approval selects MWA for the later sale slice.
 | Q-04 | Is a later supplier discount tied to an invoice or a later rebate, and how is it received? | BR `PUR-006..007` confirms manual discount entry and rejects silent invoice edits; allocation to sold/remaining goods is open. | Treat a later rebate as a separate document linked to invoice/period. Evaluate allocation to remaining inventory vs COGS and account-level settlement; do not post until selected. | Supplier rebate, cost pools, COGS, reports | **Open, blocks later-rebate slice.** |
 | Q-05 | FIFO or perpetual moving weighted average? | The owner approved perpetual moving weighted average for the V1 costing method. Exact cost pools keep quantity/value and derive issue cost without a rounded stored average. | Exact MWA releases supplier-return carrying value; customer returns reverse the immutable sale-line COGS snapshot. | Purchase, sale, returns, stock value, COGS, reports | **Confirmed for V1 costing; safe return subset implemented.** |
 | Q-06 | Who bears shortage and at what value? | BR `REC-001..005` confirms count snapshots and separate review. The owner approved trader variance accounts for Phase 3.6.1, with no automatic person/party assignment and MWA snapshot valuation. | Keep shortage expense/inventory shrinkage internal; preserve the count and exact cost snapshot. Any future person-liability or exceptional responsibility policy remains a separate explicit decision. | Count adjustment, stock, cash/party balance, profit | **Partially resolved:** Phase 3.6.1 approved trader variance posting implemented; other responsibility policies remain gated. |
-| Q-07 | Which expenses are trader vs supplier responsibility and how classified? | BR `CASH-003`, `PROF-002` separate expense, owner movement and supplier payment, but responsibility is not final. | Start with trader operating expense categories only after owner confirms; keep supplier-funded amounts as a separate rebate/credit operation, not an expense shortcut. | Expense, cash, P&L, supplier rebate | **Open, blocks expense/report finalization.** |
+| Q-07 | Which expenses are trader vs supplier responsibility and how classified? | The owner approved trader operating expenses for the seeded practical categories and separated owner withdrawals, funding, collections and supplier payments from profit. Supplier-funded amounts remain a later rebate/credit operation, not an expense shortcut. | Expense rows snapshot their selected category; reports use exact historical facts and expose practical totals only. | Expense, cash, P&L, supplier rebate | **Partially resolved:** Phase 3.7 operating-expense/reporting slice implemented; later supplier rebates and exceptional responsibility remain gated. |
 | Q-08 | Anonymous cash sales, advances and negative cash? | Owner-approved Phase 3.4 behavior plus the safe Phase 3.5 return settlement boundary. | Do not auto-apply unrelated credit; account-credit returns reduce receivable first; cash refunds require a fully paid identified sale and available cash. Damaged/exceptional returns remain gated. | Sale, collection, returns, cash, customer balance | **Partially resolved:** safe subset implemented; exceptional return policy remains gated. |
 | Q-09 | Tax/VAT or formal invoice requirements? | BR scope excludes automatic tax/e-invoicing unless separately required. | Record V1 as non-tax invoice only if owner confirms; otherwise define tax fields/rules before document schema. | Documents, totals, reports, export | **Open, release/schema boundary; not a blocker for internal engine design if explicitly out of V1.** |
 | Q-10 | Are phone/address mandatory at first party creation? | BR `MD-008..009` makes identity primary and suggests later completion. | Require name/code; keep phone/address optional with visible completeness warning unless owner changes it. | Party master, quick-add, search | **Open, not a financial blocker.** |
