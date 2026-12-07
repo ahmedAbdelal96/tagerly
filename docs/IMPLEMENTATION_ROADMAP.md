@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.8 opening balances and safe corrections completed; later rebates, tax and release policies remain gated.
+**Status:** Phase 3.9 security, licensing and shared backup backend completed on the host; Android device/release acceptance and later business policies remain gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -102,6 +102,17 @@ transaction. Same-period and dependency checks fail closed; funding,
 withdrawal, return and confirmed-reconciliation corrections remain blocked.
 No UI screen or Phase 3.9 work is included.
 
+## 1.9 Phase 3.9 completion boundary
+
+Phase 3.9 implements the owner-approved backend/platform security slice:
+permanent Ed25519-signed offline activation, Android Keystore-backed
+installation/database-key storage, a licensed database session boundary,
+one shared WAL-aware encrypted backup service, latest-successful automatic
+backup retention targeting local 02:00, manual FileProvider sharing and
+authenticated restore with candidate validation and recoverable swap. No UI
+screen, cloud integration, server, WhatsApp API or backup-history feature is
+included. Android build/device/update acceptance remains a release gate.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -117,7 +128,7 @@ No UI screen or Phase 3.9 work is included.
 | 8. Returns | **Implemented in Phase 3.5 backend safe subset:** multi-line source-linked supplier/customer returns, full/partial/repeated lines, original facts, exact costs, settlement and bounded source reads | Q-03 variance and damaged-goods treatment remain gated; Q-05 and safe Q-08 subset apply | Return contracts/read repository, source aggregation indexes, rollback/idempotency/migration/encrypted benchmark tests |
 | 9. Counts and reconciliation | **Implemented in Phase 3.6.1:** bounded multi-line stock/cash snapshots, review/confirm contracts, approved shortage/surplus/cash variance posting, stale/idempotent handling and zero-variance confirmation | Exceptional person-liability treatment, unsupported surplus valuation and correction policy remain gated | Projection reads, exact MWA/acquisition valuation, blank-vs-zero, stale, rollback, encrypted benchmark and query-plan tests |
 | 10. Rebates, expenses and reports | **Implemented in Phase 3.7 backend:** trader expenses, owner withdrawals, daily projection, profit/dashboard/operational/cash/reconciliation/product-profit reads and bounded expense history | Phase 3.7 owner approval; Q-04 later rebate and tax remain gated; approved openings are in Phase 3.8 | Reuse exact historical facts, date filters, keyset rows, rebuild and encrypted query plans |
-| 11. Backup and licensing | Encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
+| 11. Backup and licensing | **Implemented in Phase 3.9 backend/platform:** signed permanent offline activation, Keystore-backed key lifecycle, shared encrypted automatic/manual backup and restore | Q-12 approved; Android encryption, WorkManager, share/import, update and release gates remain | Host activation/tamper/restore tests; Android closed-app, Keystore, share, low-storage and update tests remain required |
 | 12. Commercial Android release | Android ABI/device matrix, profile performance, update-over-install and signed release | TLS CA fixed, APK builds, Q-13, Q-12, backup/restore and all affected Q policies | Integration/acceptance tests on agreed low/mid devices; actual P95/RSS/frames/startup recorded |
 
 ## 3. First usable business milestone

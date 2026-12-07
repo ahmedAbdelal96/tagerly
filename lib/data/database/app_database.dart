@@ -1154,7 +1154,12 @@ class PriceListEntries extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e, {this.isEncrypted = false});
+  AppDatabase(
+    super.e, {
+    this.isEncrypted = false,
+    this.backingFile,
+    this.encryptionKey,
+  });
 
   factory AppDatabase.inMemory() => AppDatabase(
     NativeDatabase.memory(
@@ -1193,10 +1198,25 @@ class AppDatabase extends _$AppDatabase {
     final executor = runInBackground
         ? NativeDatabase.createInBackground(file, setup: configureRawDb)
         : NativeDatabase(file, setup: configureRawDb);
-    return AppDatabase(executor, isEncrypted: true);
+    return AppDatabase(
+      executor,
+      isEncrypted: true,
+      backingFile: file,
+      encryptionKey: passphrase,
+    );
   }
 
   final bool isEncrypted;
+
+  /// The live file used by the production bootstrap, if this is file-backed.
+  final File? backingFile;
+
+  /// The key held only by the managed database lifetime.
+  ///
+  /// It is intentionally not serialized, logged or exposed through a
+  /// presentation contract. Backup code uses it only to open a consistent
+  /// SQLite snapshot.
+  final String? encryptionKey;
 
   @override
   int get schemaVersion => 9;

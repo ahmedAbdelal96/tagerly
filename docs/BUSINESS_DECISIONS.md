@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.8 opening-balance and safe-correction policies recorded and implemented; later rebates, tax and release policies remain gated.
+**Status:** Phase 3.9 security, permanent activation and simple backup policies are implemented on the host; Android device/release acceptance remains gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -63,6 +63,17 @@ opening cancellation. Reversals are exact, linked and append-only; replacements
 reverse and repost atomically. Later dependent activity, returns, unsupported
 document types, unsafe cash/stock states and unsettled cross-period policy fail
 closed. No manual journal or user-facing accounting choice is introduced.
+
+### Phase 3.9 owner-approved boundary
+
+The product owner approved permanent offline activation bound to one
+installation, Android Keystore-backed database-key storage, one best-effort
+automatic backup targeting local 02:00, latest-successful-file retention and
+manual encrypted export through the Android system share sheet. Automatic and
+manual paths share one backup service. Portable restore requires a separate
+recovery secret and independent activation on the destination device; cloud,
+server, WhatsApp API, configurable schedules and backup history remain out of
+scope. Invalid activation or restore never deletes business data.
 
 ### Phase 3.5 owner-approved boundary
 
@@ -150,7 +161,7 @@ approval selects MWA for the later sale slice.
 | Q-09 | Tax/VAT or formal invoice requirements? | BR scope excludes automatic tax/e-invoicing unless separately required. | Record V1 as non-tax invoice only if owner confirms; otherwise define tax fields/rules before document schema. | Documents, totals, reports, export | **Open, release/schema boundary; not a blocker for internal engine design if explicitly out of V1.** |
 | Q-10 | Are phone/address mandatory at first party creation? | BR `MD-008..009` makes identity primary and suggests later completion. | Require name/code; keep phone/address optional with visible completeness warning unless owner changes it. | Party master, quick-add, search | **Open, not a financial blocker.** |
 | Q-11 | Can customer/supplier opening balances be debit or credit? | Owner approved practical customer receivable/credit and supplier payable/advance directions with internal owner-capital/clearing treatment, independent duplicate guards and no profit effect. | Keep unsupported offsets, tax and exceptional party cases out of V1; preserve source history and expose only practical balances. | Onboarding, statements, reports, reconciliation | **Partially resolved:** approved opening slice implemented; exceptional offsets remain gated. |
-| Q-12 | License duration, transfer, support and recovery? | BR `BR-005` confirms device-bound commercial licensing; policy details remain open. | Use offline signed license verification with no private key in app; define transfer/recovery and expired-license data access before release. | Activation, backup/restore, updates, support | **Open, commercial-release blocker; not a business-engine blocker.** |
+| Q-12 | License duration, transfer, support and recovery? | The owner approved permanent offline activation bound to one installation. Transfer is developer reissuance for a new installation; the portable backup has a separate recovery secret and never carries activation state. | Ed25519-signed claims, Android Keystore identity/key storage, protected business-operation boundary and data-preserving invalid-license behavior. | Activation, backup/restore, updates, support | **Implemented in Phase 3.9 backend/platform slice; Android signing, device and commercial support gates remain.** |
 | Q-13 | Minimum Android, CPU ABIs and encryption library? | Foundation report proves Windows only; Android APK/native packaging is blocked by TLS/device absence. | Select minimum SDK/ABIs only after Android build and encrypted DB tests on agreed low/mid devices. | Database, release, support, performance | **Open, Android/release blocker.** |
 | Q-14 | One supplier/location forever or multiple? | BR `MD-010` requires multiple suppliers; one vehicle/default stock location is first UX. | Schema uses stable supplier and location IDs. V1 UI defaults to one location but does not hardcode it; multi-location workflows are deferred until needed. | Masters, purchase/sale, stock, reports | **Partially resolved:** multiple suppliers confirmed; multi-location UX open/deferred. |
 

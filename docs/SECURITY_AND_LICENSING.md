@@ -1,6 +1,6 @@
 # Tagerly security, licensing and key-management contract
 
-**Status:** design contract only; no licensing, backup-key or production security implementation is added in Phase 2.
+**Status:** Phase 3.9 backend/platform implementation is complete on the host; Android build/device acceptance remains blocked by the environment and release gates below.
 **Scope:** offline Android, one local activity, direct signed APK distribution; Windows/cloud/sync are future seams.
 
 ## 1. Protected assets and trust boundaries
@@ -25,7 +25,7 @@ Trust boundaries: Flutter UI → Riverpod controller → pure business command �
 - Key rotation, reinstall, device transfer and recovery must preserve data or fail with an actionable recovery path; a license error must not erase or silently strand the database.
 - Do not log keys, passphrases, raw SQL with user values, backup contents or customer financial data. Temporary plaintext exports are prohibited unless the owner explicitly approves a narrowly scoped, user-controlled export.
 
-## 3. Offline licensing proposal — Q-12 open
+## 3. Offline licensing — Q-12 implementation boundary
 
 Proposed contract for owner review:
 
@@ -35,7 +35,13 @@ Proposed contract for owner review:
 4. Expiry/invalid-license behavior is a product decision: preserve read/export/recovery access to customer data, block only approved new operations if chosen, and never delete the database.
 5. Transfer/recovery to a replacement phone requires an owner-approved support flow. It must be independent from database backup encryption and from the old APK signing key.
 
-Owner must decide permanent vs expiring offline license, transfer count/process, support period, grace behavior, recovery identity and whether read-only access is always retained. No license code belongs in the first purchase/sale slice.
+Phase 3.9 implements the approved permanent offline policy: Ed25519-signed
+claims bind the product and installation identity, and the app stores only the
+verified token through the secure platform boundary. Invalid activation never
+deletes or replaces business data. Transfer is developer reissuance for a new
+installation; offline revocation and perfect anti-tamper guarantees are not
+claimed. Test/private keys are accepted only by the developer CLI and are not
+embedded in the app.
 
 ## 4. Backup-key separation
 
@@ -53,3 +59,17 @@ Before live data, test wrong key/password, tampered ciphertext/tag, truncated fi
 - Verify license public-key rotation, DB-key lifecycle, backup restore and migration on the agreed Android devices before commercial release.
 - Keep private signing/license keys, CA credentials, customer data and recovery secrets out of Git, logs, temporary unprotected files and the mobile binary.
 - TLS/Gradle is an environment blocker documented separately in `FOUNDATION_VALIDATION_REPORT.md`; this design does not authorize a TLS bypass.
+
+## 7. Phase 3.9 implementation evidence
+
+- Android secure storage uses an Android Keystore non-exportable AES-GCM
+  wrapping key for the installation identity, license token, database key and
+  automatic-backup secret.
+- `ProductionDatabaseBootstrap` creates a random database key only for a new
+  file and fails closed when an existing database has no recoverable key.
+- `LicensedDatabaseSession` is the composition boundary for protected business
+  reads and writes; activation/recovery access remains separate.
+- Windows host tests verify signed activation, tamper/wrong-installation
+  rejection, encrypted portable backup, wrong-secret rejection and restore to a
+  different database key. Actual Android Keystore, closed-app worker, share
+  sheet, reinstall and update-over-APK checks remain unverified.

@@ -38,6 +38,11 @@ android {
     }
 }
 
+dependencies {
+    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

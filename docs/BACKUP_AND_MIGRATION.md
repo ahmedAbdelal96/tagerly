@@ -1,6 +1,6 @@
 # Tagerly backup, restore and migration contract
 
-**Status:** design-only contract; no backup/restore implementation is added in Phase 2.
+**Status:** Phase 3.9 shared encrypted backup/restore implementation is complete on the host; Android scheduling, sharing and device acceptance remain separately gated.
 **Principle:** a recoverable financial database is more important than a green-looking startup screen.
 
 ## 1. Backup types and consistency
@@ -16,18 +16,21 @@ The backup coordinator obtains a maintenance boundary through the single databas
 
 ## 2. Portable backup format
 
-Proposed versioned container (algorithm and package still require security approval):
+Implemented versioned container:
 
 ```text
 TGRB magic + format_version
-manifest: schema_version, backup_created_at, activity_id_hash, app_build,
-          record_counts/checksums, required_migration_range, KDF parameters
-encrypted payload: SQLite-consistent encrypted snapshot + WAL-aware metadata
-authentication tag / integrity data
+manifest: schema_version, backup_created_at, app_build, product_id,
+          backup_kind, local_date, payload_bytes, KDF parameters, salt
+encrypted payload: SQLite-consistent encrypted SQLite3MC snapshot
+authentication HMAC-SHA256 tag over the header and payload
 ```
 
 - The recovery secret is independent from the old device DB key and old license. A new device can restore after the user supplies the approved recovery secret and activates the device separately.
-- The container uses authenticated encryption, unique nonce/salt and a memory/iteration-bounded KDF selected for Android. The exact algorithms are a security approval item, not a reason to add an unverified dependency now.
+- The container uses SQLite3MC ChaCha20 for the encrypted snapshot and a
+  distinct PBKDF2-HMAC-SHA256-derived key for the authentication tag. The KDF
+  uses a random 16-byte salt and 120,000 iterations; file reads and writes are
+  bounded and streamed.
 - Manifest metadata is non-sensitive and enough to display version/date/size before replacement. Financial rows and keys remain encrypted.
 - Export succeeds only after writing, closing, reopening and validating the candidate. The UI never claims “backup complete” for a file that was only copied.
 
@@ -73,3 +76,25 @@ authentication tag / integrity data
 - Compare canonical row counts/checksums and journal/inventory/party/cash invariants before and after restore.
 
 Android encryption packaging and update-over-APK remain blocked by the separate TLS/device issues in `docs/FOUNDATION_VALIDATION_REPORT.md`; this document does not claim those gates passed.
+
+## 7. Phase 3.9 implementation boundary
+
+- Automatic and manual exports use one `EncryptedBackupService`. Automatic
+  output is `backups/latest_auto.tagerlybackup`; replacement is published only
+  after snapshot, authentication and reopen validation, then the previous file
+  is removed. A valid automatic file is not recreated twice for one local date.
+- The SQLite backup API copies committed database state, including WAL-visible
+  commits, into an encrypted SQLite3MC staging database. The portable container
+  uses a PBKDF2-HMAC-SHA256-derived SQLite key and a distinct HMAC-SHA256 tag;
+  all file work is streamed in bounded chunks.
+- Manual exports are placed only under the private `backups/manual_exports`
+  directory and are shared through a narrow Android FileProvider URI. Tagerly
+  does not select WhatsApp or retain a backup history.
+- Restore authenticates before trusting the manifest, validates the encrypted
+  candidate and foreign keys, migrates through the existing Drift chain, then
+  swaps atomically with a recoverable previous file. The destination device's
+  license, installation identity and database key are never imported.
+- The Android worker targets the next local 02:00 with unique best-effort
+  WorkManager work and retries failures. Windows verification does not prove
+  Android closed-app scheduling, Keystore availability, share/import behavior,
+  low-storage handling or update-over-APK behavior.
