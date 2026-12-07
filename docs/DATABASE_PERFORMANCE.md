@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** engineering plan; no mobile performance claim is made.
+**Status:** engineering plan with Phase 3.1 host-side relational query evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -69,7 +69,41 @@ Protocol: agreed low-end 2 GB target (if support is approved) plus a mid-range A
 
 ## 7. Existing evidence and blockers
 
-The disposable CLI benchmark completed 10k/100k/1m encrypted rows on Windows and measured query timing, DB/WAL size and RSS. It did not measure Android frames, Android memory, startup or native ABI behavior. Those checks remain blocked by the documented Gradle TLS trust-chain issue and absent Android device/emulator; see `docs/FOUNDATION_VALIDATION_REPORT.md` and `docs/DEVELOPMENT_SETUP.md`. No foundation benchmark is repeated in this Phase 2 documentation pass.
+The earlier disposable flat-table foundation benchmark completed encrypted
+10k/100k/1m-row runs on Windows. It is not repeated here. Phase 3.1 adds a
+separate relational benchmark using the backend table/index shape:
+`tool/relational_database_benchmark.dart --rows=10000` and
+`--rows=100000`.
+
+| Dataset | Exact relational rows | Insert + projection | Product picker P95 | Search P95 | History first P95 | History deep P95 | Party history P95 | Product movement P95 | DB/WAL before checkpoint | Host RSS |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10k documents | 10,000 documents; 50,000 lines/events; 1,000 products; 100 parties; 1,000 stock balances; 100 party balances | 895.112 ms | 0.062 ms | 0.045 ms | 0.051 ms | 0.259 ms | 0.091 ms | 0.088 ms | 11,124,736 / 11,354,752 bytes | 255,356,928 bytes |
+| 100k documents | 100,000 documents; 500,000 lines/events; 10,000 products; 1,000 parties; 10,000 stock balances; 1,000 party balances | 12,657.720 ms | 0.024 ms | 0.045 ms | 0.209 ms | 6.027 ms | 0.034 ms | 0.116 ms | 120,717,312 / 121,589,472 bytes | 256,385,024 bytes |
+
+All query timings use 30 warm iterations after five warmups and report the
+median/P95/max in the JSON emitted by the tool. The host was Windows; the
+benchmark used WAL, `synchronous=FULL` and foreign keys. `PRAGMA cipher_version`
+was unavailable in this raw sqlite3 run, so these relational numbers are not
+encrypted-database evidence. The prior encrypted proof remains the only
+encryption benchmark evidence.
+
+Measured plans used the intended indexes: normalized product search used
+`idx_catalog_products_search`; document first/deep keyset pages used
+`idx_document_history_order`; party history used
+`idx_document_party_history`; product movement history used
+`idx_purchase_price_product_order`; monthly summary used
+`idx_document_summary_date_status`; balance reads used primary keys. The
+current-price lookup used the product and one-row latest projection primary
+keys. No full table scan appeared in these listed plans.
+
+The proposed 1m-document relational fixture was not run in this phase. The
+10-year business stress fixture (547,500 sale documents and 2,737,500 lines,
+plus purchases, returns, payments, ledger and projections) remains a future
+measurement. These host measurements do not establish Android startup,
+ABI/encryption packaging, memory budget, UI frame timing, or the BR P95 targets.
+Those checks remain blocked by the documented Gradle TLS trust-chain issue and
+absence of an attached Android device/emulator; see
+`docs/FOUNDATION_VALIDATION_REPORT.md` and `docs/DEVELOPMENT_SETUP.md`.
 
 ## 8. Performance regression gates
 
@@ -77,3 +111,4 @@ The disposable CLI benchmark completed 10k/100k/1m encrypted rows on Windows and
 - A projection rebuild must match canonical totals and complete within a bounded maintenance budget on the largest fixture.
 - No release claim is made if a financial save is faster only because durability, encryption, validation or error handling was removed.
 - A failed/slow report must not block sale/collection saves or cause an unbounded spinner; the UI states what is pending and preserves drafts.
+
