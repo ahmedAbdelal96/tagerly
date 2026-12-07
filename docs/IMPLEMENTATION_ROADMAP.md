@@ -11,6 +11,16 @@
 - Every slice records BR/UF/AT IDs, transaction/read sets, retry/unknown-result behavior, visible query/index, RTL/small-screen/large-text states and actual tests.
 - Android/TLS is not repeated in every slice. It is a release/live-data gate tracked separately; pure Dart and desktop SQLite work can proceed without claiming Android readiness.
 
+## 1.1 Phase 3.1 completion boundary
+
+The Phase 3.1 backend foundation is now implemented and tested without UI
+changes: normalized product/unit/party/location tables, selected balance and
+history read models, immutable purchase-price facts, the latest-price
+projection, exact experimental MWA arithmetic, and relational query-plan
+evidence. This is a foundation slice, not live financial posting. The next
+implementation step is still gated by Q-05 for sale costing and by the other
+decision rows for their affected operations.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -62,3 +72,4 @@ Stop an affected slice when its Q policy is still open, required Android/native 
 - **TLS:** Java/Git cannot validate the Fortinet-intercepted GitHub chain. IT must provide and install the authorized CA through managed trust stores; no bypass is permitted.
 - **Android:** no APK/device/emulator evidence exists; native SQLite ABIs, restart behavior, profile frames/RSS/startup and update-over-install remain open.
 - **Git:** local Phase 2 branch work must be integrated with the unrelated remote `main` only after trusted fetch. Preserve both histories, use an explicit reviewed integration branch/merge, and never force-push. See `docs/FOUNDATION_VALIDATION_REPORT.md`.
+
