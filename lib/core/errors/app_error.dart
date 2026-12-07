@@ -48,3 +48,12 @@ final class CorrectionBlockedFailure extends AppFailure {
   const CorrectionBlockedFailure([String? detail])
     : super('correction_unsafe', detail);
 }
+
+final class ReconciliationStaleFailure extends AppFailure {
+  const ReconciliationStaleFailure([String? detail])
+    : super('reconciliation_stale', detail);
+}
+
+final class ReconciliationPolicyFailure extends AppFailure {
+  const ReconciliationPolicyFailure(super.code, [super.debugDetail]);
+}

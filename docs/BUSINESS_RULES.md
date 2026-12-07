@@ -43,7 +43,7 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 | Customer return | Original sale line(s), eligible resalable quantity and refund/credit mode; original price/discount are automatic and cumulative quantity cannot be exceeded | Stock increase with original posted COGS, sales-return history, cash refund or customer receivable/credit effect; damaged goods remain gated | Q-05, Q-08 safe subset and damaged-goods policy |
 | Later supplier rebate | Supplier, linked invoice/period, amount, settlement mode, reason; no silent invoice mutation | Separate supplier/rebate document, account settlement and approved inventory/COGS allocation | Q-04 |
 | Expense | Amount, approved category, cash source, date, note; not supplier payment/withdrawal/capital | Cash decrease, expense posting, report classification | Q-07 and Q-08 cash policy |
-| Stock/cash count | Snapshot cutoff, expected projection, explicit actual values, blank distinct from zero, review status | Immutable count snapshot only; no stock/cash or profit effect on save | Q-06 for approval and valuation |
+| Stock/cash count | Selected location/cashbox, expected projection, actual quantity/balance, blank distinct from zero, review status | Immutable multi-line snapshot only; bounded positive-stock/zero-stock reads; no stock/cash or profit effect on save | Q-06 and cash variance policy for nonzero adjustment |
 | Approved count adjustment | Count ID, reason, responsible treatment, explicit confirmation, stale-snapshot check | One linked adjustment document, stock/cash/party effect as approved, balanced posting, count remains unchanged | Q-06 |
 | Correction/reversal | Posted document, reason and dependency/backdate checks; unsafe requests are rejected | Original remains readable; Phase 3.5 writes no correction until the approved linked reversal policy exists | Q-05, Q-06 and period/backdating policy |
 
@@ -59,7 +59,7 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 - Purchase: `العمليات → شراء → supplier + lines + discount + payment → حفظ`.
 - Sale: `العمليات → بيع → customer/approved cash identity + price list + lines + payment → حفظ`.
 - Collection/payment/expense: one focused editor with amount, party/category and visible before/after balance.
-- Count: show expected and actual side-by-side; save snapshot; put any adjustment behind an explicit review action.
+- Count: show expected and actual side-by-side; save the snapshot; review and confirm from the same workflow. Blank remains uncounted, zero is explicit absence, and unsupported adjustments stay gated.
 - Use existing `EditorScaffold`, `MoneyInput`, `QuantityInput`, pickers, invoice line/summary, `PrimaryButton`, feedback and paged list components. Do not create a universal sale/purchase/return mega-form.
 
 ## 5. Acceptance mapping

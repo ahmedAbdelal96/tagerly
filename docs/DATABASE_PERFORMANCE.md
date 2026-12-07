@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** Phase 3.5 returns with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
+**Status:** Phase 3.6 reconciliation with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -142,6 +142,20 @@ P50/P95/max **5.261/6.452/6.452 ms**, and source-detail P50/P95/max
 bytes** before checkpoint and **393,216 / 0 bytes** after. This is encrypted
 Windows evidence only; Android encryption, TLS and release-device performance
 remain blockers.
+
+Phase 3.6 adds a location/quantity/product index for positive stock pages and
+a document/line index for reconciliation review reads. On an encrypted
+Windows host using chacha20, a representative fixture of 40 products (20
+positive stock projections and 20 zero-stock catalog products), 30 snapshots
+and 30 zero-variance confirmations measured positive-stock P50/P95/max
+**0.338/0.629/0.762 ms**, inline zero-stock search **0.429/0.652/0.737 ms**,
+snapshot save **2.463/4.455/12.855 ms** and zero-variance confirmation
+**1.971/3.741/5.480 ms**. The positive-stock plan used
+`idx_stock_balances_location_quantity`; reconciliation review used
+`idx_stock_reconciliation_lines_document`. Database/WAL sizes were
+**376,832 / 4,239,512 bytes** before checkpoint and **397,312 / 0 bytes**
+after. Host RSS was **149,639,168 bytes**. This is encrypted Windows evidence
+only; Android encryption, TLS and release-device performance remain blockers.
 
 ## 8. Performance regression gates
 

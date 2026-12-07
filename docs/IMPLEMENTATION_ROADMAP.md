@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.5 source-linked returns and safe-correction boundary completed; later financial slices remain sequenced and gated.
+**Status:** Phase 3.6 reconciliation snapshot and safe zero-variance confirmation boundary completed; later financial slices remain sequenced and gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -64,6 +64,17 @@ immutable sale COGS snapshot. Supplier value variance, damaged goods,
 ambiguous source selection and unsafe corrections fail closed. No UI screen or
 future phase work is included.
 
+## 1.6 Phase 3.6 completion boundary
+
+Phase 3.6 implements backend-only stock and cash reconciliation contracts:
+bounded positive-stock and inline zero-stock reads, multi-line immutable
+snapshots, explicit blank-vs-zero quantities, automatic variances, current
+projection stale protection, idempotent save/confirm operations and atomic
+zero-variance confirmation. Exact carrying values and source sequences remain
+stored for historical integrity. Q-06 shortage liability/value, surplus
+valuation without a reliable cost basis and nonzero cash adjustment policy
+remain fail-closed. No UI screen or Phase 3.7 work is included.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -77,7 +88,7 @@ future phase work is included.
 | 6. Collections and supplier payments | **Customer collections implemented in Phase 3.4 backend;** supplier payments remain in Phase 3.3; account-level settlement | Q-02 ordinary settlement, approved Q-08; Q-11 opening offsets remain gated | Exact before/after balance, overpayment credit, retry, cash projection and journal tests |
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
 | 8. Returns | **Implemented in Phase 3.5 backend safe subset:** multi-line source-linked supplier/customer returns, full/partial/repeated lines, original facts, exact costs, settlement and bounded source reads | Q-03 variance and damaged-goods treatment remain gated; Q-05 and safe Q-08 subset apply | Return contracts/read repository, source aggregation indexes, rollback/idempotency/migration/encrypted benchmark tests |
-| 9. Counts and reconciliation | Immutable stock/cash count snapshots, review list, explicit adjustment command | Q-06; no silent adjustment | Reuse count rows/status/confirm feedback; blank-vs-zero, stale snapshot, correction and no-double-loss tests |
+| 9. Counts and reconciliation | **Implemented in Phase 3.6 safe boundary:** bounded multi-line stock/cash snapshots, review/confirm contracts, stale/idempotent handling and zero-variance confirmation | Q-06 and cash variance policy still gate nonzero adjustments | Projection reads, exact snapshot facts, blank-vs-zero, stale, rollback, encrypted benchmark and query-plan tests |
 | 10. Rebates, expenses and reports | Later supplier rebate, trader expenses, monthly item/financial reports | Q-04, Q-07, Q-09, Q-11; report definitions approved | Reuse date filters/paged rows/status; canonical-vs-projection reconciliation, long-range background reports |
 | 11. Correction, backup and licensing | Linked reversal/replacement, rebuilds, encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
 | 12. Commercial Android release | Android ABI/device matrix, profile performance, update-over-install and signed release | TLS CA fixed, APK builds, Q-13, Q-12, backup/restore and all affected Q policies | Integration/acceptance tests on agreed low/mid devices; actual P95/RSS/frames/startup recorded |

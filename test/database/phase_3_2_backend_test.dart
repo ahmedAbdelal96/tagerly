@@ -337,7 +337,17 @@ void main() {
       final migrated = AppDatabase(NativeDatabase(file));
       final health = await migrated.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 5);
+      expect(health.schemaVersion, 6);
+      final reconciliationTables = await migrated
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+            "('stock_reconciliation_lines', 'cash_reconciliations') ORDER BY name",
+          )
+          .get();
+      expect(
+        reconciliationTables.map((row) => row.read<String>('name')).toList(),
+        ['cash_reconciliations', 'stock_reconciliation_lines'],
+      );
       expect(
         (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!
             .latestActualPurchasePrice!

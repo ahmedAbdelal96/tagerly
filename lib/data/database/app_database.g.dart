@@ -16454,6 +16454,1319 @@ class CustomerEntriesCompanion extends UpdateCompanion<CustomerEntry> {
   }
 }
 
+class $StockReconciliationLinesTable extends StockReconciliationLines
+    with TableInfo<$StockReconciliationLinesTable, StockReconciliationLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockReconciliationLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
+    'lineNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
+    'line_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_products (id)',
+    ),
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<int> locationId = GeneratedColumn<int>(
+    'location_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_stock_locations (id)',
+    ),
+  );
+  static const VerificationMeta _unitCodeMeta = const VerificationMeta(
+    'unitCode',
+  );
+  @override
+  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
+    'unit_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedQuantityMilliMeta =
+      const VerificationMeta('expectedQuantityMilli');
+  @override
+  late final GeneratedColumn<int> expectedQuantityMilli = GeneratedColumn<int>(
+    'expected_quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualQuantityMilliMeta =
+      const VerificationMeta('actualQuantityMilli');
+  @override
+  late final GeneratedColumn<int> actualQuantityMilli = GeneratedColumn<int>(
+    'actual_quantity_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _varianceQuantityMilliMeta =
+      const VerificationMeta('varianceQuantityMilli');
+  @override
+  late final GeneratedColumn<int> varianceQuantityMilli = GeneratedColumn<int>(
+    'variance_quantity_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expectedCarryingValueMinorMeta =
+      const VerificationMeta('expectedCarryingValueMinor');
+  @override
+  late final GeneratedColumn<int> expectedCarryingValueMinor =
+      GeneratedColumn<int>(
+        'expected_carrying_value_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _expectedSourceSequenceMeta =
+      const VerificationMeta('expectedSourceSequence');
+  @override
+  late final GeneratedColumn<int> expectedSourceSequence = GeneratedColumn<int>(
+    'expected_source_sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    lineNumber,
+    productId,
+    locationId,
+    unitCode,
+    expectedQuantityMilli,
+    actualQuantityMilli,
+    varianceQuantityMilli,
+    expectedCarryingValueMinor,
+    expectedSourceSequence,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_reconciliation_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockReconciliationLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('line_number')) {
+      context.handle(
+        _lineNumberMeta,
+        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNumberMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_locationIdMeta);
+    }
+    if (data.containsKey('unit_code')) {
+      context.handle(
+        _unitCodeMeta,
+        unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCodeMeta);
+    }
+    if (data.containsKey('expected_quantity_milli')) {
+      context.handle(
+        _expectedQuantityMilliMeta,
+        expectedQuantityMilli.isAcceptableOrUnknown(
+          data['expected_quantity_milli']!,
+          _expectedQuantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedQuantityMilliMeta);
+    }
+    if (data.containsKey('actual_quantity_milli')) {
+      context.handle(
+        _actualQuantityMilliMeta,
+        actualQuantityMilli.isAcceptableOrUnknown(
+          data['actual_quantity_milli']!,
+          _actualQuantityMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('variance_quantity_milli')) {
+      context.handle(
+        _varianceQuantityMilliMeta,
+        varianceQuantityMilli.isAcceptableOrUnknown(
+          data['variance_quantity_milli']!,
+          _varianceQuantityMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_carrying_value_minor')) {
+      context.handle(
+        _expectedCarryingValueMinorMeta,
+        expectedCarryingValueMinor.isAcceptableOrUnknown(
+          data['expected_carrying_value_minor']!,
+          _expectedCarryingValueMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedCarryingValueMinorMeta);
+    }
+    if (data.containsKey('expected_source_sequence')) {
+      context.handle(
+        _expectedSourceSequenceMeta,
+        expectedSourceSequence.isAcceptableOrUnknown(
+          data['expected_source_sequence']!,
+          _expectedSourceSequenceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedSourceSequenceMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockReconciliationLine map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockReconciliationLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      lineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_number'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}location_id'],
+      )!,
+      unitCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_code'],
+      )!,
+      expectedQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_quantity_milli'],
+      )!,
+      actualQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_quantity_milli'],
+      ),
+      varianceQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variance_quantity_milli'],
+      ),
+      expectedCarryingValueMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_carrying_value_minor'],
+      )!,
+      expectedSourceSequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_source_sequence'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $StockReconciliationLinesTable createAlias(String alias) {
+    return $StockReconciliationLinesTable(attachedDatabase, alias);
+  }
+}
+
+class StockReconciliationLine extends DataClass
+    implements Insertable<StockReconciliationLine> {
+  final int id;
+  final int documentId;
+  final int lineNumber;
+  final int productId;
+  final int locationId;
+  final String unitCode;
+  final int expectedQuantityMilli;
+  final int? actualQuantityMilli;
+  final int? varianceQuantityMilli;
+  final int expectedCarryingValueMinor;
+  final int expectedSourceSequence;
+  final String status;
+  const StockReconciliationLine({
+    required this.id,
+    required this.documentId,
+    required this.lineNumber,
+    required this.productId,
+    required this.locationId,
+    required this.unitCode,
+    required this.expectedQuantityMilli,
+    this.actualQuantityMilli,
+    this.varianceQuantityMilli,
+    required this.expectedCarryingValueMinor,
+    required this.expectedSourceSequence,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['line_number'] = Variable<int>(lineNumber);
+    map['product_id'] = Variable<int>(productId);
+    map['location_id'] = Variable<int>(locationId);
+    map['unit_code'] = Variable<String>(unitCode);
+    map['expected_quantity_milli'] = Variable<int>(expectedQuantityMilli);
+    if (!nullToAbsent || actualQuantityMilli != null) {
+      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli);
+    }
+    if (!nullToAbsent || varianceQuantityMilli != null) {
+      map['variance_quantity_milli'] = Variable<int>(varianceQuantityMilli);
+    }
+    map['expected_carrying_value_minor'] = Variable<int>(
+      expectedCarryingValueMinor,
+    );
+    map['expected_source_sequence'] = Variable<int>(expectedSourceSequence);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  StockReconciliationLinesCompanion toCompanion(bool nullToAbsent) {
+    return StockReconciliationLinesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      lineNumber: Value(lineNumber),
+      productId: Value(productId),
+      locationId: Value(locationId),
+      unitCode: Value(unitCode),
+      expectedQuantityMilli: Value(expectedQuantityMilli),
+      actualQuantityMilli: actualQuantityMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actualQuantityMilli),
+      varianceQuantityMilli: varianceQuantityMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(varianceQuantityMilli),
+      expectedCarryingValueMinor: Value(expectedCarryingValueMinor),
+      expectedSourceSequence: Value(expectedSourceSequence),
+      status: Value(status),
+    );
+  }
+
+  factory StockReconciliationLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockReconciliationLine(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      lineNumber: serializer.fromJson<int>(json['lineNumber']),
+      productId: serializer.fromJson<int>(json['productId']),
+      locationId: serializer.fromJson<int>(json['locationId']),
+      unitCode: serializer.fromJson<String>(json['unitCode']),
+      expectedQuantityMilli: serializer.fromJson<int>(
+        json['expectedQuantityMilli'],
+      ),
+      actualQuantityMilli: serializer.fromJson<int?>(
+        json['actualQuantityMilli'],
+      ),
+      varianceQuantityMilli: serializer.fromJson<int?>(
+        json['varianceQuantityMilli'],
+      ),
+      expectedCarryingValueMinor: serializer.fromJson<int>(
+        json['expectedCarryingValueMinor'],
+      ),
+      expectedSourceSequence: serializer.fromJson<int>(
+        json['expectedSourceSequence'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'lineNumber': serializer.toJson<int>(lineNumber),
+      'productId': serializer.toJson<int>(productId),
+      'locationId': serializer.toJson<int>(locationId),
+      'unitCode': serializer.toJson<String>(unitCode),
+      'expectedQuantityMilli': serializer.toJson<int>(expectedQuantityMilli),
+      'actualQuantityMilli': serializer.toJson<int?>(actualQuantityMilli),
+      'varianceQuantityMilli': serializer.toJson<int?>(varianceQuantityMilli),
+      'expectedCarryingValueMinor': serializer.toJson<int>(
+        expectedCarryingValueMinor,
+      ),
+      'expectedSourceSequence': serializer.toJson<int>(expectedSourceSequence),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  StockReconciliationLine copyWith({
+    int? id,
+    int? documentId,
+    int? lineNumber,
+    int? productId,
+    int? locationId,
+    String? unitCode,
+    int? expectedQuantityMilli,
+    Value<int?> actualQuantityMilli = const Value.absent(),
+    Value<int?> varianceQuantityMilli = const Value.absent(),
+    int? expectedCarryingValueMinor,
+    int? expectedSourceSequence,
+    String? status,
+  }) => StockReconciliationLine(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    lineNumber: lineNumber ?? this.lineNumber,
+    productId: productId ?? this.productId,
+    locationId: locationId ?? this.locationId,
+    unitCode: unitCode ?? this.unitCode,
+    expectedQuantityMilli: expectedQuantityMilli ?? this.expectedQuantityMilli,
+    actualQuantityMilli: actualQuantityMilli.present
+        ? actualQuantityMilli.value
+        : this.actualQuantityMilli,
+    varianceQuantityMilli: varianceQuantityMilli.present
+        ? varianceQuantityMilli.value
+        : this.varianceQuantityMilli,
+    expectedCarryingValueMinor:
+        expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
+    expectedSourceSequence:
+        expectedSourceSequence ?? this.expectedSourceSequence,
+    status: status ?? this.status,
+  );
+  StockReconciliationLine copyWithCompanion(
+    StockReconciliationLinesCompanion data,
+  ) {
+    return StockReconciliationLine(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      lineNumber: data.lineNumber.present
+          ? data.lineNumber.value
+          : this.lineNumber,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
+      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
+      expectedQuantityMilli: data.expectedQuantityMilli.present
+          ? data.expectedQuantityMilli.value
+          : this.expectedQuantityMilli,
+      actualQuantityMilli: data.actualQuantityMilli.present
+          ? data.actualQuantityMilli.value
+          : this.actualQuantityMilli,
+      varianceQuantityMilli: data.varianceQuantityMilli.present
+          ? data.varianceQuantityMilli.value
+          : this.varianceQuantityMilli,
+      expectedCarryingValueMinor: data.expectedCarryingValueMinor.present
+          ? data.expectedCarryingValueMinor.value
+          : this.expectedCarryingValueMinor,
+      expectedSourceSequence: data.expectedSourceSequence.present
+          ? data.expectedSourceSequence.value
+          : this.expectedSourceSequence,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockReconciliationLine(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('productId: $productId, ')
+          ..write('locationId: $locationId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
+          ..write('actualQuantityMilli: $actualQuantityMilli, ')
+          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
+          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    lineNumber,
+    productId,
+    locationId,
+    unitCode,
+    expectedQuantityMilli,
+    actualQuantityMilli,
+    varianceQuantityMilli,
+    expectedCarryingValueMinor,
+    expectedSourceSequence,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockReconciliationLine &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.lineNumber == this.lineNumber &&
+          other.productId == this.productId &&
+          other.locationId == this.locationId &&
+          other.unitCode == this.unitCode &&
+          other.expectedQuantityMilli == this.expectedQuantityMilli &&
+          other.actualQuantityMilli == this.actualQuantityMilli &&
+          other.varianceQuantityMilli == this.varianceQuantityMilli &&
+          other.expectedCarryingValueMinor == this.expectedCarryingValueMinor &&
+          other.expectedSourceSequence == this.expectedSourceSequence &&
+          other.status == this.status);
+}
+
+class StockReconciliationLinesCompanion
+    extends UpdateCompanion<StockReconciliationLine> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> lineNumber;
+  final Value<int> productId;
+  final Value<int> locationId;
+  final Value<String> unitCode;
+  final Value<int> expectedQuantityMilli;
+  final Value<int?> actualQuantityMilli;
+  final Value<int?> varianceQuantityMilli;
+  final Value<int> expectedCarryingValueMinor;
+  final Value<int> expectedSourceSequence;
+  final Value<String> status;
+  const StockReconciliationLinesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.locationId = const Value.absent(),
+    this.unitCode = const Value.absent(),
+    this.expectedQuantityMilli = const Value.absent(),
+    this.actualQuantityMilli = const Value.absent(),
+    this.varianceQuantityMilli = const Value.absent(),
+    this.expectedCarryingValueMinor = const Value.absent(),
+    this.expectedSourceSequence = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  StockReconciliationLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int lineNumber,
+    required int productId,
+    required int locationId,
+    required String unitCode,
+    required int expectedQuantityMilli,
+    this.actualQuantityMilli = const Value.absent(),
+    this.varianceQuantityMilli = const Value.absent(),
+    required int expectedCarryingValueMinor,
+    required int expectedSourceSequence,
+    required String status,
+  }) : documentId = Value(documentId),
+       lineNumber = Value(lineNumber),
+       productId = Value(productId),
+       locationId = Value(locationId),
+       unitCode = Value(unitCode),
+       expectedQuantityMilli = Value(expectedQuantityMilli),
+       expectedCarryingValueMinor = Value(expectedCarryingValueMinor),
+       expectedSourceSequence = Value(expectedSourceSequence),
+       status = Value(status);
+  static Insertable<StockReconciliationLine> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? lineNumber,
+    Expression<int>? productId,
+    Expression<int>? locationId,
+    Expression<String>? unitCode,
+    Expression<int>? expectedQuantityMilli,
+    Expression<int>? actualQuantityMilli,
+    Expression<int>? varianceQuantityMilli,
+    Expression<int>? expectedCarryingValueMinor,
+    Expression<int>? expectedSourceSequence,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (lineNumber != null) 'line_number': lineNumber,
+      if (productId != null) 'product_id': productId,
+      if (locationId != null) 'location_id': locationId,
+      if (unitCode != null) 'unit_code': unitCode,
+      if (expectedQuantityMilli != null)
+        'expected_quantity_milli': expectedQuantityMilli,
+      if (actualQuantityMilli != null)
+        'actual_quantity_milli': actualQuantityMilli,
+      if (varianceQuantityMilli != null)
+        'variance_quantity_milli': varianceQuantityMilli,
+      if (expectedCarryingValueMinor != null)
+        'expected_carrying_value_minor': expectedCarryingValueMinor,
+      if (expectedSourceSequence != null)
+        'expected_source_sequence': expectedSourceSequence,
+      if (status != null) 'status': status,
+    });
+  }
+
+  StockReconciliationLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? lineNumber,
+    Value<int>? productId,
+    Value<int>? locationId,
+    Value<String>? unitCode,
+    Value<int>? expectedQuantityMilli,
+    Value<int?>? actualQuantityMilli,
+    Value<int?>? varianceQuantityMilli,
+    Value<int>? expectedCarryingValueMinor,
+    Value<int>? expectedSourceSequence,
+    Value<String>? status,
+  }) {
+    return StockReconciliationLinesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      lineNumber: lineNumber ?? this.lineNumber,
+      productId: productId ?? this.productId,
+      locationId: locationId ?? this.locationId,
+      unitCode: unitCode ?? this.unitCode,
+      expectedQuantityMilli:
+          expectedQuantityMilli ?? this.expectedQuantityMilli,
+      actualQuantityMilli: actualQuantityMilli ?? this.actualQuantityMilli,
+      varianceQuantityMilli:
+          varianceQuantityMilli ?? this.varianceQuantityMilli,
+      expectedCarryingValueMinor:
+          expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
+      expectedSourceSequence:
+          expectedSourceSequence ?? this.expectedSourceSequence,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (lineNumber.present) {
+      map['line_number'] = Variable<int>(lineNumber.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<int>(locationId.value);
+    }
+    if (unitCode.present) {
+      map['unit_code'] = Variable<String>(unitCode.value);
+    }
+    if (expectedQuantityMilli.present) {
+      map['expected_quantity_milli'] = Variable<int>(
+        expectedQuantityMilli.value,
+      );
+    }
+    if (actualQuantityMilli.present) {
+      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli.value);
+    }
+    if (varianceQuantityMilli.present) {
+      map['variance_quantity_milli'] = Variable<int>(
+        varianceQuantityMilli.value,
+      );
+    }
+    if (expectedCarryingValueMinor.present) {
+      map['expected_carrying_value_minor'] = Variable<int>(
+        expectedCarryingValueMinor.value,
+      );
+    }
+    if (expectedSourceSequence.present) {
+      map['expected_source_sequence'] = Variable<int>(
+        expectedSourceSequence.value,
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockReconciliationLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('productId: $productId, ')
+          ..write('locationId: $locationId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
+          ..write('actualQuantityMilli: $actualQuantityMilli, ')
+          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
+          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashReconciliationsTable extends CashReconciliations
+    with TableInfo<$CashReconciliationsTable, CashReconciliation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashReconciliationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _cashboxCodeMeta = const VerificationMeta(
+    'cashboxCode',
+  );
+  @override
+  late final GeneratedColumn<String> cashboxCode = GeneratedColumn<String>(
+    'cashbox_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedBalanceMinorMeta =
+      const VerificationMeta('expectedBalanceMinor');
+  @override
+  late final GeneratedColumn<int> expectedBalanceMinor = GeneratedColumn<int>(
+    'expected_balance_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualBalanceMinorMeta =
+      const VerificationMeta('actualBalanceMinor');
+  @override
+  late final GeneratedColumn<int> actualBalanceMinor = GeneratedColumn<int>(
+    'actual_balance_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _varianceMinorMeta = const VerificationMeta(
+    'varianceMinor',
+  );
+  @override
+  late final GeneratedColumn<int> varianceMinor = GeneratedColumn<int>(
+    'variance_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedSourceSequenceMeta =
+      const VerificationMeta('expectedSourceSequence');
+  @override
+  late final GeneratedColumn<int> expectedSourceSequence = GeneratedColumn<int>(
+    'expected_source_sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    cashboxCode,
+    expectedBalanceMinor,
+    actualBalanceMinor,
+    varianceMinor,
+    expectedSourceSequence,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_reconciliations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashReconciliation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('cashbox_code')) {
+      context.handle(
+        _cashboxCodeMeta,
+        cashboxCode.isAcceptableOrUnknown(
+          data['cashbox_code']!,
+          _cashboxCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cashboxCodeMeta);
+    }
+    if (data.containsKey('expected_balance_minor')) {
+      context.handle(
+        _expectedBalanceMinorMeta,
+        expectedBalanceMinor.isAcceptableOrUnknown(
+          data['expected_balance_minor']!,
+          _expectedBalanceMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedBalanceMinorMeta);
+    }
+    if (data.containsKey('actual_balance_minor')) {
+      context.handle(
+        _actualBalanceMinorMeta,
+        actualBalanceMinor.isAcceptableOrUnknown(
+          data['actual_balance_minor']!,
+          _actualBalanceMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualBalanceMinorMeta);
+    }
+    if (data.containsKey('variance_minor')) {
+      context.handle(
+        _varianceMinorMeta,
+        varianceMinor.isAcceptableOrUnknown(
+          data['variance_minor']!,
+          _varianceMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_varianceMinorMeta);
+    }
+    if (data.containsKey('expected_source_sequence')) {
+      context.handle(
+        _expectedSourceSequenceMeta,
+        expectedSourceSequence.isAcceptableOrUnknown(
+          data['expected_source_sequence']!,
+          _expectedSourceSequenceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedSourceSequenceMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CashReconciliation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashReconciliation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      cashboxCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cashbox_code'],
+      )!,
+      expectedBalanceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_balance_minor'],
+      )!,
+      actualBalanceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_balance_minor'],
+      )!,
+      varianceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variance_minor'],
+      )!,
+      expectedSourceSequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_source_sequence'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $CashReconciliationsTable createAlias(String alias) {
+    return $CashReconciliationsTable(attachedDatabase, alias);
+  }
+}
+
+class CashReconciliation extends DataClass
+    implements Insertable<CashReconciliation> {
+  final int id;
+  final int documentId;
+  final String cashboxCode;
+  final int expectedBalanceMinor;
+  final int actualBalanceMinor;
+  final int varianceMinor;
+  final int expectedSourceSequence;
+  final String status;
+  const CashReconciliation({
+    required this.id,
+    required this.documentId,
+    required this.cashboxCode,
+    required this.expectedBalanceMinor,
+    required this.actualBalanceMinor,
+    required this.varianceMinor,
+    required this.expectedSourceSequence,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['cashbox_code'] = Variable<String>(cashboxCode);
+    map['expected_balance_minor'] = Variable<int>(expectedBalanceMinor);
+    map['actual_balance_minor'] = Variable<int>(actualBalanceMinor);
+    map['variance_minor'] = Variable<int>(varianceMinor);
+    map['expected_source_sequence'] = Variable<int>(expectedSourceSequence);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  CashReconciliationsCompanion toCompanion(bool nullToAbsent) {
+    return CashReconciliationsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      cashboxCode: Value(cashboxCode),
+      expectedBalanceMinor: Value(expectedBalanceMinor),
+      actualBalanceMinor: Value(actualBalanceMinor),
+      varianceMinor: Value(varianceMinor),
+      expectedSourceSequence: Value(expectedSourceSequence),
+      status: Value(status),
+    );
+  }
+
+  factory CashReconciliation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashReconciliation(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      cashboxCode: serializer.fromJson<String>(json['cashboxCode']),
+      expectedBalanceMinor: serializer.fromJson<int>(
+        json['expectedBalanceMinor'],
+      ),
+      actualBalanceMinor: serializer.fromJson<int>(json['actualBalanceMinor']),
+      varianceMinor: serializer.fromJson<int>(json['varianceMinor']),
+      expectedSourceSequence: serializer.fromJson<int>(
+        json['expectedSourceSequence'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'cashboxCode': serializer.toJson<String>(cashboxCode),
+      'expectedBalanceMinor': serializer.toJson<int>(expectedBalanceMinor),
+      'actualBalanceMinor': serializer.toJson<int>(actualBalanceMinor),
+      'varianceMinor': serializer.toJson<int>(varianceMinor),
+      'expectedSourceSequence': serializer.toJson<int>(expectedSourceSequence),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  CashReconciliation copyWith({
+    int? id,
+    int? documentId,
+    String? cashboxCode,
+    int? expectedBalanceMinor,
+    int? actualBalanceMinor,
+    int? varianceMinor,
+    int? expectedSourceSequence,
+    String? status,
+  }) => CashReconciliation(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    cashboxCode: cashboxCode ?? this.cashboxCode,
+    expectedBalanceMinor: expectedBalanceMinor ?? this.expectedBalanceMinor,
+    actualBalanceMinor: actualBalanceMinor ?? this.actualBalanceMinor,
+    varianceMinor: varianceMinor ?? this.varianceMinor,
+    expectedSourceSequence:
+        expectedSourceSequence ?? this.expectedSourceSequence,
+    status: status ?? this.status,
+  );
+  CashReconciliation copyWithCompanion(CashReconciliationsCompanion data) {
+    return CashReconciliation(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      cashboxCode: data.cashboxCode.present
+          ? data.cashboxCode.value
+          : this.cashboxCode,
+      expectedBalanceMinor: data.expectedBalanceMinor.present
+          ? data.expectedBalanceMinor.value
+          : this.expectedBalanceMinor,
+      actualBalanceMinor: data.actualBalanceMinor.present
+          ? data.actualBalanceMinor.value
+          : this.actualBalanceMinor,
+      varianceMinor: data.varianceMinor.present
+          ? data.varianceMinor.value
+          : this.varianceMinor,
+      expectedSourceSequence: data.expectedSourceSequence.present
+          ? data.expectedSourceSequence.value
+          : this.expectedSourceSequence,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashReconciliation(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('expectedBalanceMinor: $expectedBalanceMinor, ')
+          ..write('actualBalanceMinor: $actualBalanceMinor, ')
+          ..write('varianceMinor: $varianceMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    cashboxCode,
+    expectedBalanceMinor,
+    actualBalanceMinor,
+    varianceMinor,
+    expectedSourceSequence,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashReconciliation &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.cashboxCode == this.cashboxCode &&
+          other.expectedBalanceMinor == this.expectedBalanceMinor &&
+          other.actualBalanceMinor == this.actualBalanceMinor &&
+          other.varianceMinor == this.varianceMinor &&
+          other.expectedSourceSequence == this.expectedSourceSequence &&
+          other.status == this.status);
+}
+
+class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<String> cashboxCode;
+  final Value<int> expectedBalanceMinor;
+  final Value<int> actualBalanceMinor;
+  final Value<int> varianceMinor;
+  final Value<int> expectedSourceSequence;
+  final Value<String> status;
+  const CashReconciliationsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.cashboxCode = const Value.absent(),
+    this.expectedBalanceMinor = const Value.absent(),
+    this.actualBalanceMinor = const Value.absent(),
+    this.varianceMinor = const Value.absent(),
+    this.expectedSourceSequence = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  CashReconciliationsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required String cashboxCode,
+    required int expectedBalanceMinor,
+    required int actualBalanceMinor,
+    required int varianceMinor,
+    required int expectedSourceSequence,
+    required String status,
+  }) : documentId = Value(documentId),
+       cashboxCode = Value(cashboxCode),
+       expectedBalanceMinor = Value(expectedBalanceMinor),
+       actualBalanceMinor = Value(actualBalanceMinor),
+       varianceMinor = Value(varianceMinor),
+       expectedSourceSequence = Value(expectedSourceSequence),
+       status = Value(status);
+  static Insertable<CashReconciliation> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<String>? cashboxCode,
+    Expression<int>? expectedBalanceMinor,
+    Expression<int>? actualBalanceMinor,
+    Expression<int>? varianceMinor,
+    Expression<int>? expectedSourceSequence,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (cashboxCode != null) 'cashbox_code': cashboxCode,
+      if (expectedBalanceMinor != null)
+        'expected_balance_minor': expectedBalanceMinor,
+      if (actualBalanceMinor != null)
+        'actual_balance_minor': actualBalanceMinor,
+      if (varianceMinor != null) 'variance_minor': varianceMinor,
+      if (expectedSourceSequence != null)
+        'expected_source_sequence': expectedSourceSequence,
+      if (status != null) 'status': status,
+    });
+  }
+
+  CashReconciliationsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<String>? cashboxCode,
+    Value<int>? expectedBalanceMinor,
+    Value<int>? actualBalanceMinor,
+    Value<int>? varianceMinor,
+    Value<int>? expectedSourceSequence,
+    Value<String>? status,
+  }) {
+    return CashReconciliationsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      cashboxCode: cashboxCode ?? this.cashboxCode,
+      expectedBalanceMinor: expectedBalanceMinor ?? this.expectedBalanceMinor,
+      actualBalanceMinor: actualBalanceMinor ?? this.actualBalanceMinor,
+      varianceMinor: varianceMinor ?? this.varianceMinor,
+      expectedSourceSequence:
+          expectedSourceSequence ?? this.expectedSourceSequence,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (cashboxCode.present) {
+      map['cashbox_code'] = Variable<String>(cashboxCode.value);
+    }
+    if (expectedBalanceMinor.present) {
+      map['expected_balance_minor'] = Variable<int>(expectedBalanceMinor.value);
+    }
+    if (actualBalanceMinor.present) {
+      map['actual_balance_minor'] = Variable<int>(actualBalanceMinor.value);
+    }
+    if (varianceMinor.present) {
+      map['variance_minor'] = Variable<int>(varianceMinor.value);
+    }
+    if (expectedSourceSequence.present) {
+      map['expected_source_sequence'] = Variable<int>(
+        expectedSourceSequence.value,
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashReconciliationsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('cashboxCode: $cashboxCode, ')
+          ..write('expectedBalanceMinor: $expectedBalanceMinor, ')
+          ..write('actualBalanceMinor: $actualBalanceMinor, ')
+          ..write('varianceMinor: $varianceMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -16502,6 +17815,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CustomerEntriesTable customerEntries = $CustomerEntriesTable(
     this,
   );
+  late final $StockReconciliationLinesTable stockReconciliationLines =
+      $StockReconciliationLinesTable(this);
+  late final $CashReconciliationsTable cashReconciliations =
+      $CashReconciliationsTable(this);
   late final Index idxCatalogProductsSearch = Index(
     'idx_catalog_products_search',
     'CREATE INDEX idx_catalog_products_search ON catalog_products (normalized_name, id)',
@@ -16517,6 +17834,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxCatalogPartiesCodeSearch = Index(
     'idx_catalog_parties_code_search',
     'CREATE INDEX idx_catalog_parties_code_search ON catalog_parties (normalized_code, id)',
+  );
+  late final Index idxStockBalancesLocationQuantity = Index(
+    'idx_stock_balances_location_quantity',
+    'CREATE INDEX idx_stock_balances_location_quantity ON stock_balances (location_id, quantity_milli, product_id)',
   );
   late final Index idxDocumentHistoryOrder = Index(
     'idx_document_history_order',
@@ -16578,6 +17899,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_customer_entries_party_history',
     'CREATE INDEX idx_customer_entries_party_history ON customer_entries (party_id, effective_at_epoch, posting_sequence, id)',
   );
+  late final Index idxStockReconciliationLinesProduct = Index(
+    'idx_stock_reconciliation_lines_product',
+    'CREATE INDEX idx_stock_reconciliation_lines_product ON stock_reconciliation_lines (product_id, location_id, id)',
+  );
+  late final Index idxStockReconciliationLinesDocument = Index(
+    'idx_stock_reconciliation_lines_document',
+    'CREATE INDEX idx_stock_reconciliation_lines_document ON stock_reconciliation_lines (document_id, line_number)',
+  );
+  late final Index idxCashReconciliationsCashbox = Index(
+    'idx_cash_reconciliations_cashbox',
+    'CREATE INDEX idx_cash_reconciliations_cashbox ON cash_reconciliations (cashbox_code, id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16609,10 +17942,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     journalEntries,
     journalLines,
     customerEntries,
+    stockReconciliationLines,
+    cashReconciliations,
     idxCatalogProductsSearch,
     idxCatalogProductsCodeSearch,
     idxCatalogPartiesSearch,
     idxCatalogPartiesCodeSearch,
+    idxStockBalancesLocationQuantity,
     idxDocumentHistoryOrder,
     idxDocumentPartyHistory,
     idxPurchasePriceProductOrder,
@@ -16628,6 +17964,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxCashEntriesCashboxHistory,
     idxSaleLinesProduct,
     idxCustomerEntriesPartyHistory,
+    idxStockReconciliationLinesProduct,
+    idxStockReconciliationLinesDocument,
+    idxCashReconciliationsCashbox,
   ];
 }
 
@@ -16866,6 +18205,32 @@ final class $$CatalogProductsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _inventoryMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockReconciliationLines,
+        aliasName:
+            'catalog_products__id__stock_reconciliation_lines__product_id',
+      );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager = $$StockReconciliationLinesTableTableManager(
+      $_db,
+      $_db.stockReconciliationLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -17178,6 +18543,33 @@ class $$CatalogProductsTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -17539,6 +18931,33 @@ class $$CatalogProductsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CatalogProductsTableTableManager
@@ -17565,6 +18984,7 @@ class $$CatalogProductsTableTableManager
             bool purchaseReturnLinesRefs,
             bool saleReturnLinesRefs,
             bool inventoryMovementsRefs,
+            bool stockReconciliationLinesRefs,
           })
         > {
   $$CatalogProductsTableTableManager(
@@ -17644,6 +19064,7 @@ class $$CatalogProductsTableTableManager
                 purchaseReturnLinesRefs = false,
                 saleReturnLinesRefs = false,
                 inventoryMovementsRefs = false,
+                stockReconciliationLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -17659,6 +19080,8 @@ class $$CatalogProductsTableTableManager
                     if (purchaseReturnLinesRefs) db.purchaseReturnLines,
                     if (saleReturnLinesRefs) db.saleReturnLines,
                     if (inventoryMovementsRefs) db.inventoryMovements,
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -17863,6 +19286,26 @@ class $$CatalogProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogProduct,
+                          $CatalogProductsTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CatalogProductsTableReferences
+                              ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -17894,6 +19337,7 @@ typedef $$CatalogProductsTableProcessedTableManager =
         bool purchaseReturnLinesRefs,
         bool saleReturnLinesRefs,
         bool inventoryMovementsRefs,
+        bool stockReconciliationLinesRefs,
       })
     >;
 typedef $$ProductUnitsTableCreateCompanionBuilder =
@@ -19114,6 +20558,33 @@ final class $$CatalogStockLocationsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.stockReconciliationLines,
+    aliasName:
+        'catalog_stock_locations__id__stock_reconciliation_lines__location_id',
+  );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager = $$StockReconciliationLinesTableTableManager(
+      $_db,
+      $_db.stockReconciliationLines,
+    ).filter((f) => f.locationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CatalogStockLocationsTableFilterComposer
@@ -19222,6 +20693,33 @@ class $$CatalogStockLocationsTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.locationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -19361,6 +20859,33 @@ class $$CatalogStockLocationsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.locationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CatalogStockLocationsTableTableManager
@@ -19380,6 +20905,7 @@ class $$CatalogStockLocationsTableTableManager
             bool stockBalancesRefs,
             bool financialDocumentsRefs,
             bool inventoryMovementsRefs,
+            bool stockReconciliationLinesRefs,
           })
         > {
   $$CatalogStockLocationsTableTableManager(
@@ -19448,6 +20974,7 @@ class $$CatalogStockLocationsTableTableManager
                 stockBalancesRefs = false,
                 financialDocumentsRefs = false,
                 inventoryMovementsRefs = false,
+                stockReconciliationLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -19455,6 +20982,8 @@ class $$CatalogStockLocationsTableTableManager
                     if (stockBalancesRefs) db.stockBalances,
                     if (financialDocumentsRefs) db.financialDocuments,
                     if (inventoryMovementsRefs) db.inventoryMovements,
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -19522,6 +21051,27 @@ class $$CatalogStockLocationsTableTableManager
                           referencedColumn: 'location_id',
                           typedResults: items,
                         ),
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogStockLocation,
+                          $CatalogStockLocationsTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$CatalogStockLocationsTableReferences
+                                  ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogStockLocationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'location_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -19546,6 +21096,7 @@ typedef $$CatalogStockLocationsTableProcessedTableManager =
         bool stockBalancesRefs,
         bool financialDocumentsRefs,
         bool inventoryMovementsRefs,
+        bool stockReconciliationLinesRefs,
       })
     >;
 typedef $$StockBalancesTableCreateCompanionBuilder =
@@ -24339,6 +25890,56 @@ final class $$FinancialDocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockReconciliationLines,
+        aliasName:
+            'financial_documents__id__stock_reconciliation_lines__document_id',
+      );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager = $$StockReconciliationLinesTableTableManager(
+      $_db,
+      $_db.stockReconciliationLines,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CashReconciliationsTable,
+    List<CashReconciliation>
+  >
+  _cashReconciliationsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cashReconciliations,
+        aliasName: 'financial_documents__id__cash_reconciliations__document_id',
+      );
+
+  $$CashReconciliationsTableProcessedTableManager get cashReconciliationsRefs {
+    final manager = $$CashReconciliationsTableTableManager(
+      $_db,
+      $_db.cashReconciliations,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cashReconciliationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$FinancialDocumentsTableFilterComposer
@@ -24734,6 +26335,58 @@ class $$FinancialDocumentsTableFilterComposer
           }) => $$CustomerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.customerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> cashReconciliationsRefs(
+    Expression<bool> Function($$CashReconciliationsTableFilterComposer f) f,
+  ) {
+    final $$CashReconciliationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cashReconciliations,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashReconciliationsTableFilterComposer(
+            $db: $db,
+            $table: $db.cashReconciliations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -25322,6 +26975,59 @@ class $$FinancialDocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> cashReconciliationsRefs<T extends Object>(
+    Expression<T> Function($$CashReconciliationsTableAnnotationComposer a) f,
+  ) {
+    final $$CashReconciliationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cashReconciliations,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CashReconciliationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cashReconciliations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$FinancialDocumentsTableTableManager
@@ -25351,6 +27057,8 @@ class $$FinancialDocumentsTableTableManager
             bool cashEntriesRefs,
             bool journalEntriesRefs,
             bool customerEntriesRefs,
+            bool stockReconciliationLinesRefs,
+            bool cashReconciliationsRefs,
           })
         > {
   $$FinancialDocumentsTableTableManager(
@@ -25478,6 +27186,8 @@ class $$FinancialDocumentsTableTableManager
                 cashEntriesRefs = false,
                 journalEntriesRefs = false,
                 customerEntriesRefs = false,
+                stockReconciliationLinesRefs = false,
+                cashReconciliationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -25491,6 +27201,9 @@ class $$FinancialDocumentsTableTableManager
                     if (cashEntriesRefs) db.cashEntries,
                     if (journalEntriesRefs) db.journalEntries,
                     if (customerEntriesRefs) db.customerEntries,
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
+                    if (cashReconciliationsRefs) db.cashReconciliations,
                   ],
                   addJoins:
                       <
@@ -25741,6 +27454,46 @@ class $$FinancialDocumentsTableTableManager
                           referencedColumn: 'document_id',
                           typedResults: items,
                         ),
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
+                      if (cashReconciliationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          CashReconciliation,
+                          $CashReconciliationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._cashReconciliationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cashReconciliationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -25775,6 +27528,8 @@ typedef $$FinancialDocumentsTableProcessedTableManager =
         bool cashEntriesRefs,
         bool journalEntriesRefs,
         bool customerEntriesRefs,
+        bool stockReconciliationLinesRefs,
+        bool cashReconciliationsRefs,
       })
     >;
 typedef $$PurchaseLinesTableCreateCompanionBuilder =
@@ -33086,6 +34841,1070 @@ typedef $$CustomerEntriesTableProcessedTableManager =
       CustomerEntry,
       PrefetchHooks Function({bool documentId, bool partyId})
     >;
+typedef $$StockReconciliationLinesTableCreateCompanionBuilder =
+    StockReconciliationLinesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int lineNumber,
+      required int productId,
+      required int locationId,
+      required String unitCode,
+      required int expectedQuantityMilli,
+      Value<int?> actualQuantityMilli,
+      Value<int?> varianceQuantityMilli,
+      required int expectedCarryingValueMinor,
+      required int expectedSourceSequence,
+      required String status,
+    });
+typedef $$StockReconciliationLinesTableUpdateCompanionBuilder =
+    StockReconciliationLinesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> lineNumber,
+      Value<int> productId,
+      Value<int> locationId,
+      Value<String> unitCode,
+      Value<int> expectedQuantityMilli,
+      Value<int?> actualQuantityMilli,
+      Value<int?> varianceQuantityMilli,
+      Value<int> expectedCarryingValueMinor,
+      Value<int> expectedSourceSequence,
+      Value<String> status,
+    });
+
+final class $$StockReconciliationLinesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockReconciliationLinesTable,
+          StockReconciliationLine
+        > {
+  $$StockReconciliationLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'stock_reconciliation_lines__document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogProductsTable _productIdTable(_$AppDatabase db) =>
+      db.catalogProducts.createAlias(
+        'stock_reconciliation_lines__product_id__catalog_products__id',
+      );
+
+  $$CatalogProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$CatalogProductsTableTableManager(
+      $_db,
+      $_db.catalogProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogStockLocationsTable _locationIdTable(_$AppDatabase db) =>
+      db.catalogStockLocations.createAlias(
+        'stock_reconciliation_lines__location_id__catalog_stock_locations__id',
+      );
+
+  $$CatalogStockLocationsTableProcessedTableManager get locationId {
+    final $_column = $_itemColumn<int>('location_id')!;
+
+    final manager = $$CatalogStockLocationsTableTableManager(
+      $_db,
+      $_db.catalogStockLocations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_locationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockReconciliationLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableFilterComposer get productId {
+    final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableFilterComposer get locationId {
+    final $$CatalogStockLocationsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableFilterComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$StockReconciliationLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableOrderingComposer get productId {
+    final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableOrderingComposer get locationId {
+    final $$CatalogStockLocationsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableOrderingComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$StockReconciliationLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitCode =>
+      $composableBuilder(column: $table.unitCode, builder: (column) => column);
+
+  GeneratedColumn<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$CatalogProductsTableAnnotationComposer get productId {
+    final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableAnnotationComposer get locationId {
+    final $$CatalogStockLocationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$StockReconciliationLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockReconciliationLinesTable,
+          StockReconciliationLine,
+          $$StockReconciliationLinesTableFilterComposer,
+          $$StockReconciliationLinesTableOrderingComposer,
+          $$StockReconciliationLinesTableAnnotationComposer,
+          $$StockReconciliationLinesTableCreateCompanionBuilder,
+          $$StockReconciliationLinesTableUpdateCompanionBuilder,
+          (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
+          StockReconciliationLine,
+          PrefetchHooks Function({
+            bool documentId,
+            bool productId,
+            bool locationId,
+          })
+        > {
+  $$StockReconciliationLinesTableTableManager(
+    _$AppDatabase db,
+    $StockReconciliationLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockReconciliationLinesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StockReconciliationLinesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StockReconciliationLinesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> lineNumber = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int> locationId = const Value.absent(),
+                Value<String> unitCode = const Value.absent(),
+                Value<int> expectedQuantityMilli = const Value.absent(),
+                Value<int?> actualQuantityMilli = const Value.absent(),
+                Value<int?> varianceQuantityMilli = const Value.absent(),
+                Value<int> expectedCarryingValueMinor = const Value.absent(),
+                Value<int> expectedSourceSequence = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => StockReconciliationLinesCompanion(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                productId: productId,
+                locationId: locationId,
+                unitCode: unitCode,
+                expectedQuantityMilli: expectedQuantityMilli,
+                actualQuantityMilli: actualQuantityMilli,
+                varianceQuantityMilli: varianceQuantityMilli,
+                expectedCarryingValueMinor: expectedCarryingValueMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int lineNumber,
+                required int productId,
+                required int locationId,
+                required String unitCode,
+                required int expectedQuantityMilli,
+                Value<int?> actualQuantityMilli = const Value.absent(),
+                Value<int?> varianceQuantityMilli = const Value.absent(),
+                required int expectedCarryingValueMinor,
+                required int expectedSourceSequence,
+                required String status,
+              }) => StockReconciliationLinesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                productId: productId,
+                locationId: locationId,
+                unitCode: unitCode,
+                expectedQuantityMilli: expectedQuantityMilli,
+                actualQuantityMilli: actualQuantityMilli,
+                varianceQuantityMilli: varianceQuantityMilli,
+                expectedCarryingValueMinor: expectedCarryingValueMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $StockReconciliationLinesTable,
+                    StockReconciliationLine
+                  >(table),
+                  $$StockReconciliationLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({documentId = false, productId = false, locationId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._documentIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._documentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._productIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._productIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (locationId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.locationId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._locationIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._locationIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockReconciliationLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockReconciliationLinesTable,
+      StockReconciliationLine,
+      $$StockReconciliationLinesTableFilterComposer,
+      $$StockReconciliationLinesTableOrderingComposer,
+      $$StockReconciliationLinesTableAnnotationComposer,
+      $$StockReconciliationLinesTableCreateCompanionBuilder,
+      $$StockReconciliationLinesTableUpdateCompanionBuilder,
+      (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
+      StockReconciliationLine,
+      PrefetchHooks Function({bool documentId, bool productId, bool locationId})
+    >;
+typedef $$CashReconciliationsTableCreateCompanionBuilder =
+    CashReconciliationsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required String cashboxCode,
+      required int expectedBalanceMinor,
+      required int actualBalanceMinor,
+      required int varianceMinor,
+      required int expectedSourceSequence,
+      required String status,
+    });
+typedef $$CashReconciliationsTableUpdateCompanionBuilder =
+    CashReconciliationsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<String> cashboxCode,
+      Value<int> expectedBalanceMinor,
+      Value<int> actualBalanceMinor,
+      Value<int> varianceMinor,
+      Value<int> expectedSourceSequence,
+      Value<String> status,
+    });
+
+final class $$CashReconciliationsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CashReconciliationsTable,
+          CashReconciliation
+        > {
+  $$CashReconciliationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'cash_reconciliations__document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CashReconciliationsTableFilterComposer
+    extends Composer<_$AppDatabase, $CashReconciliationsTable> {
+  $$CashReconciliationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedBalanceMinor => $composableBuilder(
+    column: $table.expectedBalanceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualBalanceMinor => $composableBuilder(
+    column: $table.actualBalanceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get varianceMinor => $composableBuilder(
+    column: $table.varianceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CashReconciliationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashReconciliationsTable> {
+  $$CashReconciliationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedBalanceMinor => $composableBuilder(
+    column: $table.expectedBalanceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualBalanceMinor => $composableBuilder(
+    column: $table.actualBalanceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get varianceMinor => $composableBuilder(
+    column: $table.varianceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CashReconciliationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashReconciliationsTable> {
+  $$CashReconciliationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get cashboxCode => $composableBuilder(
+    column: $table.cashboxCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedBalanceMinor => $composableBuilder(
+    column: $table.expectedBalanceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualBalanceMinor => $composableBuilder(
+    column: $table.actualBalanceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get varianceMinor => $composableBuilder(
+    column: $table.varianceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CashReconciliationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashReconciliationsTable,
+          CashReconciliation,
+          $$CashReconciliationsTableFilterComposer,
+          $$CashReconciliationsTableOrderingComposer,
+          $$CashReconciliationsTableAnnotationComposer,
+          $$CashReconciliationsTableCreateCompanionBuilder,
+          $$CashReconciliationsTableUpdateCompanionBuilder,
+          (CashReconciliation, $$CashReconciliationsTableReferences),
+          CashReconciliation,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$CashReconciliationsTableTableManager(
+    _$AppDatabase db,
+    $CashReconciliationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashReconciliationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashReconciliationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CashReconciliationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> cashboxCode = const Value.absent(),
+                Value<int> expectedBalanceMinor = const Value.absent(),
+                Value<int> actualBalanceMinor = const Value.absent(),
+                Value<int> varianceMinor = const Value.absent(),
+                Value<int> expectedSourceSequence = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => CashReconciliationsCompanion(
+                id: id,
+                documentId: documentId,
+                cashboxCode: cashboxCode,
+                expectedBalanceMinor: expectedBalanceMinor,
+                actualBalanceMinor: actualBalanceMinor,
+                varianceMinor: varianceMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required String cashboxCode,
+                required int expectedBalanceMinor,
+                required int actualBalanceMinor,
+                required int varianceMinor,
+                required int expectedSourceSequence,
+                required String status,
+              }) => CashReconciliationsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                cashboxCode: cashboxCode,
+                expectedBalanceMinor: expectedBalanceMinor,
+                actualBalanceMinor: actualBalanceMinor,
+                varianceMinor: varianceMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CashReconciliationsTable, CashReconciliation>(
+                    table,
+                  ),
+                  $$CashReconciliationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$CashReconciliationsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$CashReconciliationsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CashReconciliationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashReconciliationsTable,
+      CashReconciliation,
+      $$CashReconciliationsTableFilterComposer,
+      $$CashReconciliationsTableOrderingComposer,
+      $$CashReconciliationsTableAnnotationComposer,
+      $$CashReconciliationsTableCreateCompanionBuilder,
+      $$CashReconciliationsTableUpdateCompanionBuilder,
+      (CashReconciliation, $$CashReconciliationsTableReferences),
+      CashReconciliation,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -33149,4 +35968,11 @@ class $AppDatabaseManager {
       $$JournalLinesTableTableManager(_db, _db.journalLines);
   $$CustomerEntriesTableTableManager get customerEntries =>
       $$CustomerEntriesTableTableManager(_db, _db.customerEntries);
+  $$StockReconciliationLinesTableTableManager get stockReconciliationLines =>
+      $$StockReconciliationLinesTableTableManager(
+        _db,
+        _db.stockReconciliationLines,
+      );
+  $$CashReconciliationsTableTableManager get cashReconciliations =>
+      $$CashReconciliationsTableTableManager(_db, _db.cashReconciliations);
 }

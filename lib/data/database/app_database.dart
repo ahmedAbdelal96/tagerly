@@ -101,6 +101,10 @@ class CatalogStockLocations extends Table {
 }
 
 /// Rebuildable current stock projection. It is not a source of posted history.
+@TableIndex(
+  name: 'idx_stock_balances_location_quantity',
+  columns: {#locationId, #quantityMilli, #productId},
+)
 class StockBalances extends Table {
   IntColumn get productId => integer().references(CatalogProducts, #id)();
   IntColumn get locationId =>
@@ -317,13 +321,13 @@ class FinancialDocuments extends Table {
 
   @override
   List<String> get customConstraints => [
-    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction'))",
+    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment'))",
     'CHECK (gross_total_minor >= 0)',
     'CHECK (discount_total_minor >= 0)',
     'CHECK (net_total_minor >= 0)',
     'CHECK (paid_total_minor >= 0)',
     'CHECK (discount_total_minor <= gross_total_minor)',
-    "CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
+    "CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
     "CHECK (document_type IN ('sale', 'customer_collection') OR paid_total_minor <= net_total_minor)",
     "CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor)",
     'CHECK (posting_sequence > 0)',
@@ -509,6 +513,70 @@ class DocumentLinks extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE (source_document_id, related_document_id, link_kind)',
+  ];
+}
+
+/// Immutable expected/actual snapshot for one product in a stock count.
+@TableIndex(
+  name: 'idx_stock_reconciliation_lines_product',
+  columns: {#productId, #locationId, #id},
+)
+@TableIndex(
+  name: 'idx_stock_reconciliation_lines_document',
+  columns: {#documentId, #lineNumber},
+)
+class StockReconciliationLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get lineNumber => integer()();
+  IntColumn get productId => integer().references(CatalogProducts, #id)();
+  IntColumn get locationId =>
+      integer().references(CatalogStockLocations, #id)();
+  TextColumn get unitCode => text()();
+  IntColumn get expectedQuantityMilli => integer()();
+  IntColumn get actualQuantityMilli => integer().nullable()();
+  IntColumn get varianceQuantityMilli => integer().nullable()();
+  IntColumn get expectedCarryingValueMinor => integer()();
+  IntColumn get expectedSourceSequence => integer()();
+  TextColumn get status => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (document_id, line_number)',
+    'UNIQUE (document_id, product_id)',
+    'CHECK (line_number > 0)',
+    'CHECK (expected_quantity_milli >= 0)',
+    'CHECK (actual_quantity_milli IS NULL OR actual_quantity_milli >= 0)',
+    'CHECK (variance_quantity_milli IS NULL OR variance_quantity_milli = actual_quantity_milli - expected_quantity_milli)',
+    'CHECK (expected_carrying_value_minor >= 0)',
+    'CHECK (expected_source_sequence >= 0)',
+    "CHECK (status IN ('uncounted', 'counted', 'confirmed', 'adjusted'))",
+  ];
+}
+
+/// Immutable cash expected/actual snapshot. It has no cash effect by itself.
+@TableIndex(
+  name: 'idx_cash_reconciliations_cashbox',
+  columns: {#cashboxCode, #id},
+)
+class CashReconciliations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().unique().references(FinancialDocuments, #id)();
+  TextColumn get cashboxCode => text()();
+  IntColumn get expectedBalanceMinor => integer()();
+  IntColumn get actualBalanceMinor => integer()();
+  IntColumn get varianceMinor => integer()();
+  IntColumn get expectedSourceSequence => integer()();
+  TextColumn get status => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (expected_balance_minor >= 0)',
+    'CHECK (actual_balance_minor >= 0)',
+    'CHECK (variance_minor = actual_balance_minor - expected_balance_minor)',
+    'CHECK (expected_source_sequence >= 0)',
+    "CHECK (status IN ('review', 'confirmed', 'adjusted'))",
   ];
 }
 
@@ -723,6 +791,8 @@ class PriceListEntries extends Table {
     JournalLines,
     SaleLines,
     CustomerEntries,
+    StockReconciliationLines,
+    CashReconciliations,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -771,7 +841,7 @@ class AppDatabase extends _$AppDatabase {
   final bool isEncrypted;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -794,6 +864,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await _migrateToVersion5();
+      }
+      if (from < 6) {
+        await _migrateToVersion6();
       }
     },
     beforeOpen: (details) async {
@@ -1400,6 +1473,103 @@ class AppDatabase extends _$AppDatabase {
       INSERT INTO journal_lines_v5 SELECT * FROM journal_lines;
       DROP TABLE journal_lines;
       ALTER TABLE journal_lines_v5 RENAME TO journal_lines;
+    ''');
+    await customStatement('PRAGMA foreign_keys = ON;');
+  }
+
+  Future<void> _migrateToVersion6() async {
+    await customStatement('PRAGMA foreign_keys = OFF;');
+    await customStatement('''
+      CREATE TABLE financial_documents_v6 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        external_id TEXT NOT NULL UNIQUE,
+        operation_id TEXT NOT NULL UNIQUE REFERENCES operation_receipts(operation_id),
+        document_type TEXT NOT NULL,
+        supplier_id INTEGER REFERENCES catalog_parties(id),
+        customer_id INTEGER REFERENCES catalog_parties(id),
+        location_id INTEGER REFERENCES catalog_stock_locations(id),
+        cashbox_code TEXT,
+        currency_code TEXT NOT NULL,
+        business_date INTEGER NOT NULL,
+        effective_at_epoch INTEGER NOT NULL,
+        posting_sequence INTEGER NOT NULL,
+        gross_total_minor INTEGER NOT NULL,
+        discount_total_minor INTEGER NOT NULL,
+        net_total_minor INTEGER NOT NULL,
+        paid_total_minor INTEGER NOT NULL,
+        created_at_epoch INTEGER NOT NULL,
+        posted_at_epoch INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment')),
+        CHECK (gross_total_minor >= 0), CHECK (discount_total_minor >= 0),
+        CHECK (net_total_minor >= 0), CHECK (paid_total_minor >= 0),
+        CHECK (discount_total_minor <= gross_total_minor),
+        CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return', 'stock_reconciliation', 'stock_adjustment', 'cash_reconciliation', 'cash_adjustment') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor)),
+        CHECK (document_type IN ('sale', 'customer_collection', 'purchase_return', 'sale_return') OR paid_total_minor <= net_total_minor),
+        CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor),
+        CHECK (posting_sequence > 0)
+      );
+      INSERT INTO financial_documents_v6
+        SELECT id, external_id, operation_id, document_type, supplier_id,
+               customer_id, location_id, cashbox_code, currency_code,
+               business_date, effective_at_epoch, posting_sequence,
+               gross_total_minor, discount_total_minor, net_total_minor,
+               paid_total_minor, created_at_epoch, posted_at_epoch, note
+        FROM financial_documents;
+      DROP TABLE financial_documents;
+      ALTER TABLE financial_documents_v6 RENAME TO financial_documents;
+      CREATE INDEX idx_financial_documents_history ON financial_documents(effective_at_epoch, posting_sequence, id);
+      CREATE INDEX idx_financial_documents_supplier_history ON financial_documents(supplier_id, effective_at_epoch, posting_sequence, id);
+      CREATE INDEX idx_financial_documents_customer_history ON financial_documents(customer_id, effective_at_epoch, posting_sequence, id);
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_stock_balances_location_quantity
+        ON stock_balances(location_id, quantity_milli, product_id);
+    ''');
+    await customStatement('''
+      CREATE TABLE stock_reconciliation_lines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        line_number INTEGER NOT NULL,
+        product_id INTEGER NOT NULL REFERENCES catalog_products(id),
+        location_id INTEGER NOT NULL REFERENCES catalog_stock_locations(id),
+        unit_code TEXT NOT NULL,
+        expected_quantity_milli INTEGER NOT NULL,
+        actual_quantity_milli INTEGER,
+        variance_quantity_milli INTEGER,
+        expected_carrying_value_minor INTEGER NOT NULL,
+        expected_source_sequence INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        UNIQUE(document_id, line_number),
+        UNIQUE(document_id, product_id),
+        CHECK(line_number > 0), CHECK(expected_quantity_milli >= 0),
+        CHECK(actual_quantity_milli IS NULL OR actual_quantity_milli >= 0),
+        CHECK(variance_quantity_milli IS NULL OR variance_quantity_milli = actual_quantity_milli - expected_quantity_milli),
+        CHECK(expected_carrying_value_minor >= 0), CHECK(expected_source_sequence >= 0),
+        CHECK(status IN ('uncounted', 'counted', 'confirmed', 'adjusted'))
+      );
+      CREATE INDEX idx_stock_reconciliation_lines_product
+        ON stock_reconciliation_lines(product_id, location_id, id);
+      CREATE INDEX idx_stock_reconciliation_lines_document
+        ON stock_reconciliation_lines(document_id, line_number);
+    ''');
+    await customStatement('''
+      CREATE TABLE cash_reconciliations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL UNIQUE REFERENCES financial_documents(id),
+        cashbox_code TEXT NOT NULL,
+        expected_balance_minor INTEGER NOT NULL,
+        actual_balance_minor INTEGER NOT NULL,
+        variance_minor INTEGER NOT NULL,
+        expected_source_sequence INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        CHECK(expected_balance_minor >= 0), CHECK(actual_balance_minor >= 0),
+        CHECK(variance_minor = actual_balance_minor - expected_balance_minor),
+        CHECK(expected_source_sequence >= 0),
+        CHECK(status IN ('review', 'confirmed', 'adjusted'))
+      );
+      CREATE INDEX idx_cash_reconciliations_cashbox
+        ON cash_reconciliations(cashbox_code, id);
     ''');
     await customStatement('PRAGMA foreign_keys = ON;');
   }

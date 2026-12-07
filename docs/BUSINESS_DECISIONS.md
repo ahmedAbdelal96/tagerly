@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.5 source-linked returns and safe-correction boundary recorded; supplier variance, damaged-goods policy, rebates, full reports and release policies remain gated.
+**Status:** Phase 3.6 reconciliation snapshot and safe zero-variance confirmation boundary recorded; nonzero variance, corrections, rebates, full reports and release policies remain gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -66,6 +66,21 @@ goods, ambiguous source selection and unsafe/backdated corrections fail closed.
 Customer cash refunds require an identified fully paid source sale and
 sufficient cash; account-credit returns reduce receivable first and then create
 customer credit. No return resets the latest purchase-price projection.
+
+### Phase 3.6 reconciliation boundary
+
+Phase 3.6 implements one backend workflow contract for multi-line stock
+snapshots and one for cash snapshots. Stock reads begin with positive on-hand
+projection rows and use a bounded normalized search to add active zero-stock
+products inline. Actual quantity is the only stock input: blank remains
+uncounted and explicit zero means absent. Save is immutable review data only;
+confirmation re-reads the current projection, rejects stale snapshots and
+confirms zero variance atomically. Shortage carrying cost is calculated with
+the existing exact MWA pool for validation, but Q-06 still blocks posting its
+adjustment; surplus without a reliable basis and nonzero cash variance remain
+gated. No employee or other party is assigned responsibility. Cash expected
+value comes from the current cash projection and nonzero adjustment remains
+gated under the unresolved cash-count policy.
 
 ### Phase 3.1 price semantic clarification
 
