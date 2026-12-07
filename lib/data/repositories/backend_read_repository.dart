@@ -829,7 +829,8 @@ final class BackendReadRepository {
                 (t) =>
                     t.productId.equals(productId) &
                     t.reversedAtEpoch.isNull() &
-                    t.isCommercial.equals(true),
+                    t.isCommercial.equals(true) &
+                    t.actualUnitPriceMinor.isBiggerThanValue(0),
               )
               ..orderBy([
                 (t) => OrderingTerm.desc(t.effectiveAtEpoch),
@@ -911,6 +912,9 @@ final class BackendReadRepository {
     }
     if (line.receivedQuantityMilli <= 0 || line.postingSequence < 0) {
       throw const ValidationFailure('purchase_price_quantity_invalid');
+    }
+    if (line.isCommercial && line.actualUnitPriceMinor == 0) {
+      throw const ValidationFailure('purchase_price_commercial_cost_invalid');
     }
     if (line.unitCode.trim().isEmpty || line.currencyCode.trim().isEmpty) {
       throw const ValidationFailure('purchase_price_unit_required');

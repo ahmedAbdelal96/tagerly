@@ -337,7 +337,7 @@ void main() {
       final migrated = AppDatabase(NativeDatabase(file));
       final health = await migrated.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 6);
+      expect(health.schemaVersion, 7);
       final reconciliationTables = await migrated
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
@@ -347,6 +347,27 @@ void main() {
       expect(
         reconciliationTables.map((row) => row.read<String>('name')).toList(),
         ['cash_reconciliations', 'stock_reconciliation_lines'],
+      );
+      final migratedColumns = await migrated
+          .customSelect('PRAGMA table_info(stock_reconciliation_lines)')
+          .get();
+      expect(
+        migratedColumns.map((row) => row.read<String>('name')),
+        containsAll([
+          'valuation_source',
+          'valuation_source_event_id',
+          'valuation_cost_minor',
+          'adjustment_document_id',
+          'adjustment_movement_id',
+          'adjustment_journal_entry_id',
+        ]),
+      );
+      final movementColumns = await migrated
+          .customSelect('PRAGMA table_info(inventory_movements)')
+          .get();
+      expect(
+        movementColumns.map((row) => row.read<String>('name')),
+        contains('stock_reconciliation_line_id'),
       );
       expect(
         (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!

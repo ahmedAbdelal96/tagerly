@@ -1,72 +1,82 @@
-# Phase 3.6 stock and cash reconciliation report
+# Phase 3.6.1 stock and cash reconciliation report
 
-**Status:** Completed locally on 7 December 2026 from commit `8311ac0`.
-**Role:** Backend Engineering only. No UI screens or presentation files were
-modified.
+**Status:** Completed locally on 7 December 2026 from Phase 3.6 commit
+`2186e0a`. **Role:** Backend Engineering only. No UI screens, widgets,
+navigation or design-system files were modified.
 
 ## Implemented
 
-- Added schema v6 reconciliation document types and immutable
-  `stock_reconciliation_lines` and `cash_reconciliations` tables with foreign
-  keys, checks, unique document identity and indexes.
-- Added bounded read contracts: positive on-hand stock pages only, normalized
-  prefix search for active zero-stock products, and O(1) current cash-balance
-  lookup. The contracts expose expected/actual/variance task values and keep
-  carrying cost and source sequence internal.
-- Added atomic, operation-idempotent save and confirmation repositories.
-  Saving stores the multi-line stock/cash snapshot only. Blank stock quantity
-  remains null; explicit zero remains zero. Confirmation re-reads projection
-  quantity, carrying value and source sequence and rejects stale snapshots.
-- Zero-variance stock and cash snapshots can be confirmed without changing
-  projections. Shortages use the existing exact MWA pool for internal cost
-  validation, but posting is gated. Surplus valuation without a reliable cost
-  basis, nonzero shortage adjustment and nonzero cash adjustment fail closed.
-- Added schema migration coverage from the existing version chain, exact
-  snapshot/idempotency/rollback/stale/blank-vs-zero tests, query-plan checks
-  and an encrypted relational benchmark.
+- Preserved the Phase 3.6 single-screen read contracts: positive stock only
+  on initial load, bounded inline search for zero-stock products, actual-only
+  input, blank distinct from explicit zero, automatic variance/status values,
+  and simple `canConfirm`/blocked-reason fields. Internal costs, journal roles
+  and posting IDs remain outside presentation-facing contracts.
+- Added schema v7 links and snapshots for valuation source/cost, adjustment
+  document, movement and journal references. Inventory movements now support a
+  reconciliation line identity and dedicated indexed lookup; journal checks
+  accept only the four new internal variance roles.
+- Stock shortages post atomically at the immutable count-time MWA carrying
+  value to `stock_shortage_expense`/`inventory`. Surpluses use the latest
+  documented commercial acquisition cost, including purchase net-cost and
+  bonus/discount allocation, with latest valid commercial base-unit purchase
+  price fallback. Gift-only events are excluded; missing cost fails closed.
+- Cash shortages and surpluses post only the counted difference through
+  dedicated cash variance entries/accounts. They do not create sale,
+  collection, customer, supplier or employee effects.
+- Confirmation is all-or-nothing, transactionally idempotent and stale-safe.
+  Repeated identical confirmation returns the original result; a conflicting
+  payload raises the typed idempotency failure. Adjustment documents and
+  links preserve the immutable reconciliation snapshot and posting audit.
 
 ## Verification evidence
 
-- `dart run build_runner build`: passed; only existing Drift reference-name
-  warnings were emitted.
-- Focused `dart analyze` for reconciliation/database/error code and tests:
-  passed with no issues.
-- `flutter test`: passed, **58 tests**.
-- Targeted Phase 3.2 migration, prior Phase 3.4/3.5 benchmark, reconciliation
-  regression and Phase 3.6 encrypted benchmark suites: passed.
-- `flutter analyze`: no new findings; exit code remains nonzero because the
-  repository has 20 existing Flutter/material deprecation infos. No finding
-  was suppressed.
-- `flutter test integration_test`: unavailable because no supported Android
-  device/emulator is connected. Windows, Chrome and Edge are not supported by
-  this project for that suite.
+- `dart run build_runner build`: passed; only the existing Drift duplicate
+  reference-name warnings were emitted. Generated Drift output was not edited
+  manually.
+- Focused reconciliation/database Dart analysis: passed with no issues.
+- `flutter test`: passed, **62 tests**.
+- Targeted reconciliation regression, migration/encryption, Phase 3.4/3.5
+  regression benchmarks and the Phase 3.6.1 encrypted benchmark: passed.
+- `flutter analyze`: completed with the repository's existing 20
+  `deprecated_member_use` info findings and exit code 1; no Phase 3.6.1
+  finding was suppressed.
+- Android integration/device, release APK, native encrypted ABI and Android
+  performance evidence remain unavailable on this Windows host. TLS and
+  release acceptance remain blockers; no plaintext or TLS bypass was added.
 
 ### Encrypted benchmark
 
 Fixture: 40 products, 20 positive stock projections, 20 zero-stock catalog
-products, 30 snapshots and 30 zero-variance confirmations, encrypted with
-chacha20 on Windows, WAL/FULL enabled.
+products, 30 mixed stock adjustments (including 10 shortages and 10 surpluses),
+and 10 cash shortages. SQLite3MultipleCiphers used `chacha20`, WAL and
+`synchronous=FULL`
+on Windows; 5 warmup reads preceded 30 measured stock iterations.
 
 | Operation | P50 ms | P95 ms | Max ms |
 |---|---:|---:|---:|
-| Positive stock page | 0.338 | 0.629 | 0.762 |
-| Inline zero-stock search | 0.429 | 0.652 | 0.737 |
-| Stock snapshot save | 2.463 | 4.455 | 12.855 |
-| Zero-variance confirmation | 1.971 | 3.741 | 5.480 |
+| Positive stock page | 0.325 | 1.338 | 1.744 |
+| Inline zero-stock search | 0.394 | 0.892 | 1.226 |
+| Stock snapshot save | 2.189 | 6.836 | 17.046 |
+| Stock adjustment confirmation | 3.749 | 7.953 | 8.421 |
+| Cash adjustment save | 1.985 | 6.324 | 6.324 |
+| Cash adjustment confirmation | 3.560 | 5.373 | 5.373 |
 
-The stock page used `idx_stock_balances_location_quantity`; reconciliation
-review used `idx_stock_reconciliation_lines_document`. Database/WAL size was
-376,832 / 4,239,512 bytes before checkpoint and 397,312 / 0 bytes after.
-Host RSS was 149,639,168 bytes. These are Windows host measurements, not
-Android release claims.
+The positive-stock plan used `idx_stock_balances_location_quantity`, the
+reconciliation review plan used `idx_stock_reconciliation_lines_document`,
+and acquisition-cost lookup used the latest-price projection plus source-event
+join. No historical stock-movement scan was used. Database/WAL sizes were
+417,792 / 4,214,792 bytes before checkpoint and 421,888 / 0 bytes after;
+host RSS was 151,519,232 bytes. These are Windows measurements, not Android
+performance claims. Reconciliation-history pagination is not part of the
+Phase 3.6.1 contract and was not benchmarked.
 
 ## Remaining gates and decisions
 
-- Q-06 shortage liability/value is still open. No employee or other party is
-  assigned automatically, and no shortage adjustment account is invented.
-- Surplus inventory with no reliable cost basis remains unsupported and gated.
-- Nonzero cash reconciliation adjustment policy remains gated under the
-  existing cash-count decision boundary.
-- Android encrypted database/device performance, TLS and release acceptance
-  remain blockers. No bypass or plaintext fallback was added.
+- Unsupported surplus valuation remains fail-closed. No manual or zero-cost
+  substitute is accepted.
+- Exceptional shortage responsibility/person-liability treatment, later
+  rebates, corrections, tax, opening-balance offsets, damaged/exceptional
+  returns and full reporting remain outside this slice.
+- Android encrypted database/device performance, native ABI packaging, TLS,
+  backup/restore and commercial release acceptance remain blockers.
 - Phase 3.7 was not started.

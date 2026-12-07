@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** Phase 3.6 reconciliation with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
+**Status:** Phase 3.6.1 reconciliation with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -143,19 +143,32 @@ bytes** before checkpoint and **393,216 / 0 bytes** after. This is encrypted
 Windows evidence only; Android encryption, TLS and release-device performance
 remain blockers.
 
-Phase 3.6 adds a location/quantity/product index for positive stock pages and
-a document/line index for reconciliation review reads. On an encrypted
-Windows host using chacha20, a representative fixture of 40 products (20
-positive stock projections and 20 zero-stock catalog products), 30 snapshots
-and 30 zero-variance confirmations measured positive-stock P50/P95/max
-**0.338/0.629/0.762 ms**, inline zero-stock search **0.429/0.652/0.737 ms**,
-snapshot save **2.463/4.455/12.855 ms** and zero-variance confirmation
-**1.971/3.741/5.480 ms**. The positive-stock plan used
-`idx_stock_balances_location_quantity`; reconciliation review used
-`idx_stock_reconciliation_lines_document`. Database/WAL sizes were
-**376,832 / 4,239,512 bytes** before checkpoint and **397,312 / 0 bytes**
-after. Host RSS was **149,639,168 bytes**. This is encrypted Windows evidence
-only; Android encryption, TLS and release-device performance remain blockers.
+Phase 3.6.1 adds a reconciliation-line movement index and keeps the existing
+location/quantity/product and document/line indexes. On an encrypted Windows
+host using chacha20, a representative fixture of 40 products (20 positive
+stock projections and 20 zero-stock catalog products), 30 mixed stock
+adjustments (including 10 shortages and 10 surpluses) and 10 cash shortages
+measured the following
+P50/P95/max milliseconds:
+
+| Operation | P50 | P95 | Max |
+|---|---:|---:|---:|
+| Positive stock page | 0.325 | 1.338 | 1.744 |
+| Inline zero-stock search | 0.394 | 0.892 | 1.226 |
+| Stock snapshot save | 2.189 | 6.836 | 17.046 |
+| Stock adjustment confirmation | 3.749 | 7.953 | 8.421 |
+| Cash adjustment save | 1.985 | 6.324 | 6.324 |
+| Cash adjustment confirmation | 3.560 | 5.373 | 5.373 |
+
+The positive-stock plan used `idx_stock_balances_location_quantity` and the
+review plan used `idx_stock_reconciliation_lines_document`. The acquisition
+cost batch plan searched `latest_product_purchase_prices` and joined the
+source event; no historical movement scan was used. Database/WAL sizes were
+**417,792 / 4,214,792 bytes** before checkpoint and **421,888 / 0 bytes**
+after. Host RSS was **151,519,232 bytes**. Reconciliation history pagination
+is not part of the Phase 3.6.1 contract and was not claimed or benchmarked.
+These are encrypted Windows measurements only; Android encryption, TLS and
+release-device performance remain blockers.
 
 ## 8. Performance regression gates
 

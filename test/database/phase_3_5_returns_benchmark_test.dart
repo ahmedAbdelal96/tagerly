@@ -32,7 +32,7 @@ void main() {
       try {
         final health = await db.inspectHealth();
         expect(health.isReady, isTrue, reason: health.errorDetail);
-        expect(health.schemaVersion, 6);
+        expect(health.schemaVersion, 7);
         final masters = BackendReadRepository(db);
         final purchases = PurchasePostingRepository(db);
         final sales = SalePostingRepository(db);

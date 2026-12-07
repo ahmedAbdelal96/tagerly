@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.6 reconciliation snapshots implemented on schema v6 with encrypted host/integration evidence; nonzero variance/correction policy, backup/restore and Android acceptance remain gated.
+**Status:** Phase 3.6.1 reconciliation snapshots and approved stock/cash adjustment posting implemented on schema v7 with encrypted host/integration evidence; corrections, backup/restore and Android acceptance remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,14 +13,14 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 through Phase 3.6 implementation boundary
+## 1.1 Phase 3.1 through Phase 3.6.1 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
 `lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
 3.2 had no live purchase/sale command. Phases 3.3–3.6 now add the approved
 purchase, sale/collection, safe source-linked return and reconciliation snapshot
 slices while keeping
-unsafe corrections and unresolved variance policies out of scope:
+unsafe corrections and unresolved exceptional variance policies out of scope:
 
 - `catalog_products` and `product_units` hold product identity and exact unit
   conversion data. Product search uses the normalized-name/id index while the
@@ -56,13 +56,15 @@ facts; Q-05 is selected and used for the production sale/COGS slice.
 The schema uses local integer primary keys for compact joins, explicit source
 line and operation keys, foreign keys enabled at open, and Drift `CHECK`
 constraints for non-negative values, positive received quantities and valid
-unit conversion. Schema version 6 has incremental migrations from the Phase
+unit conversion. Schema version 7 has incremental migrations from the Phase
 3.1/v1 shape, including operation receipts, historical conversion columns,
 search keys and the production posting tables. `AppDatabase.encryptedFile` validates sqlite3mc, rejects wrong or
 missing keys and configures WAL/FULL; Android key provisioning and packaging
   remain separate release gates. Production purchase, supplier payment and
-  explicit cash funding, sale, customer collection, safe returns and reconciliation snapshots now use schema v6 and
-  the same transaction boundary.
+  explicit cash funding, sale, customer collection, safe returns and
+  reconciliation snapshots now use schema v7 and the same transaction
+  boundary. Phase 3.6.1 adds adjustment references on reconciliation rows,
+  reconciliation-linked inventory movements and dedicated journal roles.
 
 Schema v4 adds customer sale columns, `sale_lines`, `customer_entries`, signed
 outbound inventory movements and customer journal roles. Schema v3 adds
@@ -74,7 +76,11 @@ document link. Schema v5 adds `purchase_return_lines`, `sale_return_lines`,
 journal role. Purchase and return lines are unique by both document/line
 number and source line ID; repeated products therefore remain distinct events.
 Schema v6 adds `stock_reconciliation_lines`, `cash_reconciliations`,
-reconciliation document types and location stock/document-line indexes. The
+reconciliation document types and location stock/document-line indexes. Schema
+v7 adds immutable valuation-source/cost snapshots and links from count lines to
+stock adjustment documents, movements and journal entries; cash count links to
+cash adjustment documents, entries and journals; and a reconciliation-line
+movement index. The
 canonical rows and projections are written atomically and never cascade-delete
 posted history.
 
@@ -185,7 +191,7 @@ Material indexes are justified and measured in `docs/DATABASE_PERFORMANCE.md`. I
 - `(party_id, business_date DESC, id DESC)` for statements.
 - `(product_id, location_id, business_date DESC, id DESC)` for stock movements.
 - `(document_type, business_date DESC, id DESC)` for operation filters.
-- Projection primary keys for current balances, `(location_id, quantity_milli, product_id)` for positive stock pages, `(document_id, line_number)` for reconciliation lines and `(activity_id, month, product_id)` for reports.
+- Projection primary keys for current balances, `(location_id, quantity_milli, product_id)` for positive stock pages, `(document_id, line_number)` for reconciliation lines, `stock_reconciliation_line_id` for adjustment-audit movement links, and `(activity_id, month, product_id)` for reports. Latest purchase-price projection uses its product primary key for bounded surplus valuation lookup.
 
 Every index must have a visible query, selectivity rationale and query-plan test. Avoid indexes on every nullable/status column and avoid loading full history to calculate a screen.
 
@@ -202,6 +208,10 @@ return lines and document links. Schema v6 creates immutable reconciliation
 snapshot tables and indexes after rebuilding constrained document types;
 existing canonical rows are copied before
 foreign keys are restored; the migration adds no return effects to history.
+Schema v7 rebuilds the constrained movement and journal tables while copying
+all existing rows, then adds nullable reconciliation valuation and posting
+references. The migration is forward-only and preserves Phase 3.6 snapshots,
+price facts and prior movement/journal history.
 The
 production encrypted-file factory still fails closed and must be verified on
 Android before live customer data. No destructive reset, backup shortcut or

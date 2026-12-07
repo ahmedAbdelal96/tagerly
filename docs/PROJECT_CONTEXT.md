@@ -1,6 +1,6 @@
 # Tagerly project context
 
-**Snapshot:** 7 December 2026. **Phase:** Phase 3.6 stock/cash reconciliation snapshot boundary completed locally. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; nonzero variance policy, corrections, full reports, backup/restore and Android release acceptance remain gated.
+**Snapshot:** 7 December 2026. **Phase:** Phase 3.6.1 stock/cash reconciliation adjustments completed locally. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; corrections, full reports, backup/restore and Android release acceptance remain gated.
 
 ## Current repository state
 
@@ -18,8 +18,8 @@ master-data contracts, bounded read pages, migration support and rebuildable
 latest-price projection behavior. Corrections remain fail-closed and advanced
 variance/damaged-goods policies remain out of scope. Phase 3.6 adds bounded
 positive-stock and inline zero-stock reads, immutable blank-vs-zero snapshots,
-stale protection and explicit zero-variance confirmation; unsupported stock and
-cash adjustments fail closed.
+stale protection, explicit zero-variance confirmation and approved atomic
+stock/cash variance posting. Unsupported surplus valuation still fails closed.
 
 ## Product scope
 
@@ -49,11 +49,11 @@ The four duplicated Stitch Markdown files for business requirements, design syst
 
 ## Phase 2 engineering documents
 
-`BUSINESS_DECISIONS.md` tracks Q/BD status; `BUSINESS_RULES.md` defines operation contracts; `ACCOUNTING_ENGINE.md` defines exact posting/costing invariants; `DATABASE_DESIGN.md` defines the normalized schema; `DATABASE_PERFORMANCE.md` defines long-history query and measurement gates; `SECURITY_AND_LICENSING.md` and `BACKUP_AND_MIGRATION.md` define release/data-recovery contracts; and `IMPLEMENTATION_ROADMAP.md` sequences vertical slices. The explicitly approved Phase 3.3 purchase, Phase 3.4 sales/collection, safe Phase 3.5 return subsets and Phase 3.6 reconciliation snapshot boundary are live; corrections and nonzero reconciliation adjustments remain fail-closed.
+`BUSINESS_DECISIONS.md` tracks Q/BD status; `BUSINESS_RULES.md` defines operation contracts; `ACCOUNTING_ENGINE.md` defines exact posting/costing invariants; `DATABASE_DESIGN.md` defines the normalized schema; `DATABASE_PERFORMANCE.md` defines long-history query and measurement gates; `SECURITY_AND_LICENSING.md` and `BACKUP_AND_MIGRATION.md` define release/data-recovery contracts; and `IMPLEMENTATION_ROADMAP.md` sequences vertical slices. The explicitly approved Phase 3.3 purchase, Phase 3.4 sales/collection, safe Phase 3.5 return subsets, Phase 3.6 reconciliation workflow and Phase 3.6.1 adjustment policies are live; corrections remain fail-closed.
 
 ## Open decision register
 
-The following BR Q IDs remain open or partially resolved as recorded: Q-02 exceptional remittance, Q-03 supplier-return valuation variance, Q-04 later supplier-discount treatment, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 damaged/exceptional customer returns, Q-09 tax requirements, Q-10 mandatory party details, Q-11 party opening offsets, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 multi-location UX. Q-01 and Q-05 plus the approved Phase 3.4 sale/collection, safe Phase 3.5 return and safe Phase 3.6 reconciliation boundaries are implemented; see `docs/BUSINESS_DECISIONS.md`.
+The following BR Q IDs remain open or partially resolved as recorded: Q-02 exceptional remittance, Q-03 supplier-return valuation variance, Q-04 later supplier-discount treatment, Q-06 exceptional shortage responsibility beyond the approved trader variance account, Q-07 expense responsibility/classification, Q-08 damaged/exceptional customer returns, Q-09 tax requirements, Q-10 mandatory party details, Q-11 party opening offsets, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 multi-location UX. Q-01 and Q-05 plus the approved Phase 3.4 sale/collection, safe Phase 3.5 return, Phase 3.6 reconciliation and Phase 3.6.1 adjustment boundaries are implemented; see `docs/BUSINESS_DECISIONS.md`.
 
 The affected slices and gates are listed in `docs/TECHNICAL_FOUNDATION_GATES.md`. Do not reuse the Stitch coverage document's Q-01–Q-09 labels as new requirements.
 

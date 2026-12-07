@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.6 reconciliation snapshot and safe zero-variance confirmation boundary recorded; nonzero variance, corrections, rebates, full reports and release policies remain gated.
+**Status:** Phase 3.6.1 reconciliation snapshot and approved stock/cash adjustment posting recorded; corrections, rebates, full reports and release policies remain gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -82,6 +82,17 @@ gated. No employee or other party is assigned responsibility. Cash expected
 value comes from the current cash projection and nonzero adjustment remains
 gated under the unresolved cash-count policy.
 
+### Phase 3.6.1 approved reconciliation adjustments
+
+The product owner approved the Phase 3.6.1 adjustment policy. A shortage is
+posted to the internal stock-shortage expense account at the immutable MWA
+snapshot cost; a surplus uses documented acquisition cost, then latest valid
+commercial base-unit purchase price as the approved fallback, and fails closed
+when no reliable cost exists. Cash shortages and surpluses use dedicated cash
+variance accounts. Neither stock nor cash variance creates a party balance or
+employee liability, and no prior sale COGS is rewritten. Each confirmed
+adjustment is atomic, idempotent, stale-safe and linked to the immutable count.
+
 ### Phase 3.1 price semantic clarification
 
 For product master/read-model use, the latest actual purchase price is kept
@@ -101,7 +112,7 @@ approval selects MWA for the later sale slice.
 | Q-03 | Is a supplier return valued at net purchase cost or another supplier-agreed value? | Phase 3.5 stores original source facts and compares supplier settlement with exact MWA carrying release. | Safe equal-value returns are implemented. Any nonzero variance is rejected until the owner approves its classification; no silent rebate or COGS rewrite. | Purchase return, inventory, supplier balance, cash | **Partially resolved; variance remains gated.** |
 | Q-04 | Is a later supplier discount tied to an invoice or a later rebate, and how is it received? | BR `PUR-006..007` confirms manual discount entry and rejects silent invoice edits; allocation to sold/remaining goods is open. | Treat a later rebate as a separate document linked to invoice/period. Evaluate allocation to remaining inventory vs COGS and account-level settlement; do not post until selected. | Supplier rebate, cost pools, COGS, reports | **Open, blocks later-rebate slice.** |
 | Q-05 | FIFO or perpetual moving weighted average? | The owner approved perpetual moving weighted average for the V1 costing method. Exact cost pools keep quantity/value and derive issue cost without a rounded stored average. | Exact MWA releases supplier-return carrying value; customer returns reverse the immutable sale-line COGS snapshot. | Purchase, sale, returns, stock value, COGS, reports | **Confirmed for V1 costing; safe return subset implemented.** |
-| Q-06 | Who bears shortage and at what value? | BR `REC-001..005` confirms count snapshots and separate review; liability/value are open. | Save count without financial effect. Offer an explicit approved adjustment whose account, responsible party and valuation are selected by owner; never infer liability from a return or count. | Count adjustment, stock, cash/party balance, profit | **Open, blocks approved shortage adjustment.** |
+| Q-06 | Who bears shortage and at what value? | BR `REC-001..005` confirms count snapshots and separate review. The owner approved trader variance accounts for Phase 3.6.1, with no automatic person/party assignment and MWA snapshot valuation. | Keep shortage expense/inventory shrinkage internal; preserve the count and exact cost snapshot. Any future person-liability or exceptional responsibility policy remains a separate explicit decision. | Count adjustment, stock, cash/party balance, profit | **Partially resolved:** Phase 3.6.1 approved trader variance posting implemented; other responsibility policies remain gated. |
 | Q-07 | Which expenses are trader vs supplier responsibility and how classified? | BR `CASH-003`, `PROF-002` separate expense, owner movement and supplier payment, but responsibility is not final. | Start with trader operating expense categories only after owner confirms; keep supplier-funded amounts as a separate rebate/credit operation, not an expense shortcut. | Expense, cash, P&L, supplier rebate | **Open, blocks expense/report finalization.** |
 | Q-08 | Anonymous cash sales, advances and negative cash? | Owner-approved Phase 3.4 behavior plus the safe Phase 3.5 return settlement boundary. | Do not auto-apply unrelated credit; account-credit returns reduce receivable first; cash refunds require a fully paid identified sale and available cash. Damaged/exceptional returns remain gated. | Sale, collection, returns, cash, customer balance | **Partially resolved:** safe subset implemented; exceptional return policy remains gated. |
 | Q-09 | Tax/VAT or formal invoice requirements? | BR scope excludes automatic tax/e-invoicing unless separately required. | Record V1 as non-tax invoice only if owner confirms; otherwise define tax fields/rules before document schema. | Documents, totals, reports, export | **Open, release/schema boundary; not a blocker for internal engine design if explicitly out of V1.** |
@@ -115,7 +126,7 @@ approval selects MWA for the later sale slice.
 
 1. Q-05 is selected for V1; the safe sale/return cost-affecting commands have phase scope and tests, while corrections remain gated.
 2. Q-02 ordinary settlement and the approved cash guard are implemented; exceptional remittance remains gated.
-3. Approve Q-06 before any financial count adjustment.
+3. Q-06 trader-account treatment is approved for Phase 3.6.1; obtain a separate owner decision before adding person-liability or exceptional responsibility treatment.
 4. Approve Q-04 and Q-07 before later rebates or expenses are included in profit reports.
 5. Confirm Q-09, Q-11 and Q-14 boundaries before freezing document/report schema.
 6. Resolve Q-12 and Q-13 before live customer data or commercial release; these do not block pure business-rule tests.

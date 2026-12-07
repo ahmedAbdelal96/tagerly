@@ -539,6 +539,16 @@ class StockReconciliationLines extends Table {
   IntColumn get expectedCarryingValueMinor => integer()();
   IntColumn get expectedSourceSequence => integer()();
   TextColumn get status => text()();
+  TextColumn get valuationSource => text().nullable()();
+  IntColumn get valuationSourceEventId =>
+      integer().nullable().references(PurchasePriceEvents, #id)();
+  IntColumn get valuationCostMinor => integer().nullable()();
+  IntColumn get adjustmentDocumentId =>
+      integer().nullable().references(FinancialDocuments, #id)();
+  IntColumn get adjustmentMovementId =>
+      integer().nullable().references(InventoryMovements, #id)();
+  IntColumn get adjustmentJournalEntryId =>
+      integer().nullable().references(JournalEntries, #id)();
 
   @override
   List<String> get customConstraints => [
@@ -550,6 +560,7 @@ class StockReconciliationLines extends Table {
     'CHECK (variance_quantity_milli IS NULL OR variance_quantity_milli = actual_quantity_milli - expected_quantity_milli)',
     'CHECK (expected_carrying_value_minor >= 0)',
     'CHECK (expected_source_sequence >= 0)',
+    'CHECK (valuation_cost_minor IS NULL OR valuation_cost_minor >= 0)',
     "CHECK (status IN ('uncounted', 'counted', 'confirmed', 'adjusted'))",
   ];
 }
@@ -569,6 +580,12 @@ class CashReconciliations extends Table {
   IntColumn get varianceMinor => integer()();
   IntColumn get expectedSourceSequence => integer()();
   TextColumn get status => text()();
+  IntColumn get adjustmentDocumentId =>
+      integer().nullable().references(FinancialDocuments, #id)();
+  IntColumn get adjustmentCashEntryId =>
+      integer().nullable().references(CashEntries, #id)();
+  IntColumn get adjustmentJournalEntryId =>
+      integer().nullable().references(JournalEntries, #id)();
 
   @override
   List<String> get customConstraints => [
@@ -585,6 +602,10 @@ class CashReconciliations extends Table {
   name: 'idx_inventory_movements_product_location',
   columns: {#productId, #locationId, #id},
 )
+@TableIndex(
+  name: 'idx_inventory_movements_reconciliation_line',
+  columns: {#stockReconciliationLineId},
+)
 class InventoryMovements extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId => integer().references(FinancialDocuments, #id)();
@@ -595,6 +616,8 @@ class InventoryMovements extends Table {
       integer().nullable().references(PurchaseReturnLines, #id)();
   IntColumn get saleReturnLineId =>
       integer().nullable().references(SaleReturnLines, #id)();
+  IntColumn get stockReconciliationLineId =>
+      integer().nullable().references(StockReconciliationLines, #id)();
   TextColumn get sourceLineId => text().nullable().unique()();
   IntColumn get productId => integer().references(CatalogProducts, #id)();
   IntColumn get locationId =>
@@ -606,8 +629,8 @@ class InventoryMovements extends Table {
   @override
   List<String> get customConstraints => [
     'CHECK (quantity_delta_milli != 0)',
-    'CHECK ((purchase_line_id IS NOT NULL OR sale_return_line_id IS NOT NULL) AND carrying_value_delta_minor >= 0 OR (sale_line_id IS NOT NULL OR purchase_return_line_id IS NOT NULL) AND carrying_value_delta_minor <= 0)',
-    'CHECK ((purchase_line_id IS NOT NULL) + (sale_line_id IS NOT NULL) + (purchase_return_line_id IS NOT NULL) + (sale_return_line_id IS NOT NULL) = 1)',
+    'CHECK (stock_reconciliation_line_id IS NOT NULL OR ((purchase_line_id IS NOT NULL OR sale_return_line_id IS NOT NULL) AND carrying_value_delta_minor >= 0) OR ((sale_line_id IS NOT NULL OR purchase_return_line_id IS NOT NULL) AND carrying_value_delta_minor <= 0))',
+    'CHECK ((purchase_line_id IS NOT NULL) + (sale_line_id IS NOT NULL) + (purchase_return_line_id IS NOT NULL) + (sale_return_line_id IS NOT NULL) + (stock_reconciliation_line_id IS NOT NULL) = 1)',
   ];
 }
 
@@ -716,7 +739,7 @@ class JournalLines extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE (journal_entry_id, line_number)',
-    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs'))",
+    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs', 'stock_shortage_expense', 'stock_surplus_adjustment', 'cash_shortage_variance', 'cash_surplus_variance'))",
     'CHECK (debit_minor >= 0)',
     'CHECK (credit_minor >= 0)',
     'CHECK ((debit_minor = 0) != (credit_minor = 0))',
@@ -841,7 +864,7 @@ class AppDatabase extends _$AppDatabase {
   final bool isEncrypted;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -867,6 +890,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await _migrateToVersion6();
+      }
+      if (from < 7) {
+        await _migrateToVersion7();
       }
     },
     beforeOpen: (details) async {
@@ -1570,6 +1596,107 @@ class AppDatabase extends _$AppDatabase {
       );
       CREATE INDEX idx_cash_reconciliations_cashbox
         ON cash_reconciliations(cashbox_code, id);
+    ''');
+    await customStatement('PRAGMA foreign_keys = ON;');
+  }
+
+  Future<void> _migrateToVersion7() async {
+    await customStatement('PRAGMA foreign_keys = OFF;');
+    await customStatement('''
+      CREATE TABLE inventory_movements_v7 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        purchase_line_id INTEGER REFERENCES purchase_lines(id),
+        sale_line_id INTEGER REFERENCES sale_lines(id),
+        purchase_return_line_id INTEGER REFERENCES purchase_return_lines(id),
+        sale_return_line_id INTEGER REFERENCES sale_return_lines(id),
+        stock_reconciliation_line_id INTEGER REFERENCES stock_reconciliation_lines(id),
+        source_line_id TEXT UNIQUE,
+        product_id INTEGER NOT NULL REFERENCES catalog_products(id),
+        location_id INTEGER NOT NULL REFERENCES catalog_stock_locations(id),
+        quantity_delta_milli INTEGER NOT NULL,
+        carrying_value_delta_minor INTEGER NOT NULL,
+        created_at_epoch INTEGER NOT NULL,
+        CHECK (quantity_delta_milli != 0),
+        CHECK (stock_reconciliation_line_id IS NOT NULL OR ((purchase_line_id IS NOT NULL OR sale_return_line_id IS NOT NULL) AND carrying_value_delta_minor >= 0) OR ((sale_line_id IS NOT NULL OR purchase_return_line_id IS NOT NULL) AND carrying_value_delta_minor <= 0)),
+        CHECK ((purchase_line_id IS NOT NULL) + (sale_line_id IS NOT NULL) + (purchase_return_line_id IS NOT NULL) + (sale_return_line_id IS NOT NULL) + (stock_reconciliation_line_id IS NOT NULL) = 1)
+      );
+      INSERT INTO inventory_movements_v7
+        (id, document_id, purchase_line_id, sale_line_id,
+         purchase_return_line_id, sale_return_line_id, source_line_id,
+         product_id, location_id, quantity_delta_milli,
+         carrying_value_delta_minor, created_at_epoch)
+      SELECT id, document_id, purchase_line_id, sale_line_id,
+             purchase_return_line_id, sale_return_line_id, source_line_id,
+             product_id, location_id, quantity_delta_milli,
+             carrying_value_delta_minor, created_at_epoch
+      FROM inventory_movements;
+      DROP TABLE inventory_movements;
+      ALTER TABLE inventory_movements_v7 RENAME TO inventory_movements;
+      CREATE INDEX idx_inventory_movements_product_location
+        ON inventory_movements(product_id, location_id, id);
+      CREATE INDEX idx_inventory_movements_reconciliation_line
+        ON inventory_movements(stock_reconciliation_line_id);
+    ''');
+    await customStatement('''
+      CREATE TABLE journal_lines_v7 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journal_entry_id INTEGER NOT NULL REFERENCES journal_entries(id),
+        line_number INTEGER NOT NULL,
+        account_role TEXT NOT NULL,
+        party_id INTEGER REFERENCES catalog_parties(id),
+        debit_minor INTEGER NOT NULL,
+        credit_minor INTEGER NOT NULL,
+        UNIQUE (journal_entry_id, line_number),
+        CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs', 'stock_shortage_expense', 'stock_surplus_adjustment', 'cash_shortage_variance', 'cash_surplus_variance')),
+        CHECK (debit_minor >= 0),
+        CHECK (credit_minor >= 0),
+        CHECK ((debit_minor = 0) != (credit_minor = 0))
+      );
+      INSERT INTO journal_lines_v7
+        (id, journal_entry_id, line_number, account_role, party_id,
+         debit_minor, credit_minor)
+      SELECT id, journal_entry_id, line_number, account_role, party_id,
+             debit_minor, credit_minor
+      FROM journal_lines;
+      DROP TABLE journal_lines;
+      ALTER TABLE journal_lines_v7 RENAME TO journal_lines;
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN valuation_source TEXT;
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN valuation_source_event_id INTEGER REFERENCES purchase_price_events(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN valuation_cost_minor INTEGER;
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN adjustment_document_id INTEGER REFERENCES financial_documents(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN adjustment_movement_id INTEGER REFERENCES inventory_movements(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE stock_reconciliation_lines
+        ADD COLUMN adjustment_journal_entry_id INTEGER REFERENCES journal_entries(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE cash_reconciliations
+        ADD COLUMN adjustment_document_id INTEGER REFERENCES financial_documents(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE cash_reconciliations
+        ADD COLUMN adjustment_cash_entry_id INTEGER REFERENCES cash_entries(id);
+    ''');
+    await customStatement('''
+      ALTER TABLE cash_reconciliations
+        ADD COLUMN adjustment_journal_entry_id INTEGER REFERENCES journal_entries(id);
     ''');
     await customStatement('PRAGMA foreign_keys = ON;');
   }

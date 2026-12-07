@@ -12716,6 +12716,1525 @@ class SaleReturnLinesCompanion extends UpdateCompanion<SaleReturnLine> {
   }
 }
 
+class $JournalEntriesTable extends JournalEntries
+    with TableInfo<$JournalEntriesTable, JournalEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $JournalEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _totalDebitMinorMeta = const VerificationMeta(
+    'totalDebitMinor',
+  );
+  @override
+  late final GeneratedColumn<int> totalDebitMinor = GeneratedColumn<int>(
+    'total_debit_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalCreditMinorMeta = const VerificationMeta(
+    'totalCreditMinor',
+  );
+  @override
+  late final GeneratedColumn<int> totalCreditMinor = GeneratedColumn<int>(
+    'total_credit_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtEpochMeta = const VerificationMeta(
+    'createdAtEpoch',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtEpoch = GeneratedColumn<int>(
+    'created_at_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    totalDebitMinor,
+    totalCreditMinor,
+    createdAtEpoch,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'journal_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<JournalEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('total_debit_minor')) {
+      context.handle(
+        _totalDebitMinorMeta,
+        totalDebitMinor.isAcceptableOrUnknown(
+          data['total_debit_minor']!,
+          _totalDebitMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalDebitMinorMeta);
+    }
+    if (data.containsKey('total_credit_minor')) {
+      context.handle(
+        _totalCreditMinorMeta,
+        totalCreditMinor.isAcceptableOrUnknown(
+          data['total_credit_minor']!,
+          _totalCreditMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalCreditMinorMeta);
+    }
+    if (data.containsKey('created_at_epoch')) {
+      context.handle(
+        _createdAtEpochMeta,
+        createdAtEpoch.isAcceptableOrUnknown(
+          data['created_at_epoch']!,
+          _createdAtEpochMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtEpochMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  JournalEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return JournalEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      totalDebitMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_debit_minor'],
+      )!,
+      totalCreditMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_credit_minor'],
+      )!,
+      createdAtEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_epoch'],
+      )!,
+    );
+  }
+
+  @override
+  $JournalEntriesTable createAlias(String alias) {
+    return $JournalEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class JournalEntry extends DataClass implements Insertable<JournalEntry> {
+  final int id;
+  final int documentId;
+  final int totalDebitMinor;
+  final int totalCreditMinor;
+  final int createdAtEpoch;
+  const JournalEntry({
+    required this.id,
+    required this.documentId,
+    required this.totalDebitMinor,
+    required this.totalCreditMinor,
+    required this.createdAtEpoch,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['total_debit_minor'] = Variable<int>(totalDebitMinor);
+    map['total_credit_minor'] = Variable<int>(totalCreditMinor);
+    map['created_at_epoch'] = Variable<int>(createdAtEpoch);
+    return map;
+  }
+
+  JournalEntriesCompanion toCompanion(bool nullToAbsent) {
+    return JournalEntriesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      totalDebitMinor: Value(totalDebitMinor),
+      totalCreditMinor: Value(totalCreditMinor),
+      createdAtEpoch: Value(createdAtEpoch),
+    );
+  }
+
+  factory JournalEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return JournalEntry(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      totalDebitMinor: serializer.fromJson<int>(json['totalDebitMinor']),
+      totalCreditMinor: serializer.fromJson<int>(json['totalCreditMinor']),
+      createdAtEpoch: serializer.fromJson<int>(json['createdAtEpoch']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'totalDebitMinor': serializer.toJson<int>(totalDebitMinor),
+      'totalCreditMinor': serializer.toJson<int>(totalCreditMinor),
+      'createdAtEpoch': serializer.toJson<int>(createdAtEpoch),
+    };
+  }
+
+  JournalEntry copyWith({
+    int? id,
+    int? documentId,
+    int? totalDebitMinor,
+    int? totalCreditMinor,
+    int? createdAtEpoch,
+  }) => JournalEntry(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    totalDebitMinor: totalDebitMinor ?? this.totalDebitMinor,
+    totalCreditMinor: totalCreditMinor ?? this.totalCreditMinor,
+    createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+  );
+  JournalEntry copyWithCompanion(JournalEntriesCompanion data) {
+    return JournalEntry(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      totalDebitMinor: data.totalDebitMinor.present
+          ? data.totalDebitMinor.value
+          : this.totalDebitMinor,
+      totalCreditMinor: data.totalCreditMinor.present
+          ? data.totalCreditMinor.value
+          : this.totalCreditMinor,
+      createdAtEpoch: data.createdAtEpoch.present
+          ? data.createdAtEpoch.value
+          : this.createdAtEpoch,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JournalEntry(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('totalDebitMinor: $totalDebitMinor, ')
+          ..write('totalCreditMinor: $totalCreditMinor, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    totalDebitMinor,
+    totalCreditMinor,
+    createdAtEpoch,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is JournalEntry &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.totalDebitMinor == this.totalDebitMinor &&
+          other.totalCreditMinor == this.totalCreditMinor &&
+          other.createdAtEpoch == this.createdAtEpoch);
+}
+
+class JournalEntriesCompanion extends UpdateCompanion<JournalEntry> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> totalDebitMinor;
+  final Value<int> totalCreditMinor;
+  final Value<int> createdAtEpoch;
+  const JournalEntriesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.totalDebitMinor = const Value.absent(),
+    this.totalCreditMinor = const Value.absent(),
+    this.createdAtEpoch = const Value.absent(),
+  });
+  JournalEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int totalDebitMinor,
+    required int totalCreditMinor,
+    required int createdAtEpoch,
+  }) : documentId = Value(documentId),
+       totalDebitMinor = Value(totalDebitMinor),
+       totalCreditMinor = Value(totalCreditMinor),
+       createdAtEpoch = Value(createdAtEpoch);
+  static Insertable<JournalEntry> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? totalDebitMinor,
+    Expression<int>? totalCreditMinor,
+    Expression<int>? createdAtEpoch,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (totalDebitMinor != null) 'total_debit_minor': totalDebitMinor,
+      if (totalCreditMinor != null) 'total_credit_minor': totalCreditMinor,
+      if (createdAtEpoch != null) 'created_at_epoch': createdAtEpoch,
+    });
+  }
+
+  JournalEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? totalDebitMinor,
+    Value<int>? totalCreditMinor,
+    Value<int>? createdAtEpoch,
+  }) {
+    return JournalEntriesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      totalDebitMinor: totalDebitMinor ?? this.totalDebitMinor,
+      totalCreditMinor: totalCreditMinor ?? this.totalCreditMinor,
+      createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (totalDebitMinor.present) {
+      map['total_debit_minor'] = Variable<int>(totalDebitMinor.value);
+    }
+    if (totalCreditMinor.present) {
+      map['total_credit_minor'] = Variable<int>(totalCreditMinor.value);
+    }
+    if (createdAtEpoch.present) {
+      map['created_at_epoch'] = Variable<int>(createdAtEpoch.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JournalEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('totalDebitMinor: $totalDebitMinor, ')
+          ..write('totalCreditMinor: $totalCreditMinor, ')
+          ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockReconciliationLinesTable extends StockReconciliationLines
+    with TableInfo<$StockReconciliationLinesTable, StockReconciliationLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockReconciliationLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
+    'lineNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
+    'line_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_products (id)',
+    ),
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<int> locationId = GeneratedColumn<int>(
+    'location_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_stock_locations (id)',
+    ),
+  );
+  static const VerificationMeta _unitCodeMeta = const VerificationMeta(
+    'unitCode',
+  );
+  @override
+  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
+    'unit_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedQuantityMilliMeta =
+      const VerificationMeta('expectedQuantityMilli');
+  @override
+  late final GeneratedColumn<int> expectedQuantityMilli = GeneratedColumn<int>(
+    'expected_quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualQuantityMilliMeta =
+      const VerificationMeta('actualQuantityMilli');
+  @override
+  late final GeneratedColumn<int> actualQuantityMilli = GeneratedColumn<int>(
+    'actual_quantity_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _varianceQuantityMilliMeta =
+      const VerificationMeta('varianceQuantityMilli');
+  @override
+  late final GeneratedColumn<int> varianceQuantityMilli = GeneratedColumn<int>(
+    'variance_quantity_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expectedCarryingValueMinorMeta =
+      const VerificationMeta('expectedCarryingValueMinor');
+  @override
+  late final GeneratedColumn<int> expectedCarryingValueMinor =
+      GeneratedColumn<int>(
+        'expected_carrying_value_minor',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _expectedSourceSequenceMeta =
+      const VerificationMeta('expectedSourceSequence');
+  @override
+  late final GeneratedColumn<int> expectedSourceSequence = GeneratedColumn<int>(
+    'expected_source_sequence',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valuationSourceMeta = const VerificationMeta(
+    'valuationSource',
+  );
+  @override
+  late final GeneratedColumn<String> valuationSource = GeneratedColumn<String>(
+    'valuation_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valuationSourceEventIdMeta =
+      const VerificationMeta('valuationSourceEventId');
+  @override
+  late final GeneratedColumn<int> valuationSourceEventId = GeneratedColumn<int>(
+    'valuation_source_event_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES purchase_price_events (id)',
+    ),
+  );
+  static const VerificationMeta _valuationCostMinorMeta =
+      const VerificationMeta('valuationCostMinor');
+  @override
+  late final GeneratedColumn<int> valuationCostMinor = GeneratedColumn<int>(
+    'valuation_cost_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _adjustmentDocumentIdMeta =
+      const VerificationMeta('adjustmentDocumentId');
+  @override
+  late final GeneratedColumn<int> adjustmentDocumentId = GeneratedColumn<int>(
+    'adjustment_document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _adjustmentMovementIdMeta =
+      const VerificationMeta('adjustmentMovementId');
+  @override
+  late final GeneratedColumn<int> adjustmentMovementId = GeneratedColumn<int>(
+    'adjustment_movement_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES inventory_movements (id)',
+    ),
+  );
+  static const VerificationMeta _adjustmentJournalEntryIdMeta =
+      const VerificationMeta('adjustmentJournalEntryId');
+  @override
+  late final GeneratedColumn<int> adjustmentJournalEntryId =
+      GeneratedColumn<int>(
+        'adjustment_journal_entry_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES journal_entries (id)',
+        ),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    lineNumber,
+    productId,
+    locationId,
+    unitCode,
+    expectedQuantityMilli,
+    actualQuantityMilli,
+    varianceQuantityMilli,
+    expectedCarryingValueMinor,
+    expectedSourceSequence,
+    status,
+    valuationSource,
+    valuationSourceEventId,
+    valuationCostMinor,
+    adjustmentDocumentId,
+    adjustmentMovementId,
+    adjustmentJournalEntryId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_reconciliation_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockReconciliationLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('line_number')) {
+      context.handle(
+        _lineNumberMeta,
+        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNumberMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_locationIdMeta);
+    }
+    if (data.containsKey('unit_code')) {
+      context.handle(
+        _unitCodeMeta,
+        unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCodeMeta);
+    }
+    if (data.containsKey('expected_quantity_milli')) {
+      context.handle(
+        _expectedQuantityMilliMeta,
+        expectedQuantityMilli.isAcceptableOrUnknown(
+          data['expected_quantity_milli']!,
+          _expectedQuantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedQuantityMilliMeta);
+    }
+    if (data.containsKey('actual_quantity_milli')) {
+      context.handle(
+        _actualQuantityMilliMeta,
+        actualQuantityMilli.isAcceptableOrUnknown(
+          data['actual_quantity_milli']!,
+          _actualQuantityMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('variance_quantity_milli')) {
+      context.handle(
+        _varianceQuantityMilliMeta,
+        varianceQuantityMilli.isAcceptableOrUnknown(
+          data['variance_quantity_milli']!,
+          _varianceQuantityMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_carrying_value_minor')) {
+      context.handle(
+        _expectedCarryingValueMinorMeta,
+        expectedCarryingValueMinor.isAcceptableOrUnknown(
+          data['expected_carrying_value_minor']!,
+          _expectedCarryingValueMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedCarryingValueMinorMeta);
+    }
+    if (data.containsKey('expected_source_sequence')) {
+      context.handle(
+        _expectedSourceSequenceMeta,
+        expectedSourceSequence.isAcceptableOrUnknown(
+          data['expected_source_sequence']!,
+          _expectedSourceSequenceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedSourceSequenceMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('valuation_source')) {
+      context.handle(
+        _valuationSourceMeta,
+        valuationSource.isAcceptableOrUnknown(
+          data['valuation_source']!,
+          _valuationSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('valuation_source_event_id')) {
+      context.handle(
+        _valuationSourceEventIdMeta,
+        valuationSourceEventId.isAcceptableOrUnknown(
+          data['valuation_source_event_id']!,
+          _valuationSourceEventIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('valuation_cost_minor')) {
+      context.handle(
+        _valuationCostMinorMeta,
+        valuationCostMinor.isAcceptableOrUnknown(
+          data['valuation_cost_minor']!,
+          _valuationCostMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adjustment_document_id')) {
+      context.handle(
+        _adjustmentDocumentIdMeta,
+        adjustmentDocumentId.isAcceptableOrUnknown(
+          data['adjustment_document_id']!,
+          _adjustmentDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adjustment_movement_id')) {
+      context.handle(
+        _adjustmentMovementIdMeta,
+        adjustmentMovementId.isAcceptableOrUnknown(
+          data['adjustment_movement_id']!,
+          _adjustmentMovementIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adjustment_journal_entry_id')) {
+      context.handle(
+        _adjustmentJournalEntryIdMeta,
+        adjustmentJournalEntryId.isAcceptableOrUnknown(
+          data['adjustment_journal_entry_id']!,
+          _adjustmentJournalEntryIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockReconciliationLine map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockReconciliationLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      lineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_number'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}location_id'],
+      )!,
+      unitCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_code'],
+      )!,
+      expectedQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_quantity_milli'],
+      )!,
+      actualQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_quantity_milli'],
+      ),
+      varianceQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variance_quantity_milli'],
+      ),
+      expectedCarryingValueMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_carrying_value_minor'],
+      )!,
+      expectedSourceSequence: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_source_sequence'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      valuationSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valuation_source'],
+      ),
+      valuationSourceEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}valuation_source_event_id'],
+      ),
+      valuationCostMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}valuation_cost_minor'],
+      ),
+      adjustmentDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_document_id'],
+      ),
+      adjustmentMovementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_movement_id'],
+      ),
+      adjustmentJournalEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_journal_entry_id'],
+      ),
+    );
+  }
+
+  @override
+  $StockReconciliationLinesTable createAlias(String alias) {
+    return $StockReconciliationLinesTable(attachedDatabase, alias);
+  }
+}
+
+class StockReconciliationLine extends DataClass
+    implements Insertable<StockReconciliationLine> {
+  final int id;
+  final int documentId;
+  final int lineNumber;
+  final int productId;
+  final int locationId;
+  final String unitCode;
+  final int expectedQuantityMilli;
+  final int? actualQuantityMilli;
+  final int? varianceQuantityMilli;
+  final int expectedCarryingValueMinor;
+  final int expectedSourceSequence;
+  final String status;
+  final String? valuationSource;
+  final int? valuationSourceEventId;
+  final int? valuationCostMinor;
+  final int? adjustmentDocumentId;
+  final int? adjustmentMovementId;
+  final int? adjustmentJournalEntryId;
+  const StockReconciliationLine({
+    required this.id,
+    required this.documentId,
+    required this.lineNumber,
+    required this.productId,
+    required this.locationId,
+    required this.unitCode,
+    required this.expectedQuantityMilli,
+    this.actualQuantityMilli,
+    this.varianceQuantityMilli,
+    required this.expectedCarryingValueMinor,
+    required this.expectedSourceSequence,
+    required this.status,
+    this.valuationSource,
+    this.valuationSourceEventId,
+    this.valuationCostMinor,
+    this.adjustmentDocumentId,
+    this.adjustmentMovementId,
+    this.adjustmentJournalEntryId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['line_number'] = Variable<int>(lineNumber);
+    map['product_id'] = Variable<int>(productId);
+    map['location_id'] = Variable<int>(locationId);
+    map['unit_code'] = Variable<String>(unitCode);
+    map['expected_quantity_milli'] = Variable<int>(expectedQuantityMilli);
+    if (!nullToAbsent || actualQuantityMilli != null) {
+      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli);
+    }
+    if (!nullToAbsent || varianceQuantityMilli != null) {
+      map['variance_quantity_milli'] = Variable<int>(varianceQuantityMilli);
+    }
+    map['expected_carrying_value_minor'] = Variable<int>(
+      expectedCarryingValueMinor,
+    );
+    map['expected_source_sequence'] = Variable<int>(expectedSourceSequence);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || valuationSource != null) {
+      map['valuation_source'] = Variable<String>(valuationSource);
+    }
+    if (!nullToAbsent || valuationSourceEventId != null) {
+      map['valuation_source_event_id'] = Variable<int>(valuationSourceEventId);
+    }
+    if (!nullToAbsent || valuationCostMinor != null) {
+      map['valuation_cost_minor'] = Variable<int>(valuationCostMinor);
+    }
+    if (!nullToAbsent || adjustmentDocumentId != null) {
+      map['adjustment_document_id'] = Variable<int>(adjustmentDocumentId);
+    }
+    if (!nullToAbsent || adjustmentMovementId != null) {
+      map['adjustment_movement_id'] = Variable<int>(adjustmentMovementId);
+    }
+    if (!nullToAbsent || adjustmentJournalEntryId != null) {
+      map['adjustment_journal_entry_id'] = Variable<int>(
+        adjustmentJournalEntryId,
+      );
+    }
+    return map;
+  }
+
+  StockReconciliationLinesCompanion toCompanion(bool nullToAbsent) {
+    return StockReconciliationLinesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      lineNumber: Value(lineNumber),
+      productId: Value(productId),
+      locationId: Value(locationId),
+      unitCode: Value(unitCode),
+      expectedQuantityMilli: Value(expectedQuantityMilli),
+      actualQuantityMilli: actualQuantityMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actualQuantityMilli),
+      varianceQuantityMilli: varianceQuantityMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(varianceQuantityMilli),
+      expectedCarryingValueMinor: Value(expectedCarryingValueMinor),
+      expectedSourceSequence: Value(expectedSourceSequence),
+      status: Value(status),
+      valuationSource: valuationSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valuationSource),
+      valuationSourceEventId: valuationSourceEventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valuationSourceEventId),
+      valuationCostMinor: valuationCostMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valuationCostMinor),
+      adjustmentDocumentId: adjustmentDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentDocumentId),
+      adjustmentMovementId: adjustmentMovementId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentMovementId),
+      adjustmentJournalEntryId: adjustmentJournalEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentJournalEntryId),
+    );
+  }
+
+  factory StockReconciliationLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockReconciliationLine(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      lineNumber: serializer.fromJson<int>(json['lineNumber']),
+      productId: serializer.fromJson<int>(json['productId']),
+      locationId: serializer.fromJson<int>(json['locationId']),
+      unitCode: serializer.fromJson<String>(json['unitCode']),
+      expectedQuantityMilli: serializer.fromJson<int>(
+        json['expectedQuantityMilli'],
+      ),
+      actualQuantityMilli: serializer.fromJson<int?>(
+        json['actualQuantityMilli'],
+      ),
+      varianceQuantityMilli: serializer.fromJson<int?>(
+        json['varianceQuantityMilli'],
+      ),
+      expectedCarryingValueMinor: serializer.fromJson<int>(
+        json['expectedCarryingValueMinor'],
+      ),
+      expectedSourceSequence: serializer.fromJson<int>(
+        json['expectedSourceSequence'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      valuationSource: serializer.fromJson<String?>(json['valuationSource']),
+      valuationSourceEventId: serializer.fromJson<int?>(
+        json['valuationSourceEventId'],
+      ),
+      valuationCostMinor: serializer.fromJson<int?>(json['valuationCostMinor']),
+      adjustmentDocumentId: serializer.fromJson<int?>(
+        json['adjustmentDocumentId'],
+      ),
+      adjustmentMovementId: serializer.fromJson<int?>(
+        json['adjustmentMovementId'],
+      ),
+      adjustmentJournalEntryId: serializer.fromJson<int?>(
+        json['adjustmentJournalEntryId'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'lineNumber': serializer.toJson<int>(lineNumber),
+      'productId': serializer.toJson<int>(productId),
+      'locationId': serializer.toJson<int>(locationId),
+      'unitCode': serializer.toJson<String>(unitCode),
+      'expectedQuantityMilli': serializer.toJson<int>(expectedQuantityMilli),
+      'actualQuantityMilli': serializer.toJson<int?>(actualQuantityMilli),
+      'varianceQuantityMilli': serializer.toJson<int?>(varianceQuantityMilli),
+      'expectedCarryingValueMinor': serializer.toJson<int>(
+        expectedCarryingValueMinor,
+      ),
+      'expectedSourceSequence': serializer.toJson<int>(expectedSourceSequence),
+      'status': serializer.toJson<String>(status),
+      'valuationSource': serializer.toJson<String?>(valuationSource),
+      'valuationSourceEventId': serializer.toJson<int?>(valuationSourceEventId),
+      'valuationCostMinor': serializer.toJson<int?>(valuationCostMinor),
+      'adjustmentDocumentId': serializer.toJson<int?>(adjustmentDocumentId),
+      'adjustmentMovementId': serializer.toJson<int?>(adjustmentMovementId),
+      'adjustmentJournalEntryId': serializer.toJson<int?>(
+        adjustmentJournalEntryId,
+      ),
+    };
+  }
+
+  StockReconciliationLine copyWith({
+    int? id,
+    int? documentId,
+    int? lineNumber,
+    int? productId,
+    int? locationId,
+    String? unitCode,
+    int? expectedQuantityMilli,
+    Value<int?> actualQuantityMilli = const Value.absent(),
+    Value<int?> varianceQuantityMilli = const Value.absent(),
+    int? expectedCarryingValueMinor,
+    int? expectedSourceSequence,
+    String? status,
+    Value<String?> valuationSource = const Value.absent(),
+    Value<int?> valuationSourceEventId = const Value.absent(),
+    Value<int?> valuationCostMinor = const Value.absent(),
+    Value<int?> adjustmentDocumentId = const Value.absent(),
+    Value<int?> adjustmentMovementId = const Value.absent(),
+    Value<int?> adjustmentJournalEntryId = const Value.absent(),
+  }) => StockReconciliationLine(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    lineNumber: lineNumber ?? this.lineNumber,
+    productId: productId ?? this.productId,
+    locationId: locationId ?? this.locationId,
+    unitCode: unitCode ?? this.unitCode,
+    expectedQuantityMilli: expectedQuantityMilli ?? this.expectedQuantityMilli,
+    actualQuantityMilli: actualQuantityMilli.present
+        ? actualQuantityMilli.value
+        : this.actualQuantityMilli,
+    varianceQuantityMilli: varianceQuantityMilli.present
+        ? varianceQuantityMilli.value
+        : this.varianceQuantityMilli,
+    expectedCarryingValueMinor:
+        expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
+    expectedSourceSequence:
+        expectedSourceSequence ?? this.expectedSourceSequence,
+    status: status ?? this.status,
+    valuationSource: valuationSource.present
+        ? valuationSource.value
+        : this.valuationSource,
+    valuationSourceEventId: valuationSourceEventId.present
+        ? valuationSourceEventId.value
+        : this.valuationSourceEventId,
+    valuationCostMinor: valuationCostMinor.present
+        ? valuationCostMinor.value
+        : this.valuationCostMinor,
+    adjustmentDocumentId: adjustmentDocumentId.present
+        ? adjustmentDocumentId.value
+        : this.adjustmentDocumentId,
+    adjustmentMovementId: adjustmentMovementId.present
+        ? adjustmentMovementId.value
+        : this.adjustmentMovementId,
+    adjustmentJournalEntryId: adjustmentJournalEntryId.present
+        ? adjustmentJournalEntryId.value
+        : this.adjustmentJournalEntryId,
+  );
+  StockReconciliationLine copyWithCompanion(
+    StockReconciliationLinesCompanion data,
+  ) {
+    return StockReconciliationLine(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      lineNumber: data.lineNumber.present
+          ? data.lineNumber.value
+          : this.lineNumber,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
+      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
+      expectedQuantityMilli: data.expectedQuantityMilli.present
+          ? data.expectedQuantityMilli.value
+          : this.expectedQuantityMilli,
+      actualQuantityMilli: data.actualQuantityMilli.present
+          ? data.actualQuantityMilli.value
+          : this.actualQuantityMilli,
+      varianceQuantityMilli: data.varianceQuantityMilli.present
+          ? data.varianceQuantityMilli.value
+          : this.varianceQuantityMilli,
+      expectedCarryingValueMinor: data.expectedCarryingValueMinor.present
+          ? data.expectedCarryingValueMinor.value
+          : this.expectedCarryingValueMinor,
+      expectedSourceSequence: data.expectedSourceSequence.present
+          ? data.expectedSourceSequence.value
+          : this.expectedSourceSequence,
+      status: data.status.present ? data.status.value : this.status,
+      valuationSource: data.valuationSource.present
+          ? data.valuationSource.value
+          : this.valuationSource,
+      valuationSourceEventId: data.valuationSourceEventId.present
+          ? data.valuationSourceEventId.value
+          : this.valuationSourceEventId,
+      valuationCostMinor: data.valuationCostMinor.present
+          ? data.valuationCostMinor.value
+          : this.valuationCostMinor,
+      adjustmentDocumentId: data.adjustmentDocumentId.present
+          ? data.adjustmentDocumentId.value
+          : this.adjustmentDocumentId,
+      adjustmentMovementId: data.adjustmentMovementId.present
+          ? data.adjustmentMovementId.value
+          : this.adjustmentMovementId,
+      adjustmentJournalEntryId: data.adjustmentJournalEntryId.present
+          ? data.adjustmentJournalEntryId.value
+          : this.adjustmentJournalEntryId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockReconciliationLine(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('productId: $productId, ')
+          ..write('locationId: $locationId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
+          ..write('actualQuantityMilli: $actualQuantityMilli, ')
+          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
+          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status, ')
+          ..write('valuationSource: $valuationSource, ')
+          ..write('valuationSourceEventId: $valuationSourceEventId, ')
+          ..write('valuationCostMinor: $valuationCostMinor, ')
+          ..write('adjustmentDocumentId: $adjustmentDocumentId, ')
+          ..write('adjustmentMovementId: $adjustmentMovementId, ')
+          ..write('adjustmentJournalEntryId: $adjustmentJournalEntryId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    lineNumber,
+    productId,
+    locationId,
+    unitCode,
+    expectedQuantityMilli,
+    actualQuantityMilli,
+    varianceQuantityMilli,
+    expectedCarryingValueMinor,
+    expectedSourceSequence,
+    status,
+    valuationSource,
+    valuationSourceEventId,
+    valuationCostMinor,
+    adjustmentDocumentId,
+    adjustmentMovementId,
+    adjustmentJournalEntryId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockReconciliationLine &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.lineNumber == this.lineNumber &&
+          other.productId == this.productId &&
+          other.locationId == this.locationId &&
+          other.unitCode == this.unitCode &&
+          other.expectedQuantityMilli == this.expectedQuantityMilli &&
+          other.actualQuantityMilli == this.actualQuantityMilli &&
+          other.varianceQuantityMilli == this.varianceQuantityMilli &&
+          other.expectedCarryingValueMinor == this.expectedCarryingValueMinor &&
+          other.expectedSourceSequence == this.expectedSourceSequence &&
+          other.status == this.status &&
+          other.valuationSource == this.valuationSource &&
+          other.valuationSourceEventId == this.valuationSourceEventId &&
+          other.valuationCostMinor == this.valuationCostMinor &&
+          other.adjustmentDocumentId == this.adjustmentDocumentId &&
+          other.adjustmentMovementId == this.adjustmentMovementId &&
+          other.adjustmentJournalEntryId == this.adjustmentJournalEntryId);
+}
+
+class StockReconciliationLinesCompanion
+    extends UpdateCompanion<StockReconciliationLine> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> lineNumber;
+  final Value<int> productId;
+  final Value<int> locationId;
+  final Value<String> unitCode;
+  final Value<int> expectedQuantityMilli;
+  final Value<int?> actualQuantityMilli;
+  final Value<int?> varianceQuantityMilli;
+  final Value<int> expectedCarryingValueMinor;
+  final Value<int> expectedSourceSequence;
+  final Value<String> status;
+  final Value<String?> valuationSource;
+  final Value<int?> valuationSourceEventId;
+  final Value<int?> valuationCostMinor;
+  final Value<int?> adjustmentDocumentId;
+  final Value<int?> adjustmentMovementId;
+  final Value<int?> adjustmentJournalEntryId;
+  const StockReconciliationLinesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.locationId = const Value.absent(),
+    this.unitCode = const Value.absent(),
+    this.expectedQuantityMilli = const Value.absent(),
+    this.actualQuantityMilli = const Value.absent(),
+    this.varianceQuantityMilli = const Value.absent(),
+    this.expectedCarryingValueMinor = const Value.absent(),
+    this.expectedSourceSequence = const Value.absent(),
+    this.status = const Value.absent(),
+    this.valuationSource = const Value.absent(),
+    this.valuationSourceEventId = const Value.absent(),
+    this.valuationCostMinor = const Value.absent(),
+    this.adjustmentDocumentId = const Value.absent(),
+    this.adjustmentMovementId = const Value.absent(),
+    this.adjustmentJournalEntryId = const Value.absent(),
+  });
+  StockReconciliationLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int lineNumber,
+    required int productId,
+    required int locationId,
+    required String unitCode,
+    required int expectedQuantityMilli,
+    this.actualQuantityMilli = const Value.absent(),
+    this.varianceQuantityMilli = const Value.absent(),
+    required int expectedCarryingValueMinor,
+    required int expectedSourceSequence,
+    required String status,
+    this.valuationSource = const Value.absent(),
+    this.valuationSourceEventId = const Value.absent(),
+    this.valuationCostMinor = const Value.absent(),
+    this.adjustmentDocumentId = const Value.absent(),
+    this.adjustmentMovementId = const Value.absent(),
+    this.adjustmentJournalEntryId = const Value.absent(),
+  }) : documentId = Value(documentId),
+       lineNumber = Value(lineNumber),
+       productId = Value(productId),
+       locationId = Value(locationId),
+       unitCode = Value(unitCode),
+       expectedQuantityMilli = Value(expectedQuantityMilli),
+       expectedCarryingValueMinor = Value(expectedCarryingValueMinor),
+       expectedSourceSequence = Value(expectedSourceSequence),
+       status = Value(status);
+  static Insertable<StockReconciliationLine> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? lineNumber,
+    Expression<int>? productId,
+    Expression<int>? locationId,
+    Expression<String>? unitCode,
+    Expression<int>? expectedQuantityMilli,
+    Expression<int>? actualQuantityMilli,
+    Expression<int>? varianceQuantityMilli,
+    Expression<int>? expectedCarryingValueMinor,
+    Expression<int>? expectedSourceSequence,
+    Expression<String>? status,
+    Expression<String>? valuationSource,
+    Expression<int>? valuationSourceEventId,
+    Expression<int>? valuationCostMinor,
+    Expression<int>? adjustmentDocumentId,
+    Expression<int>? adjustmentMovementId,
+    Expression<int>? adjustmentJournalEntryId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (lineNumber != null) 'line_number': lineNumber,
+      if (productId != null) 'product_id': productId,
+      if (locationId != null) 'location_id': locationId,
+      if (unitCode != null) 'unit_code': unitCode,
+      if (expectedQuantityMilli != null)
+        'expected_quantity_milli': expectedQuantityMilli,
+      if (actualQuantityMilli != null)
+        'actual_quantity_milli': actualQuantityMilli,
+      if (varianceQuantityMilli != null)
+        'variance_quantity_milli': varianceQuantityMilli,
+      if (expectedCarryingValueMinor != null)
+        'expected_carrying_value_minor': expectedCarryingValueMinor,
+      if (expectedSourceSequence != null)
+        'expected_source_sequence': expectedSourceSequence,
+      if (status != null) 'status': status,
+      if (valuationSource != null) 'valuation_source': valuationSource,
+      if (valuationSourceEventId != null)
+        'valuation_source_event_id': valuationSourceEventId,
+      if (valuationCostMinor != null)
+        'valuation_cost_minor': valuationCostMinor,
+      if (adjustmentDocumentId != null)
+        'adjustment_document_id': adjustmentDocumentId,
+      if (adjustmentMovementId != null)
+        'adjustment_movement_id': adjustmentMovementId,
+      if (adjustmentJournalEntryId != null)
+        'adjustment_journal_entry_id': adjustmentJournalEntryId,
+    });
+  }
+
+  StockReconciliationLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? lineNumber,
+    Value<int>? productId,
+    Value<int>? locationId,
+    Value<String>? unitCode,
+    Value<int>? expectedQuantityMilli,
+    Value<int?>? actualQuantityMilli,
+    Value<int?>? varianceQuantityMilli,
+    Value<int>? expectedCarryingValueMinor,
+    Value<int>? expectedSourceSequence,
+    Value<String>? status,
+    Value<String?>? valuationSource,
+    Value<int?>? valuationSourceEventId,
+    Value<int?>? valuationCostMinor,
+    Value<int?>? adjustmentDocumentId,
+    Value<int?>? adjustmentMovementId,
+    Value<int?>? adjustmentJournalEntryId,
+  }) {
+    return StockReconciliationLinesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      lineNumber: lineNumber ?? this.lineNumber,
+      productId: productId ?? this.productId,
+      locationId: locationId ?? this.locationId,
+      unitCode: unitCode ?? this.unitCode,
+      expectedQuantityMilli:
+          expectedQuantityMilli ?? this.expectedQuantityMilli,
+      actualQuantityMilli: actualQuantityMilli ?? this.actualQuantityMilli,
+      varianceQuantityMilli:
+          varianceQuantityMilli ?? this.varianceQuantityMilli,
+      expectedCarryingValueMinor:
+          expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
+      expectedSourceSequence:
+          expectedSourceSequence ?? this.expectedSourceSequence,
+      status: status ?? this.status,
+      valuationSource: valuationSource ?? this.valuationSource,
+      valuationSourceEventId:
+          valuationSourceEventId ?? this.valuationSourceEventId,
+      valuationCostMinor: valuationCostMinor ?? this.valuationCostMinor,
+      adjustmentDocumentId: adjustmentDocumentId ?? this.adjustmentDocumentId,
+      adjustmentMovementId: adjustmentMovementId ?? this.adjustmentMovementId,
+      adjustmentJournalEntryId:
+          adjustmentJournalEntryId ?? this.adjustmentJournalEntryId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (lineNumber.present) {
+      map['line_number'] = Variable<int>(lineNumber.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<int>(locationId.value);
+    }
+    if (unitCode.present) {
+      map['unit_code'] = Variable<String>(unitCode.value);
+    }
+    if (expectedQuantityMilli.present) {
+      map['expected_quantity_milli'] = Variable<int>(
+        expectedQuantityMilli.value,
+      );
+    }
+    if (actualQuantityMilli.present) {
+      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli.value);
+    }
+    if (varianceQuantityMilli.present) {
+      map['variance_quantity_milli'] = Variable<int>(
+        varianceQuantityMilli.value,
+      );
+    }
+    if (expectedCarryingValueMinor.present) {
+      map['expected_carrying_value_minor'] = Variable<int>(
+        expectedCarryingValueMinor.value,
+      );
+    }
+    if (expectedSourceSequence.present) {
+      map['expected_source_sequence'] = Variable<int>(
+        expectedSourceSequence.value,
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (valuationSource.present) {
+      map['valuation_source'] = Variable<String>(valuationSource.value);
+    }
+    if (valuationSourceEventId.present) {
+      map['valuation_source_event_id'] = Variable<int>(
+        valuationSourceEventId.value,
+      );
+    }
+    if (valuationCostMinor.present) {
+      map['valuation_cost_minor'] = Variable<int>(valuationCostMinor.value);
+    }
+    if (adjustmentDocumentId.present) {
+      map['adjustment_document_id'] = Variable<int>(adjustmentDocumentId.value);
+    }
+    if (adjustmentMovementId.present) {
+      map['adjustment_movement_id'] = Variable<int>(adjustmentMovementId.value);
+    }
+    if (adjustmentJournalEntryId.present) {
+      map['adjustment_journal_entry_id'] = Variable<int>(
+        adjustmentJournalEntryId.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockReconciliationLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('productId: $productId, ')
+          ..write('locationId: $locationId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
+          ..write('actualQuantityMilli: $actualQuantityMilli, ')
+          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
+          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
+          ..write('expectedSourceSequence: $expectedSourceSequence, ')
+          ..write('status: $status, ')
+          ..write('valuationSource: $valuationSource, ')
+          ..write('valuationSourceEventId: $valuationSourceEventId, ')
+          ..write('valuationCostMinor: $valuationCostMinor, ')
+          ..write('adjustmentDocumentId: $adjustmentDocumentId, ')
+          ..write('adjustmentMovementId: $adjustmentMovementId, ')
+          ..write('adjustmentJournalEntryId: $adjustmentJournalEntryId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $InventoryMovementsTable extends InventoryMovements
     with TableInfo<$InventoryMovementsTable, InventoryMovement> {
   @override
@@ -12804,6 +14323,20 @@ class $InventoryMovementsTable extends InventoryMovements
       'REFERENCES sale_return_lines (id)',
     ),
   );
+  static const VerificationMeta _stockReconciliationLineIdMeta =
+      const VerificationMeta('stockReconciliationLineId');
+  @override
+  late final GeneratedColumn<int> stockReconciliationLineId =
+      GeneratedColumn<int>(
+        'stock_reconciliation_line_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES stock_reconciliation_lines (id)',
+        ),
+      );
   static const VerificationMeta _sourceLineIdMeta = const VerificationMeta(
     'sourceLineId',
   );
@@ -12884,6 +14417,7 @@ class $InventoryMovementsTable extends InventoryMovements
     saleLineId,
     purchaseReturnLineId,
     saleReturnLineId,
+    stockReconciliationLineId,
     sourceLineId,
     productId,
     locationId,
@@ -12947,6 +14481,15 @@ class $InventoryMovementsTable extends InventoryMovements
         saleReturnLineId.isAcceptableOrUnknown(
           data['sale_return_line_id']!,
           _saleReturnLineIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock_reconciliation_line_id')) {
+      context.handle(
+        _stockReconciliationLineIdMeta,
+        stockReconciliationLineId.isAcceptableOrUnknown(
+          data['stock_reconciliation_line_id']!,
+          _stockReconciliationLineIdMeta,
         ),
       );
     }
@@ -13041,6 +14584,10 @@ class $InventoryMovementsTable extends InventoryMovements
         DriftSqlType.int,
         data['${effectivePrefix}sale_return_line_id'],
       ),
+      stockReconciliationLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock_reconciliation_line_id'],
+      ),
       sourceLineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_line_id'],
@@ -13082,6 +14629,7 @@ class InventoryMovement extends DataClass
   final int? saleLineId;
   final int? purchaseReturnLineId;
   final int? saleReturnLineId;
+  final int? stockReconciliationLineId;
   final String? sourceLineId;
   final int productId;
   final int locationId;
@@ -13095,6 +14643,7 @@ class InventoryMovement extends DataClass
     this.saleLineId,
     this.purchaseReturnLineId,
     this.saleReturnLineId,
+    this.stockReconciliationLineId,
     this.sourceLineId,
     required this.productId,
     required this.locationId,
@@ -13118,6 +14667,11 @@ class InventoryMovement extends DataClass
     }
     if (!nullToAbsent || saleReturnLineId != null) {
       map['sale_return_line_id'] = Variable<int>(saleReturnLineId);
+    }
+    if (!nullToAbsent || stockReconciliationLineId != null) {
+      map['stock_reconciliation_line_id'] = Variable<int>(
+        stockReconciliationLineId,
+      );
     }
     if (!nullToAbsent || sourceLineId != null) {
       map['source_line_id'] = Variable<String>(sourceLineId);
@@ -13146,6 +14700,10 @@ class InventoryMovement extends DataClass
       saleReturnLineId: saleReturnLineId == null && nullToAbsent
           ? const Value.absent()
           : Value(saleReturnLineId),
+      stockReconciliationLineId:
+          stockReconciliationLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stockReconciliationLineId),
       sourceLineId: sourceLineId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceLineId),
@@ -13171,6 +14729,9 @@ class InventoryMovement extends DataClass
         json['purchaseReturnLineId'],
       ),
       saleReturnLineId: serializer.fromJson<int?>(json['saleReturnLineId']),
+      stockReconciliationLineId: serializer.fromJson<int?>(
+        json['stockReconciliationLineId'],
+      ),
       sourceLineId: serializer.fromJson<String?>(json['sourceLineId']),
       productId: serializer.fromJson<int>(json['productId']),
       locationId: serializer.fromJson<int>(json['locationId']),
@@ -13191,6 +14752,9 @@ class InventoryMovement extends DataClass
       'saleLineId': serializer.toJson<int?>(saleLineId),
       'purchaseReturnLineId': serializer.toJson<int?>(purchaseReturnLineId),
       'saleReturnLineId': serializer.toJson<int?>(saleReturnLineId),
+      'stockReconciliationLineId': serializer.toJson<int?>(
+        stockReconciliationLineId,
+      ),
       'sourceLineId': serializer.toJson<String?>(sourceLineId),
       'productId': serializer.toJson<int>(productId),
       'locationId': serializer.toJson<int>(locationId),
@@ -13209,6 +14773,7 @@ class InventoryMovement extends DataClass
     Value<int?> saleLineId = const Value.absent(),
     Value<int?> purchaseReturnLineId = const Value.absent(),
     Value<int?> saleReturnLineId = const Value.absent(),
+    Value<int?> stockReconciliationLineId = const Value.absent(),
     Value<String?> sourceLineId = const Value.absent(),
     int? productId,
     int? locationId,
@@ -13228,6 +14793,9 @@ class InventoryMovement extends DataClass
     saleReturnLineId: saleReturnLineId.present
         ? saleReturnLineId.value
         : this.saleReturnLineId,
+    stockReconciliationLineId: stockReconciliationLineId.present
+        ? stockReconciliationLineId.value
+        : this.stockReconciliationLineId,
     sourceLineId: sourceLineId.present ? sourceLineId.value : this.sourceLineId,
     productId: productId ?? this.productId,
     locationId: locationId ?? this.locationId,
@@ -13254,6 +14822,9 @@ class InventoryMovement extends DataClass
       saleReturnLineId: data.saleReturnLineId.present
           ? data.saleReturnLineId.value
           : this.saleReturnLineId,
+      stockReconciliationLineId: data.stockReconciliationLineId.present
+          ? data.stockReconciliationLineId.value
+          : this.stockReconciliationLineId,
       sourceLineId: data.sourceLineId.present
           ? data.sourceLineId.value
           : this.sourceLineId,
@@ -13282,6 +14853,7 @@ class InventoryMovement extends DataClass
           ..write('saleLineId: $saleLineId, ')
           ..write('purchaseReturnLineId: $purchaseReturnLineId, ')
           ..write('saleReturnLineId: $saleReturnLineId, ')
+          ..write('stockReconciliationLineId: $stockReconciliationLineId, ')
           ..write('sourceLineId: $sourceLineId, ')
           ..write('productId: $productId, ')
           ..write('locationId: $locationId, ')
@@ -13300,6 +14872,7 @@ class InventoryMovement extends DataClass
     saleLineId,
     purchaseReturnLineId,
     saleReturnLineId,
+    stockReconciliationLineId,
     sourceLineId,
     productId,
     locationId,
@@ -13317,6 +14890,7 @@ class InventoryMovement extends DataClass
           other.saleLineId == this.saleLineId &&
           other.purchaseReturnLineId == this.purchaseReturnLineId &&
           other.saleReturnLineId == this.saleReturnLineId &&
+          other.stockReconciliationLineId == this.stockReconciliationLineId &&
           other.sourceLineId == this.sourceLineId &&
           other.productId == this.productId &&
           other.locationId == this.locationId &&
@@ -13332,6 +14906,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
   final Value<int?> saleLineId;
   final Value<int?> purchaseReturnLineId;
   final Value<int?> saleReturnLineId;
+  final Value<int?> stockReconciliationLineId;
   final Value<String?> sourceLineId;
   final Value<int> productId;
   final Value<int> locationId;
@@ -13345,6 +14920,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     this.saleLineId = const Value.absent(),
     this.purchaseReturnLineId = const Value.absent(),
     this.saleReturnLineId = const Value.absent(),
+    this.stockReconciliationLineId = const Value.absent(),
     this.sourceLineId = const Value.absent(),
     this.productId = const Value.absent(),
     this.locationId = const Value.absent(),
@@ -13359,6 +14935,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     this.saleLineId = const Value.absent(),
     this.purchaseReturnLineId = const Value.absent(),
     this.saleReturnLineId = const Value.absent(),
+    this.stockReconciliationLineId = const Value.absent(),
     this.sourceLineId = const Value.absent(),
     required int productId,
     required int locationId,
@@ -13378,6 +14955,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     Expression<int>? saleLineId,
     Expression<int>? purchaseReturnLineId,
     Expression<int>? saleReturnLineId,
+    Expression<int>? stockReconciliationLineId,
     Expression<String>? sourceLineId,
     Expression<int>? productId,
     Expression<int>? locationId,
@@ -13393,6 +14971,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
       if (purchaseReturnLineId != null)
         'purchase_return_line_id': purchaseReturnLineId,
       if (saleReturnLineId != null) 'sale_return_line_id': saleReturnLineId,
+      if (stockReconciliationLineId != null)
+        'stock_reconciliation_line_id': stockReconciliationLineId,
       if (sourceLineId != null) 'source_line_id': sourceLineId,
       if (productId != null) 'product_id': productId,
       if (locationId != null) 'location_id': locationId,
@@ -13411,6 +14991,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     Value<int?>? saleLineId,
     Value<int?>? purchaseReturnLineId,
     Value<int?>? saleReturnLineId,
+    Value<int?>? stockReconciliationLineId,
     Value<String?>? sourceLineId,
     Value<int>? productId,
     Value<int>? locationId,
@@ -13425,6 +15006,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
       saleLineId: saleLineId ?? this.saleLineId,
       purchaseReturnLineId: purchaseReturnLineId ?? this.purchaseReturnLineId,
       saleReturnLineId: saleReturnLineId ?? this.saleReturnLineId,
+      stockReconciliationLineId:
+          stockReconciliationLineId ?? this.stockReconciliationLineId,
       sourceLineId: sourceLineId ?? this.sourceLineId,
       productId: productId ?? this.productId,
       locationId: locationId ?? this.locationId,
@@ -13458,6 +15041,11 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     if (saleReturnLineId.present) {
       map['sale_return_line_id'] = Variable<int>(saleReturnLineId.value);
     }
+    if (stockReconciliationLineId.present) {
+      map['stock_reconciliation_line_id'] = Variable<int>(
+        stockReconciliationLineId.value,
+      );
+    }
     if (sourceLineId.present) {
       map['source_line_id'] = Variable<String>(sourceLineId.value);
     }
@@ -13490,6 +15078,7 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
           ..write('saleLineId: $saleLineId, ')
           ..write('purchaseReturnLineId: $purchaseReturnLineId, ')
           ..write('saleReturnLineId: $saleReturnLineId, ')
+          ..write('stockReconciliationLineId: $stockReconciliationLineId, ')
           ..write('sourceLineId: $sourceLineId, ')
           ..write('productId: $productId, ')
           ..write('locationId: $locationId, ')
@@ -15011,384 +16600,6 @@ class CashBalancesCompanion extends UpdateCompanion<CashBalance> {
   }
 }
 
-class $JournalEntriesTable extends JournalEntries
-    with TableInfo<$JournalEntriesTable, JournalEntry> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $JournalEntriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _documentIdMeta = const VerificationMeta(
-    'documentId',
-  );
-  @override
-  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
-    'document_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'UNIQUE REFERENCES financial_documents (id)',
-    ),
-  );
-  static const VerificationMeta _totalDebitMinorMeta = const VerificationMeta(
-    'totalDebitMinor',
-  );
-  @override
-  late final GeneratedColumn<int> totalDebitMinor = GeneratedColumn<int>(
-    'total_debit_minor',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _totalCreditMinorMeta = const VerificationMeta(
-    'totalCreditMinor',
-  );
-  @override
-  late final GeneratedColumn<int> totalCreditMinor = GeneratedColumn<int>(
-    'total_credit_minor',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtEpochMeta = const VerificationMeta(
-    'createdAtEpoch',
-  );
-  @override
-  late final GeneratedColumn<int> createdAtEpoch = GeneratedColumn<int>(
-    'created_at_epoch',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    documentId,
-    totalDebitMinor,
-    totalCreditMinor,
-    createdAtEpoch,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'journal_entries';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<JournalEntry> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('document_id')) {
-      context.handle(
-        _documentIdMeta,
-        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_documentIdMeta);
-    }
-    if (data.containsKey('total_debit_minor')) {
-      context.handle(
-        _totalDebitMinorMeta,
-        totalDebitMinor.isAcceptableOrUnknown(
-          data['total_debit_minor']!,
-          _totalDebitMinorMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_totalDebitMinorMeta);
-    }
-    if (data.containsKey('total_credit_minor')) {
-      context.handle(
-        _totalCreditMinorMeta,
-        totalCreditMinor.isAcceptableOrUnknown(
-          data['total_credit_minor']!,
-          _totalCreditMinorMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_totalCreditMinorMeta);
-    }
-    if (data.containsKey('created_at_epoch')) {
-      context.handle(
-        _createdAtEpochMeta,
-        createdAtEpoch.isAcceptableOrUnknown(
-          data['created_at_epoch']!,
-          _createdAtEpochMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtEpochMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  JournalEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return JournalEntry(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      documentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}document_id'],
-      )!,
-      totalDebitMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}total_debit_minor'],
-      )!,
-      totalCreditMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}total_credit_minor'],
-      )!,
-      createdAtEpoch: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at_epoch'],
-      )!,
-    );
-  }
-
-  @override
-  $JournalEntriesTable createAlias(String alias) {
-    return $JournalEntriesTable(attachedDatabase, alias);
-  }
-}
-
-class JournalEntry extends DataClass implements Insertable<JournalEntry> {
-  final int id;
-  final int documentId;
-  final int totalDebitMinor;
-  final int totalCreditMinor;
-  final int createdAtEpoch;
-  const JournalEntry({
-    required this.id,
-    required this.documentId,
-    required this.totalDebitMinor,
-    required this.totalCreditMinor,
-    required this.createdAtEpoch,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['document_id'] = Variable<int>(documentId);
-    map['total_debit_minor'] = Variable<int>(totalDebitMinor);
-    map['total_credit_minor'] = Variable<int>(totalCreditMinor);
-    map['created_at_epoch'] = Variable<int>(createdAtEpoch);
-    return map;
-  }
-
-  JournalEntriesCompanion toCompanion(bool nullToAbsent) {
-    return JournalEntriesCompanion(
-      id: Value(id),
-      documentId: Value(documentId),
-      totalDebitMinor: Value(totalDebitMinor),
-      totalCreditMinor: Value(totalCreditMinor),
-      createdAtEpoch: Value(createdAtEpoch),
-    );
-  }
-
-  factory JournalEntry.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return JournalEntry(
-      id: serializer.fromJson<int>(json['id']),
-      documentId: serializer.fromJson<int>(json['documentId']),
-      totalDebitMinor: serializer.fromJson<int>(json['totalDebitMinor']),
-      totalCreditMinor: serializer.fromJson<int>(json['totalCreditMinor']),
-      createdAtEpoch: serializer.fromJson<int>(json['createdAtEpoch']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'documentId': serializer.toJson<int>(documentId),
-      'totalDebitMinor': serializer.toJson<int>(totalDebitMinor),
-      'totalCreditMinor': serializer.toJson<int>(totalCreditMinor),
-      'createdAtEpoch': serializer.toJson<int>(createdAtEpoch),
-    };
-  }
-
-  JournalEntry copyWith({
-    int? id,
-    int? documentId,
-    int? totalDebitMinor,
-    int? totalCreditMinor,
-    int? createdAtEpoch,
-  }) => JournalEntry(
-    id: id ?? this.id,
-    documentId: documentId ?? this.documentId,
-    totalDebitMinor: totalDebitMinor ?? this.totalDebitMinor,
-    totalCreditMinor: totalCreditMinor ?? this.totalCreditMinor,
-    createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
-  );
-  JournalEntry copyWithCompanion(JournalEntriesCompanion data) {
-    return JournalEntry(
-      id: data.id.present ? data.id.value : this.id,
-      documentId: data.documentId.present
-          ? data.documentId.value
-          : this.documentId,
-      totalDebitMinor: data.totalDebitMinor.present
-          ? data.totalDebitMinor.value
-          : this.totalDebitMinor,
-      totalCreditMinor: data.totalCreditMinor.present
-          ? data.totalCreditMinor.value
-          : this.totalCreditMinor,
-      createdAtEpoch: data.createdAtEpoch.present
-          ? data.createdAtEpoch.value
-          : this.createdAtEpoch,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('JournalEntry(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('totalDebitMinor: $totalDebitMinor, ')
-          ..write('totalCreditMinor: $totalCreditMinor, ')
-          ..write('createdAtEpoch: $createdAtEpoch')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    documentId,
-    totalDebitMinor,
-    totalCreditMinor,
-    createdAtEpoch,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is JournalEntry &&
-          other.id == this.id &&
-          other.documentId == this.documentId &&
-          other.totalDebitMinor == this.totalDebitMinor &&
-          other.totalCreditMinor == this.totalCreditMinor &&
-          other.createdAtEpoch == this.createdAtEpoch);
-}
-
-class JournalEntriesCompanion extends UpdateCompanion<JournalEntry> {
-  final Value<int> id;
-  final Value<int> documentId;
-  final Value<int> totalDebitMinor;
-  final Value<int> totalCreditMinor;
-  final Value<int> createdAtEpoch;
-  const JournalEntriesCompanion({
-    this.id = const Value.absent(),
-    this.documentId = const Value.absent(),
-    this.totalDebitMinor = const Value.absent(),
-    this.totalCreditMinor = const Value.absent(),
-    this.createdAtEpoch = const Value.absent(),
-  });
-  JournalEntriesCompanion.insert({
-    this.id = const Value.absent(),
-    required int documentId,
-    required int totalDebitMinor,
-    required int totalCreditMinor,
-    required int createdAtEpoch,
-  }) : documentId = Value(documentId),
-       totalDebitMinor = Value(totalDebitMinor),
-       totalCreditMinor = Value(totalCreditMinor),
-       createdAtEpoch = Value(createdAtEpoch);
-  static Insertable<JournalEntry> custom({
-    Expression<int>? id,
-    Expression<int>? documentId,
-    Expression<int>? totalDebitMinor,
-    Expression<int>? totalCreditMinor,
-    Expression<int>? createdAtEpoch,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (documentId != null) 'document_id': documentId,
-      if (totalDebitMinor != null) 'total_debit_minor': totalDebitMinor,
-      if (totalCreditMinor != null) 'total_credit_minor': totalCreditMinor,
-      if (createdAtEpoch != null) 'created_at_epoch': createdAtEpoch,
-    });
-  }
-
-  JournalEntriesCompanion copyWith({
-    Value<int>? id,
-    Value<int>? documentId,
-    Value<int>? totalDebitMinor,
-    Value<int>? totalCreditMinor,
-    Value<int>? createdAtEpoch,
-  }) {
-    return JournalEntriesCompanion(
-      id: id ?? this.id,
-      documentId: documentId ?? this.documentId,
-      totalDebitMinor: totalDebitMinor ?? this.totalDebitMinor,
-      totalCreditMinor: totalCreditMinor ?? this.totalCreditMinor,
-      createdAtEpoch: createdAtEpoch ?? this.createdAtEpoch,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (documentId.present) {
-      map['document_id'] = Variable<int>(documentId.value);
-    }
-    if (totalDebitMinor.present) {
-      map['total_debit_minor'] = Variable<int>(totalDebitMinor.value);
-    }
-    if (totalCreditMinor.present) {
-      map['total_credit_minor'] = Variable<int>(totalCreditMinor.value);
-    }
-    if (createdAtEpoch.present) {
-      map['created_at_epoch'] = Variable<int>(createdAtEpoch.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('JournalEntriesCompanion(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('totalDebitMinor: $totalDebitMinor, ')
-          ..write('totalCreditMinor: $totalCreditMinor, ')
-          ..write('createdAtEpoch: $createdAtEpoch')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $JournalLinesTable extends JournalLines
     with TableInfo<$JournalLinesTable, JournalLine> {
   @override
@@ -16454,780 +17665,6 @@ class CustomerEntriesCompanion extends UpdateCompanion<CustomerEntry> {
   }
 }
 
-class $StockReconciliationLinesTable extends StockReconciliationLines
-    with TableInfo<$StockReconciliationLinesTable, StockReconciliationLine> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $StockReconciliationLinesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _documentIdMeta = const VerificationMeta(
-    'documentId',
-  );
-  @override
-  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
-    'document_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES financial_documents (id)',
-    ),
-  );
-  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
-    'lineNumber',
-  );
-  @override
-  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
-    'line_number',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
-  @override
-  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
-    'product_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES catalog_products (id)',
-    ),
-  );
-  static const VerificationMeta _locationIdMeta = const VerificationMeta(
-    'locationId',
-  );
-  @override
-  late final GeneratedColumn<int> locationId = GeneratedColumn<int>(
-    'location_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES catalog_stock_locations (id)',
-    ),
-  );
-  static const VerificationMeta _unitCodeMeta = const VerificationMeta(
-    'unitCode',
-  );
-  @override
-  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
-    'unit_code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _expectedQuantityMilliMeta =
-      const VerificationMeta('expectedQuantityMilli');
-  @override
-  late final GeneratedColumn<int> expectedQuantityMilli = GeneratedColumn<int>(
-    'expected_quantity_milli',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _actualQuantityMilliMeta =
-      const VerificationMeta('actualQuantityMilli');
-  @override
-  late final GeneratedColumn<int> actualQuantityMilli = GeneratedColumn<int>(
-    'actual_quantity_milli',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _varianceQuantityMilliMeta =
-      const VerificationMeta('varianceQuantityMilli');
-  @override
-  late final GeneratedColumn<int> varianceQuantityMilli = GeneratedColumn<int>(
-    'variance_quantity_milli',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _expectedCarryingValueMinorMeta =
-      const VerificationMeta('expectedCarryingValueMinor');
-  @override
-  late final GeneratedColumn<int> expectedCarryingValueMinor =
-      GeneratedColumn<int>(
-        'expected_carrying_value_minor',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _expectedSourceSequenceMeta =
-      const VerificationMeta('expectedSourceSequence');
-  @override
-  late final GeneratedColumn<int> expectedSourceSequence = GeneratedColumn<int>(
-    'expected_source_sequence',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    documentId,
-    lineNumber,
-    productId,
-    locationId,
-    unitCode,
-    expectedQuantityMilli,
-    actualQuantityMilli,
-    varianceQuantityMilli,
-    expectedCarryingValueMinor,
-    expectedSourceSequence,
-    status,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'stock_reconciliation_lines';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<StockReconciliationLine> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('document_id')) {
-      context.handle(
-        _documentIdMeta,
-        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_documentIdMeta);
-    }
-    if (data.containsKey('line_number')) {
-      context.handle(
-        _lineNumberMeta,
-        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_lineNumberMeta);
-    }
-    if (data.containsKey('product_id')) {
-      context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_productIdMeta);
-    }
-    if (data.containsKey('location_id')) {
-      context.handle(
-        _locationIdMeta,
-        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_locationIdMeta);
-    }
-    if (data.containsKey('unit_code')) {
-      context.handle(
-        _unitCodeMeta,
-        unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_unitCodeMeta);
-    }
-    if (data.containsKey('expected_quantity_milli')) {
-      context.handle(
-        _expectedQuantityMilliMeta,
-        expectedQuantityMilli.isAcceptableOrUnknown(
-          data['expected_quantity_milli']!,
-          _expectedQuantityMilliMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_expectedQuantityMilliMeta);
-    }
-    if (data.containsKey('actual_quantity_milli')) {
-      context.handle(
-        _actualQuantityMilliMeta,
-        actualQuantityMilli.isAcceptableOrUnknown(
-          data['actual_quantity_milli']!,
-          _actualQuantityMilliMeta,
-        ),
-      );
-    }
-    if (data.containsKey('variance_quantity_milli')) {
-      context.handle(
-        _varianceQuantityMilliMeta,
-        varianceQuantityMilli.isAcceptableOrUnknown(
-          data['variance_quantity_milli']!,
-          _varianceQuantityMilliMeta,
-        ),
-      );
-    }
-    if (data.containsKey('expected_carrying_value_minor')) {
-      context.handle(
-        _expectedCarryingValueMinorMeta,
-        expectedCarryingValueMinor.isAcceptableOrUnknown(
-          data['expected_carrying_value_minor']!,
-          _expectedCarryingValueMinorMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_expectedCarryingValueMinorMeta);
-    }
-    if (data.containsKey('expected_source_sequence')) {
-      context.handle(
-        _expectedSourceSequenceMeta,
-        expectedSourceSequence.isAcceptableOrUnknown(
-          data['expected_source_sequence']!,
-          _expectedSourceSequenceMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_expectedSourceSequenceMeta);
-    }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_statusMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  StockReconciliationLine map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return StockReconciliationLine(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      documentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}document_id'],
-      )!,
-      lineNumber: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}line_number'],
-      )!,
-      productId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}product_id'],
-      )!,
-      locationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}location_id'],
-      )!,
-      unitCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}unit_code'],
-      )!,
-      expectedQuantityMilli: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}expected_quantity_milli'],
-      )!,
-      actualQuantityMilli: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}actual_quantity_milli'],
-      ),
-      varianceQuantityMilli: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}variance_quantity_milli'],
-      ),
-      expectedCarryingValueMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}expected_carrying_value_minor'],
-      )!,
-      expectedSourceSequence: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}expected_source_sequence'],
-      )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
-    );
-  }
-
-  @override
-  $StockReconciliationLinesTable createAlias(String alias) {
-    return $StockReconciliationLinesTable(attachedDatabase, alias);
-  }
-}
-
-class StockReconciliationLine extends DataClass
-    implements Insertable<StockReconciliationLine> {
-  final int id;
-  final int documentId;
-  final int lineNumber;
-  final int productId;
-  final int locationId;
-  final String unitCode;
-  final int expectedQuantityMilli;
-  final int? actualQuantityMilli;
-  final int? varianceQuantityMilli;
-  final int expectedCarryingValueMinor;
-  final int expectedSourceSequence;
-  final String status;
-  const StockReconciliationLine({
-    required this.id,
-    required this.documentId,
-    required this.lineNumber,
-    required this.productId,
-    required this.locationId,
-    required this.unitCode,
-    required this.expectedQuantityMilli,
-    this.actualQuantityMilli,
-    this.varianceQuantityMilli,
-    required this.expectedCarryingValueMinor,
-    required this.expectedSourceSequence,
-    required this.status,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['document_id'] = Variable<int>(documentId);
-    map['line_number'] = Variable<int>(lineNumber);
-    map['product_id'] = Variable<int>(productId);
-    map['location_id'] = Variable<int>(locationId);
-    map['unit_code'] = Variable<String>(unitCode);
-    map['expected_quantity_milli'] = Variable<int>(expectedQuantityMilli);
-    if (!nullToAbsent || actualQuantityMilli != null) {
-      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli);
-    }
-    if (!nullToAbsent || varianceQuantityMilli != null) {
-      map['variance_quantity_milli'] = Variable<int>(varianceQuantityMilli);
-    }
-    map['expected_carrying_value_minor'] = Variable<int>(
-      expectedCarryingValueMinor,
-    );
-    map['expected_source_sequence'] = Variable<int>(expectedSourceSequence);
-    map['status'] = Variable<String>(status);
-    return map;
-  }
-
-  StockReconciliationLinesCompanion toCompanion(bool nullToAbsent) {
-    return StockReconciliationLinesCompanion(
-      id: Value(id),
-      documentId: Value(documentId),
-      lineNumber: Value(lineNumber),
-      productId: Value(productId),
-      locationId: Value(locationId),
-      unitCode: Value(unitCode),
-      expectedQuantityMilli: Value(expectedQuantityMilli),
-      actualQuantityMilli: actualQuantityMilli == null && nullToAbsent
-          ? const Value.absent()
-          : Value(actualQuantityMilli),
-      varianceQuantityMilli: varianceQuantityMilli == null && nullToAbsent
-          ? const Value.absent()
-          : Value(varianceQuantityMilli),
-      expectedCarryingValueMinor: Value(expectedCarryingValueMinor),
-      expectedSourceSequence: Value(expectedSourceSequence),
-      status: Value(status),
-    );
-  }
-
-  factory StockReconciliationLine.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return StockReconciliationLine(
-      id: serializer.fromJson<int>(json['id']),
-      documentId: serializer.fromJson<int>(json['documentId']),
-      lineNumber: serializer.fromJson<int>(json['lineNumber']),
-      productId: serializer.fromJson<int>(json['productId']),
-      locationId: serializer.fromJson<int>(json['locationId']),
-      unitCode: serializer.fromJson<String>(json['unitCode']),
-      expectedQuantityMilli: serializer.fromJson<int>(
-        json['expectedQuantityMilli'],
-      ),
-      actualQuantityMilli: serializer.fromJson<int?>(
-        json['actualQuantityMilli'],
-      ),
-      varianceQuantityMilli: serializer.fromJson<int?>(
-        json['varianceQuantityMilli'],
-      ),
-      expectedCarryingValueMinor: serializer.fromJson<int>(
-        json['expectedCarryingValueMinor'],
-      ),
-      expectedSourceSequence: serializer.fromJson<int>(
-        json['expectedSourceSequence'],
-      ),
-      status: serializer.fromJson<String>(json['status']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'documentId': serializer.toJson<int>(documentId),
-      'lineNumber': serializer.toJson<int>(lineNumber),
-      'productId': serializer.toJson<int>(productId),
-      'locationId': serializer.toJson<int>(locationId),
-      'unitCode': serializer.toJson<String>(unitCode),
-      'expectedQuantityMilli': serializer.toJson<int>(expectedQuantityMilli),
-      'actualQuantityMilli': serializer.toJson<int?>(actualQuantityMilli),
-      'varianceQuantityMilli': serializer.toJson<int?>(varianceQuantityMilli),
-      'expectedCarryingValueMinor': serializer.toJson<int>(
-        expectedCarryingValueMinor,
-      ),
-      'expectedSourceSequence': serializer.toJson<int>(expectedSourceSequence),
-      'status': serializer.toJson<String>(status),
-    };
-  }
-
-  StockReconciliationLine copyWith({
-    int? id,
-    int? documentId,
-    int? lineNumber,
-    int? productId,
-    int? locationId,
-    String? unitCode,
-    int? expectedQuantityMilli,
-    Value<int?> actualQuantityMilli = const Value.absent(),
-    Value<int?> varianceQuantityMilli = const Value.absent(),
-    int? expectedCarryingValueMinor,
-    int? expectedSourceSequence,
-    String? status,
-  }) => StockReconciliationLine(
-    id: id ?? this.id,
-    documentId: documentId ?? this.documentId,
-    lineNumber: lineNumber ?? this.lineNumber,
-    productId: productId ?? this.productId,
-    locationId: locationId ?? this.locationId,
-    unitCode: unitCode ?? this.unitCode,
-    expectedQuantityMilli: expectedQuantityMilli ?? this.expectedQuantityMilli,
-    actualQuantityMilli: actualQuantityMilli.present
-        ? actualQuantityMilli.value
-        : this.actualQuantityMilli,
-    varianceQuantityMilli: varianceQuantityMilli.present
-        ? varianceQuantityMilli.value
-        : this.varianceQuantityMilli,
-    expectedCarryingValueMinor:
-        expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
-    expectedSourceSequence:
-        expectedSourceSequence ?? this.expectedSourceSequence,
-    status: status ?? this.status,
-  );
-  StockReconciliationLine copyWithCompanion(
-    StockReconciliationLinesCompanion data,
-  ) {
-    return StockReconciliationLine(
-      id: data.id.present ? data.id.value : this.id,
-      documentId: data.documentId.present
-          ? data.documentId.value
-          : this.documentId,
-      lineNumber: data.lineNumber.present
-          ? data.lineNumber.value
-          : this.lineNumber,
-      productId: data.productId.present ? data.productId.value : this.productId,
-      locationId: data.locationId.present
-          ? data.locationId.value
-          : this.locationId,
-      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
-      expectedQuantityMilli: data.expectedQuantityMilli.present
-          ? data.expectedQuantityMilli.value
-          : this.expectedQuantityMilli,
-      actualQuantityMilli: data.actualQuantityMilli.present
-          ? data.actualQuantityMilli.value
-          : this.actualQuantityMilli,
-      varianceQuantityMilli: data.varianceQuantityMilli.present
-          ? data.varianceQuantityMilli.value
-          : this.varianceQuantityMilli,
-      expectedCarryingValueMinor: data.expectedCarryingValueMinor.present
-          ? data.expectedCarryingValueMinor.value
-          : this.expectedCarryingValueMinor,
-      expectedSourceSequence: data.expectedSourceSequence.present
-          ? data.expectedSourceSequence.value
-          : this.expectedSourceSequence,
-      status: data.status.present ? data.status.value : this.status,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('StockReconciliationLine(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('lineNumber: $lineNumber, ')
-          ..write('productId: $productId, ')
-          ..write('locationId: $locationId, ')
-          ..write('unitCode: $unitCode, ')
-          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
-          ..write('actualQuantityMilli: $actualQuantityMilli, ')
-          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
-          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
-          ..write('expectedSourceSequence: $expectedSourceSequence, ')
-          ..write('status: $status')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    documentId,
-    lineNumber,
-    productId,
-    locationId,
-    unitCode,
-    expectedQuantityMilli,
-    actualQuantityMilli,
-    varianceQuantityMilli,
-    expectedCarryingValueMinor,
-    expectedSourceSequence,
-    status,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is StockReconciliationLine &&
-          other.id == this.id &&
-          other.documentId == this.documentId &&
-          other.lineNumber == this.lineNumber &&
-          other.productId == this.productId &&
-          other.locationId == this.locationId &&
-          other.unitCode == this.unitCode &&
-          other.expectedQuantityMilli == this.expectedQuantityMilli &&
-          other.actualQuantityMilli == this.actualQuantityMilli &&
-          other.varianceQuantityMilli == this.varianceQuantityMilli &&
-          other.expectedCarryingValueMinor == this.expectedCarryingValueMinor &&
-          other.expectedSourceSequence == this.expectedSourceSequence &&
-          other.status == this.status);
-}
-
-class StockReconciliationLinesCompanion
-    extends UpdateCompanion<StockReconciliationLine> {
-  final Value<int> id;
-  final Value<int> documentId;
-  final Value<int> lineNumber;
-  final Value<int> productId;
-  final Value<int> locationId;
-  final Value<String> unitCode;
-  final Value<int> expectedQuantityMilli;
-  final Value<int?> actualQuantityMilli;
-  final Value<int?> varianceQuantityMilli;
-  final Value<int> expectedCarryingValueMinor;
-  final Value<int> expectedSourceSequence;
-  final Value<String> status;
-  const StockReconciliationLinesCompanion({
-    this.id = const Value.absent(),
-    this.documentId = const Value.absent(),
-    this.lineNumber = const Value.absent(),
-    this.productId = const Value.absent(),
-    this.locationId = const Value.absent(),
-    this.unitCode = const Value.absent(),
-    this.expectedQuantityMilli = const Value.absent(),
-    this.actualQuantityMilli = const Value.absent(),
-    this.varianceQuantityMilli = const Value.absent(),
-    this.expectedCarryingValueMinor = const Value.absent(),
-    this.expectedSourceSequence = const Value.absent(),
-    this.status = const Value.absent(),
-  });
-  StockReconciliationLinesCompanion.insert({
-    this.id = const Value.absent(),
-    required int documentId,
-    required int lineNumber,
-    required int productId,
-    required int locationId,
-    required String unitCode,
-    required int expectedQuantityMilli,
-    this.actualQuantityMilli = const Value.absent(),
-    this.varianceQuantityMilli = const Value.absent(),
-    required int expectedCarryingValueMinor,
-    required int expectedSourceSequence,
-    required String status,
-  }) : documentId = Value(documentId),
-       lineNumber = Value(lineNumber),
-       productId = Value(productId),
-       locationId = Value(locationId),
-       unitCode = Value(unitCode),
-       expectedQuantityMilli = Value(expectedQuantityMilli),
-       expectedCarryingValueMinor = Value(expectedCarryingValueMinor),
-       expectedSourceSequence = Value(expectedSourceSequence),
-       status = Value(status);
-  static Insertable<StockReconciliationLine> custom({
-    Expression<int>? id,
-    Expression<int>? documentId,
-    Expression<int>? lineNumber,
-    Expression<int>? productId,
-    Expression<int>? locationId,
-    Expression<String>? unitCode,
-    Expression<int>? expectedQuantityMilli,
-    Expression<int>? actualQuantityMilli,
-    Expression<int>? varianceQuantityMilli,
-    Expression<int>? expectedCarryingValueMinor,
-    Expression<int>? expectedSourceSequence,
-    Expression<String>? status,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (documentId != null) 'document_id': documentId,
-      if (lineNumber != null) 'line_number': lineNumber,
-      if (productId != null) 'product_id': productId,
-      if (locationId != null) 'location_id': locationId,
-      if (unitCode != null) 'unit_code': unitCode,
-      if (expectedQuantityMilli != null)
-        'expected_quantity_milli': expectedQuantityMilli,
-      if (actualQuantityMilli != null)
-        'actual_quantity_milli': actualQuantityMilli,
-      if (varianceQuantityMilli != null)
-        'variance_quantity_milli': varianceQuantityMilli,
-      if (expectedCarryingValueMinor != null)
-        'expected_carrying_value_minor': expectedCarryingValueMinor,
-      if (expectedSourceSequence != null)
-        'expected_source_sequence': expectedSourceSequence,
-      if (status != null) 'status': status,
-    });
-  }
-
-  StockReconciliationLinesCompanion copyWith({
-    Value<int>? id,
-    Value<int>? documentId,
-    Value<int>? lineNumber,
-    Value<int>? productId,
-    Value<int>? locationId,
-    Value<String>? unitCode,
-    Value<int>? expectedQuantityMilli,
-    Value<int?>? actualQuantityMilli,
-    Value<int?>? varianceQuantityMilli,
-    Value<int>? expectedCarryingValueMinor,
-    Value<int>? expectedSourceSequence,
-    Value<String>? status,
-  }) {
-    return StockReconciliationLinesCompanion(
-      id: id ?? this.id,
-      documentId: documentId ?? this.documentId,
-      lineNumber: lineNumber ?? this.lineNumber,
-      productId: productId ?? this.productId,
-      locationId: locationId ?? this.locationId,
-      unitCode: unitCode ?? this.unitCode,
-      expectedQuantityMilli:
-          expectedQuantityMilli ?? this.expectedQuantityMilli,
-      actualQuantityMilli: actualQuantityMilli ?? this.actualQuantityMilli,
-      varianceQuantityMilli:
-          varianceQuantityMilli ?? this.varianceQuantityMilli,
-      expectedCarryingValueMinor:
-          expectedCarryingValueMinor ?? this.expectedCarryingValueMinor,
-      expectedSourceSequence:
-          expectedSourceSequence ?? this.expectedSourceSequence,
-      status: status ?? this.status,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (documentId.present) {
-      map['document_id'] = Variable<int>(documentId.value);
-    }
-    if (lineNumber.present) {
-      map['line_number'] = Variable<int>(lineNumber.value);
-    }
-    if (productId.present) {
-      map['product_id'] = Variable<int>(productId.value);
-    }
-    if (locationId.present) {
-      map['location_id'] = Variable<int>(locationId.value);
-    }
-    if (unitCode.present) {
-      map['unit_code'] = Variable<String>(unitCode.value);
-    }
-    if (expectedQuantityMilli.present) {
-      map['expected_quantity_milli'] = Variable<int>(
-        expectedQuantityMilli.value,
-      );
-    }
-    if (actualQuantityMilli.present) {
-      map['actual_quantity_milli'] = Variable<int>(actualQuantityMilli.value);
-    }
-    if (varianceQuantityMilli.present) {
-      map['variance_quantity_milli'] = Variable<int>(
-        varianceQuantityMilli.value,
-      );
-    }
-    if (expectedCarryingValueMinor.present) {
-      map['expected_carrying_value_minor'] = Variable<int>(
-        expectedCarryingValueMinor.value,
-      );
-    }
-    if (expectedSourceSequence.present) {
-      map['expected_source_sequence'] = Variable<int>(
-        expectedSourceSequence.value,
-      );
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('StockReconciliationLinesCompanion(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('lineNumber: $lineNumber, ')
-          ..write('productId: $productId, ')
-          ..write('locationId: $locationId, ')
-          ..write('unitCode: $unitCode, ')
-          ..write('expectedQuantityMilli: $expectedQuantityMilli, ')
-          ..write('actualQuantityMilli: $actualQuantityMilli, ')
-          ..write('varianceQuantityMilli: $varianceQuantityMilli, ')
-          ..write('expectedCarryingValueMinor: $expectedCarryingValueMinor, ')
-          ..write('expectedSourceSequence: $expectedSourceSequence, ')
-          ..write('status: $status')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $CashReconciliationsTable extends CashReconciliations
     with TableInfo<$CashReconciliationsTable, CashReconciliation> {
   @override
@@ -17322,6 +17759,46 @@ class $CashReconciliationsTable extends CashReconciliations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _adjustmentDocumentIdMeta =
+      const VerificationMeta('adjustmentDocumentId');
+  @override
+  late final GeneratedColumn<int> adjustmentDocumentId = GeneratedColumn<int>(
+    'adjustment_document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _adjustmentCashEntryIdMeta =
+      const VerificationMeta('adjustmentCashEntryId');
+  @override
+  late final GeneratedColumn<int> adjustmentCashEntryId = GeneratedColumn<int>(
+    'adjustment_cash_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cash_entries (id)',
+    ),
+  );
+  static const VerificationMeta _adjustmentJournalEntryIdMeta =
+      const VerificationMeta('adjustmentJournalEntryId');
+  @override
+  late final GeneratedColumn<int> adjustmentJournalEntryId =
+      GeneratedColumn<int>(
+        'adjustment_journal_entry_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES journal_entries (id)',
+        ),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -17332,6 +17809,9 @@ class $CashReconciliationsTable extends CashReconciliations
     varianceMinor,
     expectedSourceSequence,
     status,
+    adjustmentDocumentId,
+    adjustmentCashEntryId,
+    adjustmentJournalEntryId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -17419,6 +17899,33 @@ class $CashReconciliationsTable extends CashReconciliations
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('adjustment_document_id')) {
+      context.handle(
+        _adjustmentDocumentIdMeta,
+        adjustmentDocumentId.isAcceptableOrUnknown(
+          data['adjustment_document_id']!,
+          _adjustmentDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adjustment_cash_entry_id')) {
+      context.handle(
+        _adjustmentCashEntryIdMeta,
+        adjustmentCashEntryId.isAcceptableOrUnknown(
+          data['adjustment_cash_entry_id']!,
+          _adjustmentCashEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adjustment_journal_entry_id')) {
+      context.handle(
+        _adjustmentJournalEntryIdMeta,
+        adjustmentJournalEntryId.isAcceptableOrUnknown(
+          data['adjustment_journal_entry_id']!,
+          _adjustmentJournalEntryIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -17460,6 +17967,18 @@ class $CashReconciliationsTable extends CashReconciliations
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      adjustmentDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_document_id'],
+      ),
+      adjustmentCashEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_cash_entry_id'],
+      ),
+      adjustmentJournalEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjustment_journal_entry_id'],
+      ),
     );
   }
 
@@ -17479,6 +17998,9 @@ class CashReconciliation extends DataClass
   final int varianceMinor;
   final int expectedSourceSequence;
   final String status;
+  final int? adjustmentDocumentId;
+  final int? adjustmentCashEntryId;
+  final int? adjustmentJournalEntryId;
   const CashReconciliation({
     required this.id,
     required this.documentId,
@@ -17488,6 +18010,9 @@ class CashReconciliation extends DataClass
     required this.varianceMinor,
     required this.expectedSourceSequence,
     required this.status,
+    this.adjustmentDocumentId,
+    this.adjustmentCashEntryId,
+    this.adjustmentJournalEntryId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -17500,6 +18025,17 @@ class CashReconciliation extends DataClass
     map['variance_minor'] = Variable<int>(varianceMinor);
     map['expected_source_sequence'] = Variable<int>(expectedSourceSequence);
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || adjustmentDocumentId != null) {
+      map['adjustment_document_id'] = Variable<int>(adjustmentDocumentId);
+    }
+    if (!nullToAbsent || adjustmentCashEntryId != null) {
+      map['adjustment_cash_entry_id'] = Variable<int>(adjustmentCashEntryId);
+    }
+    if (!nullToAbsent || adjustmentJournalEntryId != null) {
+      map['adjustment_journal_entry_id'] = Variable<int>(
+        adjustmentJournalEntryId,
+      );
+    }
     return map;
   }
 
@@ -17513,6 +18049,15 @@ class CashReconciliation extends DataClass
       varianceMinor: Value(varianceMinor),
       expectedSourceSequence: Value(expectedSourceSequence),
       status: Value(status),
+      adjustmentDocumentId: adjustmentDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentDocumentId),
+      adjustmentCashEntryId: adjustmentCashEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentCashEntryId),
+      adjustmentJournalEntryId: adjustmentJournalEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adjustmentJournalEntryId),
     );
   }
 
@@ -17534,6 +18079,15 @@ class CashReconciliation extends DataClass
         json['expectedSourceSequence'],
       ),
       status: serializer.fromJson<String>(json['status']),
+      adjustmentDocumentId: serializer.fromJson<int?>(
+        json['adjustmentDocumentId'],
+      ),
+      adjustmentCashEntryId: serializer.fromJson<int?>(
+        json['adjustmentCashEntryId'],
+      ),
+      adjustmentJournalEntryId: serializer.fromJson<int?>(
+        json['adjustmentJournalEntryId'],
+      ),
     );
   }
   @override
@@ -17548,6 +18102,11 @@ class CashReconciliation extends DataClass
       'varianceMinor': serializer.toJson<int>(varianceMinor),
       'expectedSourceSequence': serializer.toJson<int>(expectedSourceSequence),
       'status': serializer.toJson<String>(status),
+      'adjustmentDocumentId': serializer.toJson<int?>(adjustmentDocumentId),
+      'adjustmentCashEntryId': serializer.toJson<int?>(adjustmentCashEntryId),
+      'adjustmentJournalEntryId': serializer.toJson<int?>(
+        adjustmentJournalEntryId,
+      ),
     };
   }
 
@@ -17560,6 +18119,9 @@ class CashReconciliation extends DataClass
     int? varianceMinor,
     int? expectedSourceSequence,
     String? status,
+    Value<int?> adjustmentDocumentId = const Value.absent(),
+    Value<int?> adjustmentCashEntryId = const Value.absent(),
+    Value<int?> adjustmentJournalEntryId = const Value.absent(),
   }) => CashReconciliation(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -17570,6 +18132,15 @@ class CashReconciliation extends DataClass
     expectedSourceSequence:
         expectedSourceSequence ?? this.expectedSourceSequence,
     status: status ?? this.status,
+    adjustmentDocumentId: adjustmentDocumentId.present
+        ? adjustmentDocumentId.value
+        : this.adjustmentDocumentId,
+    adjustmentCashEntryId: adjustmentCashEntryId.present
+        ? adjustmentCashEntryId.value
+        : this.adjustmentCashEntryId,
+    adjustmentJournalEntryId: adjustmentJournalEntryId.present
+        ? adjustmentJournalEntryId.value
+        : this.adjustmentJournalEntryId,
   );
   CashReconciliation copyWithCompanion(CashReconciliationsCompanion data) {
     return CashReconciliation(
@@ -17593,6 +18164,15 @@ class CashReconciliation extends DataClass
           ? data.expectedSourceSequence.value
           : this.expectedSourceSequence,
       status: data.status.present ? data.status.value : this.status,
+      adjustmentDocumentId: data.adjustmentDocumentId.present
+          ? data.adjustmentDocumentId.value
+          : this.adjustmentDocumentId,
+      adjustmentCashEntryId: data.adjustmentCashEntryId.present
+          ? data.adjustmentCashEntryId.value
+          : this.adjustmentCashEntryId,
+      adjustmentJournalEntryId: data.adjustmentJournalEntryId.present
+          ? data.adjustmentJournalEntryId.value
+          : this.adjustmentJournalEntryId,
     );
   }
 
@@ -17606,7 +18186,10 @@ class CashReconciliation extends DataClass
           ..write('actualBalanceMinor: $actualBalanceMinor, ')
           ..write('varianceMinor: $varianceMinor, ')
           ..write('expectedSourceSequence: $expectedSourceSequence, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('adjustmentDocumentId: $adjustmentDocumentId, ')
+          ..write('adjustmentCashEntryId: $adjustmentCashEntryId, ')
+          ..write('adjustmentJournalEntryId: $adjustmentJournalEntryId')
           ..write(')'))
         .toString();
   }
@@ -17621,6 +18204,9 @@ class CashReconciliation extends DataClass
     varianceMinor,
     expectedSourceSequence,
     status,
+    adjustmentDocumentId,
+    adjustmentCashEntryId,
+    adjustmentJournalEntryId,
   );
   @override
   bool operator ==(Object other) =>
@@ -17633,7 +18219,10 @@ class CashReconciliation extends DataClass
           other.actualBalanceMinor == this.actualBalanceMinor &&
           other.varianceMinor == this.varianceMinor &&
           other.expectedSourceSequence == this.expectedSourceSequence &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.adjustmentDocumentId == this.adjustmentDocumentId &&
+          other.adjustmentCashEntryId == this.adjustmentCashEntryId &&
+          other.adjustmentJournalEntryId == this.adjustmentJournalEntryId);
 }
 
 class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
@@ -17645,6 +18234,9 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
   final Value<int> varianceMinor;
   final Value<int> expectedSourceSequence;
   final Value<String> status;
+  final Value<int?> adjustmentDocumentId;
+  final Value<int?> adjustmentCashEntryId;
+  final Value<int?> adjustmentJournalEntryId;
   const CashReconciliationsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -17654,6 +18246,9 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
     this.varianceMinor = const Value.absent(),
     this.expectedSourceSequence = const Value.absent(),
     this.status = const Value.absent(),
+    this.adjustmentDocumentId = const Value.absent(),
+    this.adjustmentCashEntryId = const Value.absent(),
+    this.adjustmentJournalEntryId = const Value.absent(),
   });
   CashReconciliationsCompanion.insert({
     this.id = const Value.absent(),
@@ -17664,6 +18259,9 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
     required int varianceMinor,
     required int expectedSourceSequence,
     required String status,
+    this.adjustmentDocumentId = const Value.absent(),
+    this.adjustmentCashEntryId = const Value.absent(),
+    this.adjustmentJournalEntryId = const Value.absent(),
   }) : documentId = Value(documentId),
        cashboxCode = Value(cashboxCode),
        expectedBalanceMinor = Value(expectedBalanceMinor),
@@ -17680,6 +18278,9 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
     Expression<int>? varianceMinor,
     Expression<int>? expectedSourceSequence,
     Expression<String>? status,
+    Expression<int>? adjustmentDocumentId,
+    Expression<int>? adjustmentCashEntryId,
+    Expression<int>? adjustmentJournalEntryId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -17693,6 +18294,12 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
       if (expectedSourceSequence != null)
         'expected_source_sequence': expectedSourceSequence,
       if (status != null) 'status': status,
+      if (adjustmentDocumentId != null)
+        'adjustment_document_id': adjustmentDocumentId,
+      if (adjustmentCashEntryId != null)
+        'adjustment_cash_entry_id': adjustmentCashEntryId,
+      if (adjustmentJournalEntryId != null)
+        'adjustment_journal_entry_id': adjustmentJournalEntryId,
     });
   }
 
@@ -17705,6 +18312,9 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
     Value<int>? varianceMinor,
     Value<int>? expectedSourceSequence,
     Value<String>? status,
+    Value<int?>? adjustmentDocumentId,
+    Value<int?>? adjustmentCashEntryId,
+    Value<int?>? adjustmentJournalEntryId,
   }) {
     return CashReconciliationsCompanion(
       id: id ?? this.id,
@@ -17716,6 +18326,11 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
       expectedSourceSequence:
           expectedSourceSequence ?? this.expectedSourceSequence,
       status: status ?? this.status,
+      adjustmentDocumentId: adjustmentDocumentId ?? this.adjustmentDocumentId,
+      adjustmentCashEntryId:
+          adjustmentCashEntryId ?? this.adjustmentCashEntryId,
+      adjustmentJournalEntryId:
+          adjustmentJournalEntryId ?? this.adjustmentJournalEntryId,
     );
   }
 
@@ -17748,6 +18363,19 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (adjustmentDocumentId.present) {
+      map['adjustment_document_id'] = Variable<int>(adjustmentDocumentId.value);
+    }
+    if (adjustmentCashEntryId.present) {
+      map['adjustment_cash_entry_id'] = Variable<int>(
+        adjustmentCashEntryId.value,
+      );
+    }
+    if (adjustmentJournalEntryId.present) {
+      map['adjustment_journal_entry_id'] = Variable<int>(
+        adjustmentJournalEntryId.value,
+      );
+    }
     return map;
   }
 
@@ -17761,7 +18389,10 @@ class CashReconciliationsCompanion extends UpdateCompanion<CashReconciliation> {
           ..write('actualBalanceMinor: $actualBalanceMinor, ')
           ..write('varianceMinor: $varianceMinor, ')
           ..write('expectedSourceSequence: $expectedSourceSequence, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('adjustmentDocumentId: $adjustmentDocumentId, ')
+          ..write('adjustmentCashEntryId: $adjustmentCashEntryId, ')
+          ..write('adjustmentJournalEntryId: $adjustmentJournalEntryId')
           ..write(')'))
         .toString();
   }
@@ -17802,6 +18433,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SaleReturnLinesTable saleReturnLines = $SaleReturnLinesTable(
     this,
   );
+  late final $JournalEntriesTable journalEntries = $JournalEntriesTable(this);
+  late final $StockReconciliationLinesTable stockReconciliationLines =
+      $StockReconciliationLinesTable(this);
   late final $InventoryMovementsTable inventoryMovements =
       $InventoryMovementsTable(this);
   late final $DocumentLinksTable documentLinks = $DocumentLinksTable(this);
@@ -17810,13 +18444,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CashEntriesTable cashEntries = $CashEntriesTable(this);
   late final $CashBalancesTable cashBalances = $CashBalancesTable(this);
-  late final $JournalEntriesTable journalEntries = $JournalEntriesTable(this);
   late final $JournalLinesTable journalLines = $JournalLinesTable(this);
   late final $CustomerEntriesTable customerEntries = $CustomerEntriesTable(
     this,
   );
-  late final $StockReconciliationLinesTable stockReconciliationLines =
-      $StockReconciliationLinesTable(this);
   late final $CashReconciliationsTable cashReconciliations =
       $CashReconciliationsTable(this);
   late final Index idxCatalogProductsSearch = Index(
@@ -17870,6 +18501,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxInventoryMovementsProductLocation = Index(
     'idx_inventory_movements_product_location',
     'CREATE INDEX idx_inventory_movements_product_location ON inventory_movements (product_id, location_id, id)',
+  );
+  late final Index idxInventoryMovementsReconciliationLine = Index(
+    'idx_inventory_movements_reconciliation_line',
+    'CREATE INDEX idx_inventory_movements_reconciliation_line ON inventory_movements (stock_reconciliation_line_id)',
   );
   late final Index idxPurchaseReturnLinesSource = Index(
     'idx_purchase_return_lines_source',
@@ -17934,15 +18569,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     saleLines,
     purchaseReturnLines,
     saleReturnLines,
+    journalEntries,
+    stockReconciliationLines,
     inventoryMovements,
     documentLinks,
     supplierEntries,
     cashEntries,
     cashBalances,
-    journalEntries,
     journalLines,
     customerEntries,
-    stockReconciliationLines,
     cashReconciliations,
     idxCatalogProductsSearch,
     idxCatalogProductsCodeSearch,
@@ -17957,6 +18592,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxFinancialDocumentsCustomerHistory,
     idxPurchaseLinesProduct,
     idxInventoryMovementsProductLocation,
+    idxInventoryMovementsReconciliationLine,
     idxPurchaseReturnLinesSource,
     idxSaleReturnLinesSource,
     idxDocumentLinksSource,
@@ -18190,27 +18826,6 @@ final class $$CatalogProductsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
-  _inventoryMovementsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.inventoryMovements,
-        aliasName: 'catalog_products__id__inventory_movements__product_id',
-      );
-
-  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
-    final manager = $$InventoryMovementsTableTableManager(
-      $_db,
-      $_db.inventoryMovements,
-    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _inventoryMovementsRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<
     $StockReconciliationLinesTable,
     List<StockReconciliationLine>
@@ -18231,6 +18846,27 @@ final class $$CatalogProductsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName: 'catalog_products__id__inventory_movements__product_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager = $$InventoryMovementsTableTableManager(
+      $_db,
+      $_db.inventoryMovements,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -18521,31 +19157,6 @@ class $$CatalogProductsTableFilterComposer
     return f(composer);
   }
 
-  Expression<bool> inventoryMovementsRefs(
-    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
-  ) {
-    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.inventoryMovements,
-      getReferencedColumn: (t) => t.productId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$InventoryMovementsTableFilterComposer(
-            $db: $db,
-            $table: $db.inventoryMovements,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<bool> stockReconciliationLinesRefs(
     Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
     f,
@@ -18570,6 +19181,31 @@ class $$CatalogProductsTableFilterComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -18906,32 +19542,6 @@ class $$CatalogProductsTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> inventoryMovementsRefs<T extends Object>(
-    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
-  ) {
-    final $$InventoryMovementsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.inventoryMovements,
-          getReferencedColumn: (t) => t.productId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$InventoryMovementsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.inventoryMovements,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
   Expression<T> stockReconciliationLinesRefs<T extends Object>(
     Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
     f,
@@ -18950,6 +19560,32 @@ class $$CatalogProductsTableAnnotationComposer
               }) => $$StockReconciliationLinesTableAnnotationComposer(
                 $db: $db,
                 $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -18983,8 +19619,8 @@ class $$CatalogProductsTableTableManager
             bool saleLinesRefs,
             bool purchaseReturnLinesRefs,
             bool saleReturnLinesRefs,
-            bool inventoryMovementsRefs,
             bool stockReconciliationLinesRefs,
+            bool inventoryMovementsRefs,
           })
         > {
   $$CatalogProductsTableTableManager(
@@ -19063,8 +19699,8 @@ class $$CatalogProductsTableTableManager
                 saleLinesRefs = false,
                 purchaseReturnLinesRefs = false,
                 saleReturnLinesRefs = false,
-                inventoryMovementsRefs = false,
                 stockReconciliationLinesRefs = false,
+                inventoryMovementsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -19079,9 +19715,9 @@ class $$CatalogProductsTableTableManager
                     if (saleLinesRefs) db.saleLines,
                     if (purchaseReturnLinesRefs) db.purchaseReturnLines,
                     if (saleReturnLinesRefs) db.saleReturnLines,
-                    if (inventoryMovementsRefs) db.inventoryMovements,
                     if (stockReconciliationLinesRefs)
                       db.stockReconciliationLines,
+                    if (inventoryMovementsRefs) db.inventoryMovements,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -19266,26 +19902,6 @@ class $$CatalogProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
-                      if (inventoryMovementsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CatalogProduct,
-                          $CatalogProductsTable,
-                          InventoryMovement,
-                          $InventoryMovementsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$CatalogProductsTableReferences
-                              ._inventoryMovementsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CatalogProductsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).inventoryMovementsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'product_id',
-                          typedResults: items,
-                        ),
                       if (stockReconciliationLinesRefs)
                         await $_getPrefetchedDataByColumns<
                           CatalogProduct,
@@ -19302,6 +19918,26 @@ class $$CatalogProductsTableTableManager
                                 table,
                                 p0,
                               ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogProduct,
+                          $CatalogProductsTable,
+                          InventoryMovement,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CatalogProductsTableReferences
+                              ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'product_id',
                           typedResults: items,
@@ -19336,8 +19972,8 @@ typedef $$CatalogProductsTableProcessedTableManager =
         bool saleLinesRefs,
         bool purchaseReturnLinesRefs,
         bool saleReturnLinesRefs,
-        bool inventoryMovementsRefs,
         bool stockReconciliationLinesRefs,
+        bool inventoryMovementsRefs,
       })
     >;
 typedef $$ProductUnitsTableCreateCompanionBuilder =
@@ -20537,28 +21173,6 @@ final class $$CatalogStockLocationsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
-  _inventoryMovementsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.inventoryMovements,
-        aliasName:
-            'catalog_stock_locations__id__inventory_movements__location_id',
-      );
-
-  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
-    final manager = $$InventoryMovementsTableTableManager(
-      $_db,
-      $_db.inventoryMovements,
-    ).filter((f) => f.locationId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _inventoryMovementsRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<
     $StockReconciliationLinesTable,
     List<StockReconciliationLine>
@@ -20580,6 +21194,28 @@ final class $$CatalogStockLocationsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName:
+            'catalog_stock_locations__id__inventory_movements__location_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager = $$InventoryMovementsTableTableManager(
+      $_db,
+      $_db.inventoryMovements,
+    ).filter((f) => f.locationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -20671,31 +21307,6 @@ class $$CatalogStockLocationsTableFilterComposer
     return f(composer);
   }
 
-  Expression<bool> inventoryMovementsRefs(
-    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
-  ) {
-    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.inventoryMovements,
-      getReferencedColumn: (t) => t.locationId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$InventoryMovementsTableFilterComposer(
-            $db: $db,
-            $table: $db.inventoryMovements,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<bool> stockReconciliationLinesRefs(
     Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
     f,
@@ -20720,6 +21331,31 @@ class $$CatalogStockLocationsTableFilterComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.locationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -20834,32 +21470,6 @@ class $$CatalogStockLocationsTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> inventoryMovementsRefs<T extends Object>(
-    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
-  ) {
-    final $$InventoryMovementsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.inventoryMovements,
-          getReferencedColumn: (t) => t.locationId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$InventoryMovementsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.inventoryMovements,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
   Expression<T> stockReconciliationLinesRefs<T extends Object>(
     Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
     f,
@@ -20886,6 +21496,32 @@ class $$CatalogStockLocationsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.locationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CatalogStockLocationsTableTableManager
@@ -20904,8 +21540,8 @@ class $$CatalogStockLocationsTableTableManager
           PrefetchHooks Function({
             bool stockBalancesRefs,
             bool financialDocumentsRefs,
-            bool inventoryMovementsRefs,
             bool stockReconciliationLinesRefs,
+            bool inventoryMovementsRefs,
           })
         > {
   $$CatalogStockLocationsTableTableManager(
@@ -20973,17 +21609,17 @@ class $$CatalogStockLocationsTableTableManager
               ({
                 stockBalancesRefs = false,
                 financialDocumentsRefs = false,
-                inventoryMovementsRefs = false,
                 stockReconciliationLinesRefs = false,
+                inventoryMovementsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (stockBalancesRefs) db.stockBalances,
                     if (financialDocumentsRefs) db.financialDocuments,
-                    if (inventoryMovementsRefs) db.inventoryMovements,
                     if (stockReconciliationLinesRefs)
                       db.stockReconciliationLines,
+                    if (inventoryMovementsRefs) db.inventoryMovements,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -21030,27 +21666,6 @@ class $$CatalogStockLocationsTableTableManager
                           referencedColumn: 'location_id',
                           typedResults: items,
                         ),
-                      if (inventoryMovementsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CatalogStockLocation,
-                          $CatalogStockLocationsTable,
-                          InventoryMovement,
-                          $InventoryMovementsTable
-                        >(
-                          currentTable: table,
-                          referencedTable:
-                              $$CatalogStockLocationsTableReferences
-                                  ._inventoryMovementsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$CatalogStockLocationsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).inventoryMovementsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'location_id',
-                          typedResults: items,
-                        ),
                       if (stockReconciliationLinesRefs)
                         await $_getPrefetchedDataByColumns<
                           CatalogStockLocation,
@@ -21068,6 +21683,27 @@ class $$CatalogStockLocationsTableTableManager
                                 table,
                                 p0,
                               ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'location_id',
+                          typedResults: items,
+                        ),
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogStockLocation,
+                          $CatalogStockLocationsTable,
+                          InventoryMovement,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$CatalogStockLocationsTableReferences
+                                  ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogStockLocationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'location_id',
                           typedResults: items,
@@ -21095,8 +21731,8 @@ typedef $$CatalogStockLocationsTableProcessedTableManager =
       PrefetchHooks Function({
         bool stockBalancesRefs,
         bool financialDocumentsRefs,
-        bool inventoryMovementsRefs,
         bool stockReconciliationLinesRefs,
+        bool inventoryMovementsRefs,
       })
     >;
 typedef $$StockBalancesTableCreateCompanionBuilder =
@@ -22925,6 +23561,35 @@ final class $$PurchasePriceEventsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockReconciliationLines,
+        aliasName: 'purchase_price_events__id__stock_reconciliation_lines__valuation_source_event_id',
+      );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager =
+        $$StockReconciliationLinesTableTableManager(
+          $_db,
+          $_db.stockReconciliationLines,
+        ).filter(
+          (f) =>
+              f.valuationSourceEventId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PurchasePriceEventsTableFilterComposer
@@ -23113,6 +23778,33 @@ class $$PurchasePriceEventsTableFilterComposer
               }) => $$LatestProductPurchasePricesTableFilterComposer(
                 $db: $db,
                 $table: $db.latestProductPurchasePrices,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.valuationSourceEventId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -23455,6 +24147,33 @@ class $$PurchasePriceEventsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.valuationSourceEventId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PurchasePriceEventsTableTableManager
@@ -23475,6 +24194,7 @@ class $$PurchasePriceEventsTableTableManager
             bool sourceOperationId,
             bool purchasePriceReversalsRefs,
             bool latestProductPurchasePricesRefs,
+            bool stockReconciliationLinesRefs,
           })
         > {
   $$PurchasePriceEventsTableTableManager(
@@ -23596,6 +24316,7 @@ class $$PurchasePriceEventsTableTableManager
                 sourceOperationId = false,
                 purchasePriceReversalsRefs = false,
                 latestProductPurchasePricesRefs = false,
+                stockReconciliationLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -23603,6 +24324,8 @@ class $$PurchasePriceEventsTableTableManager
                     if (purchasePriceReversalsRefs) db.purchasePriceReversals,
                     if (latestProductPurchasePricesRefs)
                       db.latestProductPurchasePrices,
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
                   ],
                   addJoins:
                       <
@@ -23691,6 +24414,26 @@ class $$PurchasePriceEventsTableTableManager
                           referencedColumn: 'source_event_id',
                           typedResults: items,
                         ),
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PurchasePriceEvent,
+                          $PurchasePriceEventsTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PurchasePriceEventsTableReferences
+                              ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PurchasePriceEventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'valuation_source_event_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -23716,6 +24459,7 @@ typedef $$PurchasePriceEventsTableProcessedTableManager =
         bool sourceOperationId,
         bool purchasePriceReversalsRefs,
         bool latestProductPurchasePricesRefs,
+        bool stockReconciliationLinesRefs,
       })
     >;
 typedef $$PurchasePriceReversalsTableCreateCompanionBuilder =
@@ -25794,6 +26538,24 @@ final class $$FinancialDocumentsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$JournalEntriesTable, List<JournalEntry>>
+  _journalEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.journalEntries,
+    aliasName: 'financial_documents__id__journal_entries__document_id',
+  );
+
+  $$JournalEntriesTableProcessedTableManager get journalEntriesRefs {
+    final manager = $$JournalEntriesTableTableManager(
+      $_db,
+      $_db.journalEntries,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_journalEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
   _inventoryMovementsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
@@ -25853,24 +26615,6 @@ final class $$FinancialDocumentsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$JournalEntriesTable, List<JournalEntry>>
-  _journalEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.journalEntries,
-    aliasName: 'financial_documents__id__journal_entries__document_id',
-  );
-
-  $$JournalEntriesTableProcessedTableManager get journalEntriesRefs {
-    final manager = $$JournalEntriesTableTableManager(
-      $_db,
-      $_db.journalEntries,
-    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_journalEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<$CustomerEntriesTable, List<CustomerEntry>>
   _customerEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.customerEntries,
@@ -25885,56 +26629,6 @@ final class $$FinancialDocumentsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _customerEntriesRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<
-    $StockReconciliationLinesTable,
-    List<StockReconciliationLine>
-  >
-  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.stockReconciliationLines,
-        aliasName:
-            'financial_documents__id__stock_reconciliation_lines__document_id',
-      );
-
-  $$StockReconciliationLinesTableProcessedTableManager
-  get stockReconciliationLinesRefs {
-    final manager = $$StockReconciliationLinesTableTableManager(
-      $_db,
-      $_db.stockReconciliationLines,
-    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _stockReconciliationLinesRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<
-    $CashReconciliationsTable,
-    List<CashReconciliation>
-  >
-  _cashReconciliationsRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.cashReconciliations,
-        aliasName: 'financial_documents__id__cash_reconciliations__document_id',
-      );
-
-  $$CashReconciliationsTableProcessedTableManager get cashReconciliationsRefs {
-    final manager = $$CashReconciliationsTableTableManager(
-      $_db,
-      $_db.cashReconciliations,
-    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _cashReconciliationsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -26219,6 +26913,31 @@ class $$FinancialDocumentsTableFilterComposer
     return f(composer);
   }
 
+  Expression<bool> journalEntriesRefs(
+    Expression<bool> Function($$JournalEntriesTableFilterComposer f) f,
+  ) {
+    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> inventoryMovementsRefs(
     Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
   ) {
@@ -26294,31 +27013,6 @@ class $$FinancialDocumentsTableFilterComposer
     return f(composer);
   }
 
-  Expression<bool> journalEntriesRefs(
-    Expression<bool> Function($$JournalEntriesTableFilterComposer f) f,
-  ) {
-    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.journalEntries,
-      getReferencedColumn: (t) => t.documentId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$JournalEntriesTableFilterComposer(
-            $db: $db,
-            $table: $db.journalEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<bool> customerEntriesRefs(
     Expression<bool> Function($$CustomerEntriesTableFilterComposer f) f,
   ) {
@@ -26335,58 +27029,6 @@ class $$FinancialDocumentsTableFilterComposer
           }) => $$CustomerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.customerEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> stockReconciliationLinesRefs(
-    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
-    f,
-  ) {
-    final $$StockReconciliationLinesTableFilterComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.stockReconciliationLines,
-          getReferencedColumn: (t) => t.documentId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$StockReconciliationLinesTableFilterComposer(
-                $db: $db,
-                $table: $db.stockReconciliationLines,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
-  Expression<bool> cashReconciliationsRefs(
-    Expression<bool> Function($$CashReconciliationsTableFilterComposer f) f,
-  ) {
-    final $$CashReconciliationsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.cashReconciliations,
-      getReferencedColumn: (t) => t.documentId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$CashReconciliationsTableFilterComposer(
-            $db: $db,
-            $table: $db.cashReconciliations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26850,6 +27492,31 @@ class $$FinancialDocumentsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> journalEntriesRefs<T extends Object>(
+    Expression<T> Function($$JournalEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> inventoryMovementsRefs<T extends Object>(
     Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
   ) {
@@ -26926,31 +27593,6 @@ class $$FinancialDocumentsTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> journalEntriesRefs<T extends Object>(
-    Expression<T> Function($$JournalEntriesTableAnnotationComposer a) f,
-  ) {
-    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.journalEntries,
-      getReferencedColumn: (t) => t.documentId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$JournalEntriesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.journalEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<T> customerEntriesRefs<T extends Object>(
     Expression<T> Function($$CustomerEntriesTableAnnotationComposer a) f,
   ) {
@@ -26973,59 +27615,6 @@ class $$FinancialDocumentsTableAnnotationComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
-    return f(composer);
-  }
-
-  Expression<T> stockReconciliationLinesRefs<T extends Object>(
-    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
-    f,
-  ) {
-    final $$StockReconciliationLinesTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.stockReconciliationLines,
-          getReferencedColumn: (t) => t.documentId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$StockReconciliationLinesTableAnnotationComposer(
-                $db: $db,
-                $table: $db.stockReconciliationLines,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
-  Expression<T> cashReconciliationsRefs<T extends Object>(
-    Expression<T> Function($$CashReconciliationsTableAnnotationComposer a) f,
-  ) {
-    final $$CashReconciliationsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.cashReconciliations,
-          getReferencedColumn: (t) => t.documentId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$CashReconciliationsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.cashReconciliations,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
     return f(composer);
   }
 }
@@ -27052,13 +27641,11 @@ class $$FinancialDocumentsTableTableManager
             bool saleLinesRefs,
             bool purchaseReturnLinesRefs,
             bool saleReturnLinesRefs,
+            bool journalEntriesRefs,
             bool inventoryMovementsRefs,
             bool supplierEntriesRefs,
             bool cashEntriesRefs,
-            bool journalEntriesRefs,
             bool customerEntriesRefs,
-            bool stockReconciliationLinesRefs,
-            bool cashReconciliationsRefs,
           })
         > {
   $$FinancialDocumentsTableTableManager(
@@ -27181,13 +27768,11 @@ class $$FinancialDocumentsTableTableManager
                 saleLinesRefs = false,
                 purchaseReturnLinesRefs = false,
                 saleReturnLinesRefs = false,
+                journalEntriesRefs = false,
                 inventoryMovementsRefs = false,
                 supplierEntriesRefs = false,
                 cashEntriesRefs = false,
-                journalEntriesRefs = false,
                 customerEntriesRefs = false,
-                stockReconciliationLinesRefs = false,
-                cashReconciliationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -27196,14 +27781,11 @@ class $$FinancialDocumentsTableTableManager
                     if (saleLinesRefs) db.saleLines,
                     if (purchaseReturnLinesRefs) db.purchaseReturnLines,
                     if (saleReturnLinesRefs) db.saleReturnLines,
+                    if (journalEntriesRefs) db.journalEntries,
                     if (inventoryMovementsRefs) db.inventoryMovements,
                     if (supplierEntriesRefs) db.supplierEntries,
                     if (cashEntriesRefs) db.cashEntries,
-                    if (journalEntriesRefs) db.journalEntries,
                     if (customerEntriesRefs) db.customerEntries,
-                    if (stockReconciliationLinesRefs)
-                      db.stockReconciliationLines,
-                    if (cashReconciliationsRefs) db.cashReconciliations,
                   ],
                   addJoins:
                       <
@@ -27354,6 +27936,26 @@ class $$FinancialDocumentsTableTableManager
                           referencedColumn: 'document_id',
                           typedResults: items,
                         ),
+                      if (journalEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          JournalEntry,
+                          $JournalEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._journalEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).journalEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
                       if (inventoryMovementsRefs)
                         await $_getPrefetchedDataByColumns<
                           FinancialDocument,
@@ -27414,26 +28016,6 @@ class $$FinancialDocumentsTableTableManager
                           referencedColumn: 'document_id',
                           typedResults: items,
                         ),
-                      if (journalEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          FinancialDocument,
-                          $FinancialDocumentsTable,
-                          JournalEntry,
-                          $JournalEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FinancialDocumentsTableReferences
-                              ._journalEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FinancialDocumentsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).journalEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'document_id',
-                          typedResults: items,
-                        ),
                       if (customerEntriesRefs)
                         await $_getPrefetchedDataByColumns<
                           FinancialDocument,
@@ -27450,46 +28032,6 @@ class $$FinancialDocumentsTableTableManager
                                 table,
                                 p0,
                               ).customerEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'document_id',
-                          typedResults: items,
-                        ),
-                      if (stockReconciliationLinesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          FinancialDocument,
-                          $FinancialDocumentsTable,
-                          StockReconciliationLine,
-                          $StockReconciliationLinesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FinancialDocumentsTableReferences
-                              ._stockReconciliationLinesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FinancialDocumentsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).stockReconciliationLinesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'document_id',
-                          typedResults: items,
-                        ),
-                      if (cashReconciliationsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          FinancialDocument,
-                          $FinancialDocumentsTable,
-                          CashReconciliation,
-                          $CashReconciliationsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FinancialDocumentsTableReferences
-                              ._cashReconciliationsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FinancialDocumentsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).cashReconciliationsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'document_id',
                           typedResults: items,
@@ -27523,13 +28065,11 @@ typedef $$FinancialDocumentsTableProcessedTableManager =
         bool saleLinesRefs,
         bool purchaseReturnLinesRefs,
         bool saleReturnLinesRefs,
+        bool journalEntriesRefs,
         bool inventoryMovementsRefs,
         bool supplierEntriesRefs,
         bool cashEntriesRefs,
-        bool journalEntriesRefs,
         bool customerEntriesRefs,
-        bool stockReconciliationLinesRefs,
-        bool cashReconciliationsRefs,
       })
     >;
 typedef $$PurchaseLinesTableCreateCompanionBuilder =
@@ -31128,6 +31668,1917 @@ typedef $$SaleReturnLinesTableProcessedTableManager =
         bool inventoryMovementsRefs,
       })
     >;
+typedef $$JournalEntriesTableCreateCompanionBuilder =
+    JournalEntriesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int totalDebitMinor,
+      required int totalCreditMinor,
+      required int createdAtEpoch,
+    });
+typedef $$JournalEntriesTableUpdateCompanionBuilder =
+    JournalEntriesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> totalDebitMinor,
+      Value<int> totalCreditMinor,
+      Value<int> createdAtEpoch,
+    });
+
+final class $$JournalEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $JournalEntriesTable, JournalEntry> {
+  $$JournalEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) => db
+      .financialDocuments
+      .createAlias('journal_entries__document_id__financial_documents__id');
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockReconciliationLines,
+        aliasName: 'journal_entries__id__stock_reconciliation_lines__adjustment_journal_entry_id',
+      );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager =
+        $$StockReconciliationLinesTableTableManager(
+          $_db,
+          $_db.stockReconciliationLines,
+        ).filter(
+          (f) =>
+              f.adjustmentJournalEntryId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$JournalLinesTable, List<JournalLine>>
+  _journalLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.journalLines,
+    aliasName: 'journal_entries__id__journal_lines__journal_entry_id',
+  );
+
+  $$JournalLinesTableProcessedTableManager get journalLinesRefs {
+    final manager = $$JournalLinesTableTableManager(
+      $_db,
+      $_db.journalLines,
+    ).filter((f) => f.journalEntryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_journalLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CashReconciliationsTable,
+    List<CashReconciliation>
+  >
+  _cashReconciliationsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cashReconciliations,
+        aliasName: 'journal_entries__id__cash_reconciliations__adjustment_journal_entry_id',
+      );
+
+  $$CashReconciliationsTableProcessedTableManager get cashReconciliationsRefs {
+    final manager =
+        $$CashReconciliationsTableTableManager(
+          $_db,
+          $_db.cashReconciliations,
+        ).filter(
+          (f) =>
+              f.adjustmentJournalEntryId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _cashReconciliationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$JournalEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $JournalEntriesTable> {
+  $$JournalEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalDebitMinor => $composableBuilder(
+    column: $table.totalDebitMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalCreditMinor => $composableBuilder(
+    column: $table.totalCreditMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.adjustmentJournalEntryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> journalLinesRefs(
+    Expression<bool> Function($$JournalLinesTableFilterComposer f) f,
+  ) {
+    final $$JournalLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.journalLines,
+      getReferencedColumn: (t) => t.journalEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.journalLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cashReconciliationsRefs(
+    Expression<bool> Function($$CashReconciliationsTableFilterComposer f) f,
+  ) {
+    final $$CashReconciliationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cashReconciliations,
+      getReferencedColumn: (t) => t.adjustmentJournalEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashReconciliationsTableFilterComposer(
+            $db: $db,
+            $table: $db.cashReconciliations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$JournalEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $JournalEntriesTable> {
+  $$JournalEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalDebitMinor => $composableBuilder(
+    column: $table.totalDebitMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalCreditMinor => $composableBuilder(
+    column: $table.totalCreditMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$JournalEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $JournalEntriesTable> {
+  $$JournalEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get totalDebitMinor => $composableBuilder(
+    column: $table.totalDebitMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalCreditMinor => $composableBuilder(
+    column: $table.totalCreditMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtEpoch => $composableBuilder(
+    column: $table.createdAtEpoch,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.adjustmentJournalEntryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> journalLinesRefs<T extends Object>(
+    Expression<T> Function($$JournalLinesTableAnnotationComposer a) f,
+  ) {
+    final $$JournalLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.journalLines,
+      getReferencedColumn: (t) => t.journalEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.journalLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> cashReconciliationsRefs<T extends Object>(
+    Expression<T> Function($$CashReconciliationsTableAnnotationComposer a) f,
+  ) {
+    final $$CashReconciliationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cashReconciliations,
+          getReferencedColumn: (t) => t.adjustmentJournalEntryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CashReconciliationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cashReconciliations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$JournalEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $JournalEntriesTable,
+          JournalEntry,
+          $$JournalEntriesTableFilterComposer,
+          $$JournalEntriesTableOrderingComposer,
+          $$JournalEntriesTableAnnotationComposer,
+          $$JournalEntriesTableCreateCompanionBuilder,
+          $$JournalEntriesTableUpdateCompanionBuilder,
+          (JournalEntry, $$JournalEntriesTableReferences),
+          JournalEntry,
+          PrefetchHooks Function({
+            bool documentId,
+            bool stockReconciliationLinesRefs,
+            bool journalLinesRefs,
+            bool cashReconciliationsRefs,
+          })
+        > {
+  $$JournalEntriesTableTableManager(
+    _$AppDatabase db,
+    $JournalEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$JournalEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$JournalEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$JournalEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> totalDebitMinor = const Value.absent(),
+                Value<int> totalCreditMinor = const Value.absent(),
+                Value<int> createdAtEpoch = const Value.absent(),
+              }) => JournalEntriesCompanion(
+                id: id,
+                documentId: documentId,
+                totalDebitMinor: totalDebitMinor,
+                totalCreditMinor: totalCreditMinor,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int totalDebitMinor,
+                required int totalCreditMinor,
+                required int createdAtEpoch,
+              }) => JournalEntriesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                totalDebitMinor: totalDebitMinor,
+                totalCreditMinor: totalCreditMinor,
+                createdAtEpoch: createdAtEpoch,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$JournalEntriesTable, JournalEntry>(table),
+                  $$JournalEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                stockReconciliationLinesRefs = false,
+                journalLinesRefs = false,
+                cashReconciliationsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
+                    if (journalLinesRefs) db.journalLines,
+                    if (cashReconciliationsRefs) db.cashReconciliations,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$JournalEntriesTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$JournalEntriesTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          JournalEntry,
+                          $JournalEntriesTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$JournalEntriesTableReferences
+                              ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$JournalEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'adjustment_journal_entry_id',
+                          typedResults: items,
+                        ),
+                      if (journalLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          JournalEntry,
+                          $JournalEntriesTable,
+                          JournalLine,
+                          $JournalLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$JournalEntriesTableReferences
+                              ._journalLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$JournalEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).journalLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'journal_entry_id',
+                          typedResults: items,
+                        ),
+                      if (cashReconciliationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          JournalEntry,
+                          $JournalEntriesTable,
+                          CashReconciliation,
+                          $CashReconciliationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$JournalEntriesTableReferences
+                              ._cashReconciliationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$JournalEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cashReconciliationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'adjustment_journal_entry_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$JournalEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $JournalEntriesTable,
+      JournalEntry,
+      $$JournalEntriesTableFilterComposer,
+      $$JournalEntriesTableOrderingComposer,
+      $$JournalEntriesTableAnnotationComposer,
+      $$JournalEntriesTableCreateCompanionBuilder,
+      $$JournalEntriesTableUpdateCompanionBuilder,
+      (JournalEntry, $$JournalEntriesTableReferences),
+      JournalEntry,
+      PrefetchHooks Function({
+        bool documentId,
+        bool stockReconciliationLinesRefs,
+        bool journalLinesRefs,
+        bool cashReconciliationsRefs,
+      })
+    >;
+typedef $$StockReconciliationLinesTableCreateCompanionBuilder =
+    StockReconciliationLinesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int lineNumber,
+      required int productId,
+      required int locationId,
+      required String unitCode,
+      required int expectedQuantityMilli,
+      Value<int?> actualQuantityMilli,
+      Value<int?> varianceQuantityMilli,
+      required int expectedCarryingValueMinor,
+      required int expectedSourceSequence,
+      required String status,
+      Value<String?> valuationSource,
+      Value<int?> valuationSourceEventId,
+      Value<int?> valuationCostMinor,
+      Value<int?> adjustmentDocumentId,
+      Value<int?> adjustmentMovementId,
+      Value<int?> adjustmentJournalEntryId,
+    });
+typedef $$StockReconciliationLinesTableUpdateCompanionBuilder =
+    StockReconciliationLinesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> lineNumber,
+      Value<int> productId,
+      Value<int> locationId,
+      Value<String> unitCode,
+      Value<int> expectedQuantityMilli,
+      Value<int?> actualQuantityMilli,
+      Value<int?> varianceQuantityMilli,
+      Value<int> expectedCarryingValueMinor,
+      Value<int> expectedSourceSequence,
+      Value<String> status,
+      Value<String?> valuationSource,
+      Value<int?> valuationSourceEventId,
+      Value<int?> valuationCostMinor,
+      Value<int?> adjustmentDocumentId,
+      Value<int?> adjustmentMovementId,
+      Value<int?> adjustmentJournalEntryId,
+    });
+
+final class $$StockReconciliationLinesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockReconciliationLinesTable,
+          StockReconciliationLine
+        > {
+  $$StockReconciliationLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'stock_reconciliation_lines__document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogProductsTable _productIdTable(_$AppDatabase db) =>
+      db.catalogProducts.createAlias(
+        'stock_reconciliation_lines__product_id__catalog_products__id',
+      );
+
+  $$CatalogProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$CatalogProductsTableTableManager(
+      $_db,
+      $_db.catalogProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogStockLocationsTable _locationIdTable(_$AppDatabase db) =>
+      db.catalogStockLocations.createAlias(
+        'stock_reconciliation_lines__location_id__catalog_stock_locations__id',
+      );
+
+  $$CatalogStockLocationsTableProcessedTableManager get locationId {
+    final $_column = $_itemColumn<int>('location_id')!;
+
+    final manager = $$CatalogStockLocationsTableTableManager(
+      $_db,
+      $_db.catalogStockLocations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_locationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PurchasePriceEventsTable _valuationSourceEventIdTable(
+    _$AppDatabase db,
+  ) => db.purchasePriceEvents.createAlias(
+    'stock_reconciliation_lines__valuation_source_event_id__purchase_price_events__id',
+  );
+
+  $$PurchasePriceEventsTableProcessedTableManager? get valuationSourceEventId {
+    final $_column = $_itemColumn<int>('valuation_source_event_id');
+    if ($_column == null) return null;
+    final manager = $$PurchasePriceEventsTableTableManager(
+      $_db,
+      $_db.purchasePriceEvents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _valuationSourceEventIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinancialDocumentsTable _adjustmentDocumentIdTable(
+    _$AppDatabase db,
+  ) => db.financialDocuments.createAlias(
+    'stock_reconciliation_lines__adjustment_document_id__financial_documents__id',
+  );
+
+  $$FinancialDocumentsTableProcessedTableManager? get adjustmentDocumentId {
+    final $_column = $_itemColumn<int>('adjustment_document_id');
+    if ($_column == null) return null;
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentDocumentIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $InventoryMovementsTable _adjustmentMovementIdTable(
+    _$AppDatabase db,
+  ) => db.inventoryMovements.createAlias(
+    'stock_reconciliation_lines__adjustment_movement_id__inventory_movements__id',
+  );
+
+  $$InventoryMovementsTableProcessedTableManager? get adjustmentMovementId {
+    final $_column = $_itemColumn<int>('adjustment_movement_id');
+    if ($_column == null) return null;
+    final manager = $$InventoryMovementsTableTableManager(
+      $_db,
+      $_db.inventoryMovements,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentMovementIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $JournalEntriesTable _adjustmentJournalEntryIdTable(
+    _$AppDatabase db,
+  ) => db.journalEntries.createAlias(
+    'stock_reconciliation_lines__adjustment_journal_entry_id__journal_entries__id',
+  );
+
+  $$JournalEntriesTableProcessedTableManager? get adjustmentJournalEntryId {
+    final $_column = $_itemColumn<int>('adjustment_journal_entry_id');
+    if ($_column == null) return null;
+    final manager = $$JournalEntriesTableTableManager(
+      $_db,
+      $_db.journalEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentJournalEntryIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName: 'stock_reconciliation_lines__id__inventory_movements__stock_reconciliation_line_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager =
+        $$InventoryMovementsTableTableManager(
+          $_db,
+          $_db.inventoryMovements,
+        ).filter(
+          (f) => f.stockReconciliationLineId.id.sqlEquals(
+            $_itemColumn<int>('id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$StockReconciliationLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get valuationSource => $composableBuilder(
+    column: $table.valuationSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get valuationCostMinor => $composableBuilder(
+    column: $table.valuationCostMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableFilterComposer get productId {
+    final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableFilterComposer get locationId {
+    final $$CatalogStockLocationsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableFilterComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$PurchasePriceEventsTableFilterComposer get valuationSourceEventId {
+    final $$PurchasePriceEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.valuationSourceEventId,
+      referencedTable: $db.purchasePriceEvents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchasePriceEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.purchasePriceEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableFilterComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$InventoryMovementsTableFilterComposer get adjustmentMovementId {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentMovementId,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$JournalEntriesTableFilterComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.stockReconciliationLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockReconciliationLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valuationSource => $composableBuilder(
+    column: $table.valuationSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get valuationCostMinor => $composableBuilder(
+    column: $table.valuationCostMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableOrderingComposer get productId {
+    final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableOrderingComposer get locationId {
+    final $$CatalogStockLocationsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableOrderingComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$PurchasePriceEventsTableOrderingComposer get valuationSourceEventId {
+    final $$PurchasePriceEventsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.valuationSourceEventId,
+          referencedTable: $db.purchasePriceEvents,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchasePriceEventsTableOrderingComposer(
+                $db: $db,
+                $table: $db.purchasePriceEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableOrderingComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$InventoryMovementsTableOrderingComposer get adjustmentMovementId {
+    final $$InventoryMovementsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentMovementId,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableOrderingComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$JournalEntriesTableOrderingComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockReconciliationLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
+  $$StockReconciliationLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitCode =>
+      $composableBuilder(column: $table.unitCode, builder: (column) => column);
+
+  GeneratedColumn<int> get expectedQuantityMilli => $composableBuilder(
+    column: $table.expectedQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualQuantityMilli => $composableBuilder(
+    column: $table.actualQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get varianceQuantityMilli => $composableBuilder(
+    column: $table.varianceQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedCarryingValueMinor => $composableBuilder(
+    column: $table.expectedCarryingValueMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedSourceSequence => $composableBuilder(
+    column: $table.expectedSourceSequence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get valuationSource => $composableBuilder(
+    column: $table.valuationSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get valuationCostMinor => $composableBuilder(
+    column: $table.valuationCostMinor,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$CatalogProductsTableAnnotationComposer get productId {
+    final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogStockLocationsTableAnnotationComposer get locationId {
+    final $$CatalogStockLocationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.locationId,
+          referencedTable: $db.catalogStockLocations,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CatalogStockLocationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.catalogStockLocations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$PurchasePriceEventsTableAnnotationComposer get valuationSourceEventId {
+    final $$PurchasePriceEventsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.valuationSourceEventId,
+          referencedTable: $db.purchasePriceEvents,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchasePriceEventsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.purchasePriceEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableAnnotationComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.adjustmentDocumentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$InventoryMovementsTableAnnotationComposer get adjustmentMovementId {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.adjustmentMovementId,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$JournalEntriesTableAnnotationComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.stockReconciliationLineId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$StockReconciliationLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockReconciliationLinesTable,
+          StockReconciliationLine,
+          $$StockReconciliationLinesTableFilterComposer,
+          $$StockReconciliationLinesTableOrderingComposer,
+          $$StockReconciliationLinesTableAnnotationComposer,
+          $$StockReconciliationLinesTableCreateCompanionBuilder,
+          $$StockReconciliationLinesTableUpdateCompanionBuilder,
+          (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
+          StockReconciliationLine,
+          PrefetchHooks Function({
+            bool documentId,
+            bool productId,
+            bool locationId,
+            bool valuationSourceEventId,
+            bool adjustmentDocumentId,
+            bool adjustmentMovementId,
+            bool adjustmentJournalEntryId,
+            bool inventoryMovementsRefs,
+          })
+        > {
+  $$StockReconciliationLinesTableTableManager(
+    _$AppDatabase db,
+    $StockReconciliationLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockReconciliationLinesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StockReconciliationLinesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StockReconciliationLinesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> lineNumber = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int> locationId = const Value.absent(),
+                Value<String> unitCode = const Value.absent(),
+                Value<int> expectedQuantityMilli = const Value.absent(),
+                Value<int?> actualQuantityMilli = const Value.absent(),
+                Value<int?> varianceQuantityMilli = const Value.absent(),
+                Value<int> expectedCarryingValueMinor = const Value.absent(),
+                Value<int> expectedSourceSequence = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> valuationSource = const Value.absent(),
+                Value<int?> valuationSourceEventId = const Value.absent(),
+                Value<int?> valuationCostMinor = const Value.absent(),
+                Value<int?> adjustmentDocumentId = const Value.absent(),
+                Value<int?> adjustmentMovementId = const Value.absent(),
+                Value<int?> adjustmentJournalEntryId = const Value.absent(),
+              }) => StockReconciliationLinesCompanion(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                productId: productId,
+                locationId: locationId,
+                unitCode: unitCode,
+                expectedQuantityMilli: expectedQuantityMilli,
+                actualQuantityMilli: actualQuantityMilli,
+                varianceQuantityMilli: varianceQuantityMilli,
+                expectedCarryingValueMinor: expectedCarryingValueMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+                valuationSource: valuationSource,
+                valuationSourceEventId: valuationSourceEventId,
+                valuationCostMinor: valuationCostMinor,
+                adjustmentDocumentId: adjustmentDocumentId,
+                adjustmentMovementId: adjustmentMovementId,
+                adjustmentJournalEntryId: adjustmentJournalEntryId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int lineNumber,
+                required int productId,
+                required int locationId,
+                required String unitCode,
+                required int expectedQuantityMilli,
+                Value<int?> actualQuantityMilli = const Value.absent(),
+                Value<int?> varianceQuantityMilli = const Value.absent(),
+                required int expectedCarryingValueMinor,
+                required int expectedSourceSequence,
+                required String status,
+                Value<String?> valuationSource = const Value.absent(),
+                Value<int?> valuationSourceEventId = const Value.absent(),
+                Value<int?> valuationCostMinor = const Value.absent(),
+                Value<int?> adjustmentDocumentId = const Value.absent(),
+                Value<int?> adjustmentMovementId = const Value.absent(),
+                Value<int?> adjustmentJournalEntryId = const Value.absent(),
+              }) => StockReconciliationLinesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                productId: productId,
+                locationId: locationId,
+                unitCode: unitCode,
+                expectedQuantityMilli: expectedQuantityMilli,
+                actualQuantityMilli: actualQuantityMilli,
+                varianceQuantityMilli: varianceQuantityMilli,
+                expectedCarryingValueMinor: expectedCarryingValueMinor,
+                expectedSourceSequence: expectedSourceSequence,
+                status: status,
+                valuationSource: valuationSource,
+                valuationSourceEventId: valuationSourceEventId,
+                valuationCostMinor: valuationCostMinor,
+                adjustmentDocumentId: adjustmentDocumentId,
+                adjustmentMovementId: adjustmentMovementId,
+                adjustmentJournalEntryId: adjustmentJournalEntryId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $StockReconciliationLinesTable,
+                    StockReconciliationLine
+                  >(table),
+                  $$StockReconciliationLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                productId = false,
+                locationId = false,
+                valuationSourceEventId = false,
+                adjustmentDocumentId = false,
+                adjustmentMovementId = false,
+                adjustmentJournalEntryId = false,
+                inventoryMovementsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (inventoryMovementsRefs) db.inventoryMovements,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._documentIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._documentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._productIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._productIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (locationId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.locationId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._locationIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._locationIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (valuationSourceEventId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.valuationSourceEventId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._valuationSourceEventIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._valuationSourceEventIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentDocumentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentDocumentId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentDocumentIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentDocumentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentMovementId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentMovementId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentMovementIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentMovementIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentJournalEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentJournalEntryId,
+                            referencedTable:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentJournalEntryIdTable(db),
+                            referencedColumn:
+                                $$StockReconciliationLinesTableReferences
+                                    ._adjustmentJournalEntryIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable,
+                          InventoryMovement,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$StockReconciliationLinesTableReferences
+                                  ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockReconciliationLinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'stock_reconciliation_line_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockReconciliationLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockReconciliationLinesTable,
+      StockReconciliationLine,
+      $$StockReconciliationLinesTableFilterComposer,
+      $$StockReconciliationLinesTableOrderingComposer,
+      $$StockReconciliationLinesTableAnnotationComposer,
+      $$StockReconciliationLinesTableCreateCompanionBuilder,
+      $$StockReconciliationLinesTableUpdateCompanionBuilder,
+      (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
+      StockReconciliationLine,
+      PrefetchHooks Function({
+        bool documentId,
+        bool productId,
+        bool locationId,
+        bool valuationSourceEventId,
+        bool adjustmentDocumentId,
+        bool adjustmentMovementId,
+        bool adjustmentJournalEntryId,
+        bool inventoryMovementsRefs,
+      })
+    >;
 typedef $$InventoryMovementsTableCreateCompanionBuilder =
     InventoryMovementsCompanion Function({
       Value<int> id,
@@ -31136,6 +33587,7 @@ typedef $$InventoryMovementsTableCreateCompanionBuilder =
       Value<int?> saleLineId,
       Value<int?> purchaseReturnLineId,
       Value<int?> saleReturnLineId,
+      Value<int?> stockReconciliationLineId,
       Value<String?> sourceLineId,
       required int productId,
       required int locationId,
@@ -31151,6 +33603,7 @@ typedef $$InventoryMovementsTableUpdateCompanionBuilder =
       Value<int?> saleLineId,
       Value<int?> purchaseReturnLineId,
       Value<int?> saleReturnLineId,
+      Value<int?> stockReconciliationLineId,
       Value<String?> sourceLineId,
       Value<int> productId,
       Value<int> locationId,
@@ -31266,6 +33719,29 @@ final class $$InventoryMovementsTableReferences
     );
   }
 
+  static $StockReconciliationLinesTable _stockReconciliationLineIdTable(
+    _$AppDatabase db,
+  ) => db.stockReconciliationLines.createAlias(
+    'inventory_movements__stock_reconciliation_line_id__stock_reconciliation_lines__id',
+  );
+
+  $$StockReconciliationLinesTableProcessedTableManager?
+  get stockReconciliationLineId {
+    final $_column = $_itemColumn<int>('stock_reconciliation_line_id');
+    if ($_column == null) return null;
+    final manager = $$StockReconciliationLinesTableTableManager(
+      $_db,
+      $_db.stockReconciliationLines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _stockReconciliationLineIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
   static $CatalogProductsTable _productIdTable(_$AppDatabase db) => db
       .catalogProducts
       .createAlias('inventory_movements__product_id__catalog_products__id');
@@ -31300,6 +33776,34 @@ final class $$InventoryMovementsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StockReconciliationLinesTable,
+    List<StockReconciliationLine>
+  >
+  _stockReconciliationLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockReconciliationLines,
+        aliasName: 'inventory_movements__id__stock_reconciliation_lines__adjustment_movement_id',
+      );
+
+  $$StockReconciliationLinesTableProcessedTableManager
+  get stockReconciliationLinesRefs {
+    final manager =
+        $$StockReconciliationLinesTableTableManager(
+          $_db,
+          $_db.stockReconciliationLines,
+        ).filter(
+          (f) => f.adjustmentMovementId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockReconciliationLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -31453,6 +33957,30 @@ class $$InventoryMovementsTableFilterComposer
     return composer;
   }
 
+  $$StockReconciliationLinesTableFilterComposer get stockReconciliationLineId {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.stockReconciliationLineId,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
   $$CatalogProductsTableFilterComposer get productId {
     final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -31498,6 +34026,33 @@ class $$InventoryMovementsTableFilterComposer
               ),
         );
     return composer;
+  }
+
+  Expression<bool> stockReconciliationLinesRefs(
+    Expression<bool> Function($$StockReconciliationLinesTableFilterComposer f)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.adjustmentMovementId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableFilterComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 }
 
@@ -31648,6 +34203,31 @@ class $$InventoryMovementsTableOrderingComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return composer;
+  }
+
+  $$StockReconciliationLinesTableOrderingComposer
+  get stockReconciliationLineId {
+    final $$StockReconciliationLinesTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.stockReconciliationLineId,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableOrderingComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 
@@ -31848,6 +34428,31 @@ class $$InventoryMovementsTableAnnotationComposer
     return composer;
   }
 
+  $$StockReconciliationLinesTableAnnotationComposer
+  get stockReconciliationLineId {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.stockReconciliationLineId,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
   $$CatalogProductsTableAnnotationComposer get productId {
     final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -31894,6 +34499,33 @@ class $$InventoryMovementsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> stockReconciliationLinesRefs<T extends Object>(
+    Expression<T> Function($$StockReconciliationLinesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$StockReconciliationLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockReconciliationLines,
+          getReferencedColumn: (t) => t.adjustmentMovementId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockReconciliationLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockReconciliationLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$InventoryMovementsTableTableManager
@@ -31915,8 +34547,10 @@ class $$InventoryMovementsTableTableManager
             bool saleLineId,
             bool purchaseReturnLineId,
             bool saleReturnLineId,
+            bool stockReconciliationLineId,
             bool productId,
             bool locationId,
+            bool stockReconciliationLinesRefs,
           })
         > {
   $$InventoryMovementsTableTableManager(
@@ -31943,6 +34577,7 @@ class $$InventoryMovementsTableTableManager
                 Value<int?> saleLineId = const Value.absent(),
                 Value<int?> purchaseReturnLineId = const Value.absent(),
                 Value<int?> saleReturnLineId = const Value.absent(),
+                Value<int?> stockReconciliationLineId = const Value.absent(),
                 Value<String?> sourceLineId = const Value.absent(),
                 Value<int> productId = const Value.absent(),
                 Value<int> locationId = const Value.absent(),
@@ -31956,6 +34591,7 @@ class $$InventoryMovementsTableTableManager
                 saleLineId: saleLineId,
                 purchaseReturnLineId: purchaseReturnLineId,
                 saleReturnLineId: saleReturnLineId,
+                stockReconciliationLineId: stockReconciliationLineId,
                 sourceLineId: sourceLineId,
                 productId: productId,
                 locationId: locationId,
@@ -31971,6 +34607,7 @@ class $$InventoryMovementsTableTableManager
                 Value<int?> saleLineId = const Value.absent(),
                 Value<int?> purchaseReturnLineId = const Value.absent(),
                 Value<int?> saleReturnLineId = const Value.absent(),
+                Value<int?> stockReconciliationLineId = const Value.absent(),
                 Value<String?> sourceLineId = const Value.absent(),
                 required int productId,
                 required int locationId,
@@ -31984,6 +34621,7 @@ class $$InventoryMovementsTableTableManager
                 saleLineId: saleLineId,
                 purchaseReturnLineId: purchaseReturnLineId,
                 saleReturnLineId: saleReturnLineId,
+                stockReconciliationLineId: stockReconciliationLineId,
                 sourceLineId: sourceLineId,
                 productId: productId,
                 locationId: locationId,
@@ -32008,12 +34646,17 @@ class $$InventoryMovementsTableTableManager
                 saleLineId = false,
                 purchaseReturnLineId = false,
                 saleReturnLineId = false,
+                stockReconciliationLineId = false,
                 productId = false,
                 locationId = false,
+                stockReconciliationLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (stockReconciliationLinesRefs)
+                      db.stockReconciliationLines,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -32090,6 +34733,18 @@ class $$InventoryMovementsTableTableManager
                                     .id,
                           ) as T;
                         }
+                        if (stockReconciliationLineId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.stockReconciliationLineId,
+                            referencedTable: $$InventoryMovementsTableReferences
+                                ._stockReconciliationLineIdTable(db),
+                            referencedColumn:
+                                $$InventoryMovementsTableReferences
+                                    ._stockReconciliationLineIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
                         if (productId) {
                           state = state.withJoin(
                             currentTable: table,
@@ -32118,7 +34773,28 @@ class $$InventoryMovementsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (stockReconciliationLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          InventoryMovement,
+                          $InventoryMovementsTable,
+                          StockReconciliationLine,
+                          $StockReconciliationLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$InventoryMovementsTableReferences
+                              ._stockReconciliationLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$InventoryMovementsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockReconciliationLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'adjustment_movement_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -32144,8 +34820,10 @@ typedef $$InventoryMovementsTableProcessedTableManager =
         bool saleLineId,
         bool purchaseReturnLineId,
         bool saleReturnLineId,
+        bool stockReconciliationLineId,
         bool productId,
         bool locationId,
+        bool stockReconciliationLinesRefs,
       })
     >;
 typedef $$DocumentLinksTableCreateCompanionBuilder =
@@ -33023,6 +35701,34 @@ final class $$CashEntriesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $CashReconciliationsTable,
+    List<CashReconciliation>
+  >
+  _cashReconciliationsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cashReconciliations,
+        aliasName:
+            'cash_entries__id__cash_reconciliations__adjustment_cash_entry_id',
+      );
+
+  $$CashReconciliationsTableProcessedTableManager get cashReconciliationsRefs {
+    final manager =
+        $$CashReconciliationsTableTableManager(
+          $_db,
+          $_db.cashReconciliations,
+        ).filter(
+          (f) => f.adjustmentCashEntryId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _cashReconciliationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CashEntriesTableFilterComposer
@@ -33080,6 +35786,31 @@ class $$CashEntriesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> cashReconciliationsRefs(
+    Expression<bool> Function($$CashReconciliationsTableFilterComposer f) f,
+  ) {
+    final $$CashReconciliationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cashReconciliations,
+      getReferencedColumn: (t) => t.adjustmentCashEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashReconciliationsTableFilterComposer(
+            $db: $db,
+            $table: $db.cashReconciliations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -33194,6 +35925,32 @@ class $$CashEntriesTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> cashReconciliationsRefs<T extends Object>(
+    Expression<T> Function($$CashReconciliationsTableAnnotationComposer a) f,
+  ) {
+    final $$CashReconciliationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cashReconciliations,
+          getReferencedColumn: (t) => t.adjustmentCashEntryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CashReconciliationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cashReconciliations,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CashEntriesTableTableManager
@@ -33209,7 +35966,10 @@ class $$CashEntriesTableTableManager
           $$CashEntriesTableUpdateCompanionBuilder,
           (CashEntry, $$CashEntriesTableReferences),
           CashEntry,
-          PrefetchHooks Function({bool documentId})
+          PrefetchHooks Function({
+            bool documentId,
+            bool cashReconciliationsRefs,
+          })
         > {
   $$CashEntriesTableTableManager(_$AppDatabase db, $CashEntriesTable table)
     : super(
@@ -33262,45 +36022,69 @@ class $$CashEntriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({documentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (documentId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.documentId,
-                        referencedTable: $$CashEntriesTableReferences
-                            ._documentIdTable(db),
-                        referencedColumn: $$CashEntriesTableReferences
-                            ._documentIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({documentId = false, cashReconciliationsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (cashReconciliationsRefs) db.cashReconciliations,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$CashEntriesTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$CashEntriesTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (cashReconciliationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CashEntry,
+                          $CashEntriesTable,
+                          CashReconciliation,
+                          $CashReconciliationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CashEntriesTableReferences
+                              ._cashReconciliationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CashEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cashReconciliationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'adjustment_cash_entry_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -33317,7 +36101,7 @@ typedef $$CashEntriesTableProcessedTableManager =
       $$CashEntriesTableUpdateCompanionBuilder,
       (CashEntry, $$CashEntriesTableReferences),
       CashEntry,
-      PrefetchHooks Function({bool documentId})
+      PrefetchHooks Function({bool documentId, bool cashReconciliationsRefs})
     >;
 typedef $$CashBalancesTableCreateCompanionBuilder =
     CashBalancesCompanion Function({
@@ -33495,421 +36279,6 @@ typedef $$CashBalancesTableProcessedTableManager =
       ),
       CashBalance,
       PrefetchHooks Function()
-    >;
-typedef $$JournalEntriesTableCreateCompanionBuilder =
-    JournalEntriesCompanion Function({
-      Value<int> id,
-      required int documentId,
-      required int totalDebitMinor,
-      required int totalCreditMinor,
-      required int createdAtEpoch,
-    });
-typedef $$JournalEntriesTableUpdateCompanionBuilder =
-    JournalEntriesCompanion Function({
-      Value<int> id,
-      Value<int> documentId,
-      Value<int> totalDebitMinor,
-      Value<int> totalCreditMinor,
-      Value<int> createdAtEpoch,
-    });
-
-final class $$JournalEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $JournalEntriesTable, JournalEntry> {
-  $$JournalEntriesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) => db
-      .financialDocuments
-      .createAlias('journal_entries__document_id__financial_documents__id');
-
-  $$FinancialDocumentsTableProcessedTableManager get documentId {
-    final $_column = $_itemColumn<int>('document_id')!;
-
-    final manager = $$FinancialDocumentsTableTableManager(
-      $_db,
-      $_db.financialDocuments,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<$JournalLinesTable, List<JournalLine>>
-  _journalLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.journalLines,
-    aliasName: 'journal_entries__id__journal_lines__journal_entry_id',
-  );
-
-  $$JournalLinesTableProcessedTableManager get journalLinesRefs {
-    final manager = $$JournalLinesTableTableManager(
-      $_db,
-      $_db.journalLines,
-    ).filter((f) => f.journalEntryId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_journalLinesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$JournalEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $JournalEntriesTable> {
-  $$JournalEntriesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get totalDebitMinor => $composableBuilder(
-    column: $table.totalDebitMinor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get totalCreditMinor => $composableBuilder(
-    column: $table.totalCreditMinor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAtEpoch => $composableBuilder(
-    column: $table.createdAtEpoch,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FinancialDocumentsTableFilterComposer get documentId {
-    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.financialDocuments,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FinancialDocumentsTableFilterComposer(
-            $db: $db,
-            $table: $db.financialDocuments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<bool> journalLinesRefs(
-    Expression<bool> Function($$JournalLinesTableFilterComposer f) f,
-  ) {
-    final $$JournalLinesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.journalLines,
-      getReferencedColumn: (t) => t.journalEntryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$JournalLinesTableFilterComposer(
-            $db: $db,
-            $table: $db.journalLines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$JournalEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $JournalEntriesTable> {
-  $$JournalEntriesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get totalDebitMinor => $composableBuilder(
-    column: $table.totalDebitMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get totalCreditMinor => $composableBuilder(
-    column: $table.totalCreditMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAtEpoch => $composableBuilder(
-    column: $table.createdAtEpoch,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FinancialDocumentsTableOrderingComposer get documentId {
-    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.financialDocuments,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FinancialDocumentsTableOrderingComposer(
-            $db: $db,
-            $table: $db.financialDocuments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$JournalEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $JournalEntriesTable> {
-  $$JournalEntriesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<int> get totalDebitMinor => $composableBuilder(
-    column: $table.totalDebitMinor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get totalCreditMinor => $composableBuilder(
-    column: $table.totalCreditMinor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get createdAtEpoch => $composableBuilder(
-    column: $table.createdAtEpoch,
-    builder: (column) => column,
-  );
-
-  $$FinancialDocumentsTableAnnotationComposer get documentId {
-    final $$FinancialDocumentsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.documentId,
-          referencedTable: $db.financialDocuments,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$FinancialDocumentsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.financialDocuments,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-
-  Expression<T> journalLinesRefs<T extends Object>(
-    Expression<T> Function($$JournalLinesTableAnnotationComposer a) f,
-  ) {
-    final $$JournalLinesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.journalLines,
-      getReferencedColumn: (t) => t.journalEntryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$JournalLinesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.journalLines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$JournalEntriesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $JournalEntriesTable,
-          JournalEntry,
-          $$JournalEntriesTableFilterComposer,
-          $$JournalEntriesTableOrderingComposer,
-          $$JournalEntriesTableAnnotationComposer,
-          $$JournalEntriesTableCreateCompanionBuilder,
-          $$JournalEntriesTableUpdateCompanionBuilder,
-          (JournalEntry, $$JournalEntriesTableReferences),
-          JournalEntry,
-          PrefetchHooks Function({bool documentId, bool journalLinesRefs})
-        > {
-  $$JournalEntriesTableTableManager(
-    _$AppDatabase db,
-    $JournalEntriesTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$JournalEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$JournalEntriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$JournalEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int> documentId = const Value.absent(),
-                Value<int> totalDebitMinor = const Value.absent(),
-                Value<int> totalCreditMinor = const Value.absent(),
-                Value<int> createdAtEpoch = const Value.absent(),
-              }) => JournalEntriesCompanion(
-                id: id,
-                documentId: documentId,
-                totalDebitMinor: totalDebitMinor,
-                totalCreditMinor: totalCreditMinor,
-                createdAtEpoch: createdAtEpoch,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required int documentId,
-                required int totalDebitMinor,
-                required int totalCreditMinor,
-                required int createdAtEpoch,
-              }) => JournalEntriesCompanion.insert(
-                id: id,
-                documentId: documentId,
-                totalDebitMinor: totalDebitMinor,
-                totalCreditMinor: totalCreditMinor,
-                createdAtEpoch: createdAtEpoch,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$JournalEntriesTable, JournalEntry>(table),
-                  $$JournalEntriesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({documentId = false, journalLinesRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (journalLinesRefs) db.journalLines,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (documentId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.documentId,
-                            referencedTable: $$JournalEntriesTableReferences
-                                ._documentIdTable(db),
-                            referencedColumn: $$JournalEntriesTableReferences
-                                ._documentIdTable(db)
-                                .id,
-                          ) as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (journalLinesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          JournalEntry,
-                          $JournalEntriesTable,
-                          JournalLine,
-                          $JournalLinesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$JournalEntriesTableReferences
-                              ._journalLinesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$JournalEntriesTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).journalLinesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'journal_entry_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$JournalEntriesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $JournalEntriesTable,
-      JournalEntry,
-      $$JournalEntriesTableFilterComposer,
-      $$JournalEntriesTableOrderingComposer,
-      $$JournalEntriesTableAnnotationComposer,
-      $$JournalEntriesTableCreateCompanionBuilder,
-      $$JournalEntriesTableUpdateCompanionBuilder,
-      (JournalEntry, $$JournalEntriesTableReferences),
-      JournalEntry,
-      PrefetchHooks Function({bool documentId, bool journalLinesRefs})
     >;
 typedef $$JournalLinesTableCreateCompanionBuilder =
     JournalLinesCompanion Function({
@@ -34841,672 +37210,6 @@ typedef $$CustomerEntriesTableProcessedTableManager =
       CustomerEntry,
       PrefetchHooks Function({bool documentId, bool partyId})
     >;
-typedef $$StockReconciliationLinesTableCreateCompanionBuilder =
-    StockReconciliationLinesCompanion Function({
-      Value<int> id,
-      required int documentId,
-      required int lineNumber,
-      required int productId,
-      required int locationId,
-      required String unitCode,
-      required int expectedQuantityMilli,
-      Value<int?> actualQuantityMilli,
-      Value<int?> varianceQuantityMilli,
-      required int expectedCarryingValueMinor,
-      required int expectedSourceSequence,
-      required String status,
-    });
-typedef $$StockReconciliationLinesTableUpdateCompanionBuilder =
-    StockReconciliationLinesCompanion Function({
-      Value<int> id,
-      Value<int> documentId,
-      Value<int> lineNumber,
-      Value<int> productId,
-      Value<int> locationId,
-      Value<String> unitCode,
-      Value<int> expectedQuantityMilli,
-      Value<int?> actualQuantityMilli,
-      Value<int?> varianceQuantityMilli,
-      Value<int> expectedCarryingValueMinor,
-      Value<int> expectedSourceSequence,
-      Value<String> status,
-    });
-
-final class $$StockReconciliationLinesTableReferences
-    extends
-        BaseReferences<
-          _$AppDatabase,
-          $StockReconciliationLinesTable,
-          StockReconciliationLine
-        > {
-  $$StockReconciliationLinesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) =>
-      db.financialDocuments.createAlias(
-        'stock_reconciliation_lines__document_id__financial_documents__id',
-      );
-
-  $$FinancialDocumentsTableProcessedTableManager get documentId {
-    final $_column = $_itemColumn<int>('document_id')!;
-
-    final manager = $$FinancialDocumentsTableTableManager(
-      $_db,
-      $_db.financialDocuments,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $CatalogProductsTable _productIdTable(_$AppDatabase db) =>
-      db.catalogProducts.createAlias(
-        'stock_reconciliation_lines__product_id__catalog_products__id',
-      );
-
-  $$CatalogProductsTableProcessedTableManager get productId {
-    final $_column = $_itemColumn<int>('product_id')!;
-
-    final manager = $$CatalogProductsTableTableManager(
-      $_db,
-      $_db.catalogProducts,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $CatalogStockLocationsTable _locationIdTable(_$AppDatabase db) =>
-      db.catalogStockLocations.createAlias(
-        'stock_reconciliation_lines__location_id__catalog_stock_locations__id',
-      );
-
-  $$CatalogStockLocationsTableProcessedTableManager get locationId {
-    final $_column = $_itemColumn<int>('location_id')!;
-
-    final manager = $$CatalogStockLocationsTableTableManager(
-      $_db,
-      $_db.catalogStockLocations,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_locationIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$StockReconciliationLinesTableFilterComposer
-    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
-  $$StockReconciliationLinesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get lineNumber => $composableBuilder(
-    column: $table.lineNumber,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get unitCode => $composableBuilder(
-    column: $table.unitCode,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get expectedQuantityMilli => $composableBuilder(
-    column: $table.expectedQuantityMilli,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get actualQuantityMilli => $composableBuilder(
-    column: $table.actualQuantityMilli,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get varianceQuantityMilli => $composableBuilder(
-    column: $table.varianceQuantityMilli,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get expectedCarryingValueMinor => $composableBuilder(
-    column: $table.expectedCarryingValueMinor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get expectedSourceSequence => $composableBuilder(
-    column: $table.expectedSourceSequence,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FinancialDocumentsTableFilterComposer get documentId {
-    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.financialDocuments,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FinancialDocumentsTableFilterComposer(
-            $db: $db,
-            $table: $db.financialDocuments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$CatalogProductsTableFilterComposer get productId {
-    final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.productId,
-      referencedTable: $db.catalogProducts,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$CatalogProductsTableFilterComposer(
-            $db: $db,
-            $table: $db.catalogProducts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$CatalogStockLocationsTableFilterComposer get locationId {
-    final $$CatalogStockLocationsTableFilterComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.locationId,
-          referencedTable: $db.catalogStockLocations,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$CatalogStockLocationsTableFilterComposer(
-                $db: $db,
-                $table: $db.catalogStockLocations,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-}
-
-class $$StockReconciliationLinesTableOrderingComposer
-    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
-  $$StockReconciliationLinesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get lineNumber => $composableBuilder(
-    column: $table.lineNumber,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get unitCode => $composableBuilder(
-    column: $table.unitCode,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get expectedQuantityMilli => $composableBuilder(
-    column: $table.expectedQuantityMilli,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get actualQuantityMilli => $composableBuilder(
-    column: $table.actualQuantityMilli,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get varianceQuantityMilli => $composableBuilder(
-    column: $table.varianceQuantityMilli,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get expectedCarryingValueMinor => $composableBuilder(
-    column: $table.expectedCarryingValueMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get expectedSourceSequence => $composableBuilder(
-    column: $table.expectedSourceSequence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FinancialDocumentsTableOrderingComposer get documentId {
-    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.financialDocuments,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FinancialDocumentsTableOrderingComposer(
-            $db: $db,
-            $table: $db.financialDocuments,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$CatalogProductsTableOrderingComposer get productId {
-    final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.productId,
-      referencedTable: $db.catalogProducts,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$CatalogProductsTableOrderingComposer(
-            $db: $db,
-            $table: $db.catalogProducts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$CatalogStockLocationsTableOrderingComposer get locationId {
-    final $$CatalogStockLocationsTableOrderingComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.locationId,
-          referencedTable: $db.catalogStockLocations,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$CatalogStockLocationsTableOrderingComposer(
-                $db: $db,
-                $table: $db.catalogStockLocations,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-}
-
-class $$StockReconciliationLinesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $StockReconciliationLinesTable> {
-  $$StockReconciliationLinesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<int> get lineNumber => $composableBuilder(
-    column: $table.lineNumber,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get unitCode =>
-      $composableBuilder(column: $table.unitCode, builder: (column) => column);
-
-  GeneratedColumn<int> get expectedQuantityMilli => $composableBuilder(
-    column: $table.expectedQuantityMilli,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get actualQuantityMilli => $composableBuilder(
-    column: $table.actualQuantityMilli,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get varianceQuantityMilli => $composableBuilder(
-    column: $table.varianceQuantityMilli,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get expectedCarryingValueMinor => $composableBuilder(
-    column: $table.expectedCarryingValueMinor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get expectedSourceSequence => $composableBuilder(
-    column: $table.expectedSourceSequence,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  $$FinancialDocumentsTableAnnotationComposer get documentId {
-    final $$FinancialDocumentsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.documentId,
-          referencedTable: $db.financialDocuments,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$FinancialDocumentsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.financialDocuments,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-
-  $$CatalogProductsTableAnnotationComposer get productId {
-    final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.productId,
-      referencedTable: $db.catalogProducts,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$CatalogProductsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.catalogProducts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$CatalogStockLocationsTableAnnotationComposer get locationId {
-    final $$CatalogStockLocationsTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.locationId,
-          referencedTable: $db.catalogStockLocations,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$CatalogStockLocationsTableAnnotationComposer(
-                $db: $db,
-                $table: $db.catalogStockLocations,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-}
-
-class $$StockReconciliationLinesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $StockReconciliationLinesTable,
-          StockReconciliationLine,
-          $$StockReconciliationLinesTableFilterComposer,
-          $$StockReconciliationLinesTableOrderingComposer,
-          $$StockReconciliationLinesTableAnnotationComposer,
-          $$StockReconciliationLinesTableCreateCompanionBuilder,
-          $$StockReconciliationLinesTableUpdateCompanionBuilder,
-          (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
-          StockReconciliationLine,
-          PrefetchHooks Function({
-            bool documentId,
-            bool productId,
-            bool locationId,
-          })
-        > {
-  $$StockReconciliationLinesTableTableManager(
-    _$AppDatabase db,
-    $StockReconciliationLinesTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$StockReconciliationLinesTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
-          createOrderingComposer: () =>
-              $$StockReconciliationLinesTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$StockReconciliationLinesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int> documentId = const Value.absent(),
-                Value<int> lineNumber = const Value.absent(),
-                Value<int> productId = const Value.absent(),
-                Value<int> locationId = const Value.absent(),
-                Value<String> unitCode = const Value.absent(),
-                Value<int> expectedQuantityMilli = const Value.absent(),
-                Value<int?> actualQuantityMilli = const Value.absent(),
-                Value<int?> varianceQuantityMilli = const Value.absent(),
-                Value<int> expectedCarryingValueMinor = const Value.absent(),
-                Value<int> expectedSourceSequence = const Value.absent(),
-                Value<String> status = const Value.absent(),
-              }) => StockReconciliationLinesCompanion(
-                id: id,
-                documentId: documentId,
-                lineNumber: lineNumber,
-                productId: productId,
-                locationId: locationId,
-                unitCode: unitCode,
-                expectedQuantityMilli: expectedQuantityMilli,
-                actualQuantityMilli: actualQuantityMilli,
-                varianceQuantityMilli: varianceQuantityMilli,
-                expectedCarryingValueMinor: expectedCarryingValueMinor,
-                expectedSourceSequence: expectedSourceSequence,
-                status: status,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required int documentId,
-                required int lineNumber,
-                required int productId,
-                required int locationId,
-                required String unitCode,
-                required int expectedQuantityMilli,
-                Value<int?> actualQuantityMilli = const Value.absent(),
-                Value<int?> varianceQuantityMilli = const Value.absent(),
-                required int expectedCarryingValueMinor,
-                required int expectedSourceSequence,
-                required String status,
-              }) => StockReconciliationLinesCompanion.insert(
-                id: id,
-                documentId: documentId,
-                lineNumber: lineNumber,
-                productId: productId,
-                locationId: locationId,
-                unitCode: unitCode,
-                expectedQuantityMilli: expectedQuantityMilli,
-                actualQuantityMilli: actualQuantityMilli,
-                varianceQuantityMilli: varianceQuantityMilli,
-                expectedCarryingValueMinor: expectedCarryingValueMinor,
-                expectedSourceSequence: expectedSourceSequence,
-                status: status,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<
-                    $StockReconciliationLinesTable,
-                    StockReconciliationLine
-                  >(table),
-                  $$StockReconciliationLinesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({documentId = false, productId = false, locationId = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (documentId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.documentId,
-                            referencedTable:
-                                $$StockReconciliationLinesTableReferences
-                                    ._documentIdTable(db),
-                            referencedColumn:
-                                $$StockReconciliationLinesTableReferences
-                                    ._documentIdTable(db)
-                                    .id,
-                          ) as T;
-                        }
-                        if (productId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.productId,
-                            referencedTable:
-                                $$StockReconciliationLinesTableReferences
-                                    ._productIdTable(db),
-                            referencedColumn:
-                                $$StockReconciliationLinesTableReferences
-                                    ._productIdTable(db)
-                                    .id,
-                          ) as T;
-                        }
-                        if (locationId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.locationId,
-                            referencedTable:
-                                $$StockReconciliationLinesTableReferences
-                                    ._locationIdTable(db),
-                            referencedColumn:
-                                $$StockReconciliationLinesTableReferences
-                                    ._locationIdTable(db)
-                                    .id,
-                          ) as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$StockReconciliationLinesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $StockReconciliationLinesTable,
-      StockReconciliationLine,
-      $$StockReconciliationLinesTableFilterComposer,
-      $$StockReconciliationLinesTableOrderingComposer,
-      $$StockReconciliationLinesTableAnnotationComposer,
-      $$StockReconciliationLinesTableCreateCompanionBuilder,
-      $$StockReconciliationLinesTableUpdateCompanionBuilder,
-      (StockReconciliationLine, $$StockReconciliationLinesTableReferences),
-      StockReconciliationLine,
-      PrefetchHooks Function({bool documentId, bool productId, bool locationId})
-    >;
 typedef $$CashReconciliationsTableCreateCompanionBuilder =
     CashReconciliationsCompanion Function({
       Value<int> id,
@@ -35517,6 +37220,9 @@ typedef $$CashReconciliationsTableCreateCompanionBuilder =
       required int varianceMinor,
       required int expectedSourceSequence,
       required String status,
+      Value<int?> adjustmentDocumentId,
+      Value<int?> adjustmentCashEntryId,
+      Value<int?> adjustmentJournalEntryId,
     });
 typedef $$CashReconciliationsTableUpdateCompanionBuilder =
     CashReconciliationsCompanion Function({
@@ -35528,6 +37234,9 @@ typedef $$CashReconciliationsTableUpdateCompanionBuilder =
       Value<int> varianceMinor,
       Value<int> expectedSourceSequence,
       Value<String> status,
+      Value<int?> adjustmentDocumentId,
+      Value<int?> adjustmentCashEntryId,
+      Value<int?> adjustmentJournalEntryId,
     });
 
 final class $$CashReconciliationsTableReferences
@@ -35556,6 +37265,71 @@ final class $$CashReconciliationsTableReferences
       $_db.financialDocuments,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinancialDocumentsTable _adjustmentDocumentIdTable(
+    _$AppDatabase db,
+  ) => db.financialDocuments.createAlias(
+    'cash_reconciliations__adjustment_document_id__financial_documents__id',
+  );
+
+  $$FinancialDocumentsTableProcessedTableManager? get adjustmentDocumentId {
+    final $_column = $_itemColumn<int>('adjustment_document_id');
+    if ($_column == null) return null;
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentDocumentIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CashEntriesTable _adjustmentCashEntryIdTable(_$AppDatabase db) =>
+      db.cashEntries.createAlias(
+        'cash_reconciliations__adjustment_cash_entry_id__cash_entries__id',
+      );
+
+  $$CashEntriesTableProcessedTableManager? get adjustmentCashEntryId {
+    final $_column = $_itemColumn<int>('adjustment_cash_entry_id');
+    if ($_column == null) return null;
+    final manager = $$CashEntriesTableTableManager(
+      $_db,
+      $_db.cashEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentCashEntryIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $JournalEntriesTable _adjustmentJournalEntryIdTable(
+    _$AppDatabase db,
+  ) => db.journalEntries.createAlias(
+    'cash_reconciliations__adjustment_journal_entry_id__journal_entries__id',
+  );
+
+  $$JournalEntriesTableProcessedTableManager? get adjustmentJournalEntryId {
+    final $_column = $_itemColumn<int>('adjustment_journal_entry_id');
+    if ($_column == null) return null;
+    final manager = $$JournalEntriesTableTableManager(
+      $_db,
+      $_db.journalEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _adjustmentJournalEntryIdTable($_db),
+    );
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -35621,6 +37395,75 @@ class $$CashReconciliationsTableFilterComposer
           }) => $$FinancialDocumentsTableFilterComposer(
             $db: $db,
             $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableFilterComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CashEntriesTableFilterComposer get adjustmentCashEntryId {
+    final $$CashEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentCashEntryId,
+      referencedTable: $db.cashEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.cashEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$JournalEntriesTableFilterComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.journalEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -35697,6 +37540,75 @@ class $$CashReconciliationsTableOrderingComposer
     );
     return composer;
   }
+
+  $$FinancialDocumentsTableOrderingComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CashEntriesTableOrderingComposer get adjustmentCashEntryId {
+    final $$CashEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentCashEntryId,
+      referencedTable: $db.cashEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cashEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$JournalEntriesTableOrderingComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$CashReconciliationsTableAnnotationComposer
@@ -35762,6 +37674,76 @@ class $$CashReconciliationsTableAnnotationComposer
         );
     return composer;
   }
+
+  $$FinancialDocumentsTableAnnotationComposer get adjustmentDocumentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.adjustmentDocumentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$CashEntriesTableAnnotationComposer get adjustmentCashEntryId {
+    final $$CashEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentCashEntryId,
+      referencedTable: $db.cashEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CashEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cashEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$JournalEntriesTableAnnotationComposer get adjustmentJournalEntryId {
+    final $$JournalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.adjustmentJournalEntryId,
+      referencedTable: $db.journalEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JournalEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.journalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$CashReconciliationsTableTableManager
@@ -35777,7 +37759,12 @@ class $$CashReconciliationsTableTableManager
           $$CashReconciliationsTableUpdateCompanionBuilder,
           (CashReconciliation, $$CashReconciliationsTableReferences),
           CashReconciliation,
-          PrefetchHooks Function({bool documentId})
+          PrefetchHooks Function({
+            bool documentId,
+            bool adjustmentDocumentId,
+            bool adjustmentCashEntryId,
+            bool adjustmentJournalEntryId,
+          })
         > {
   $$CashReconciliationsTableTableManager(
     _$AppDatabase db,
@@ -35808,6 +37795,9 @@ class $$CashReconciliationsTableTableManager
                 Value<int> varianceMinor = const Value.absent(),
                 Value<int> expectedSourceSequence = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<int?> adjustmentDocumentId = const Value.absent(),
+                Value<int?> adjustmentCashEntryId = const Value.absent(),
+                Value<int?> adjustmentJournalEntryId = const Value.absent(),
               }) => CashReconciliationsCompanion(
                 id: id,
                 documentId: documentId,
@@ -35817,6 +37807,9 @@ class $$CashReconciliationsTableTableManager
                 varianceMinor: varianceMinor,
                 expectedSourceSequence: expectedSourceSequence,
                 status: status,
+                adjustmentDocumentId: adjustmentDocumentId,
+                adjustmentCashEntryId: adjustmentCashEntryId,
+                adjustmentJournalEntryId: adjustmentJournalEntryId,
               ),
           createCompanionCallback:
               ({
@@ -35828,6 +37821,9 @@ class $$CashReconciliationsTableTableManager
                 required int varianceMinor,
                 required int expectedSourceSequence,
                 required String status,
+                Value<int?> adjustmentDocumentId = const Value.absent(),
+                Value<int?> adjustmentCashEntryId = const Value.absent(),
+                Value<int?> adjustmentJournalEntryId = const Value.absent(),
               }) => CashReconciliationsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -35837,6 +37833,9 @@ class $$CashReconciliationsTableTableManager
                 varianceMinor: varianceMinor,
                 expectedSourceSequence: expectedSourceSequence,
                 status: status,
+                adjustmentDocumentId: adjustmentDocumentId,
+                adjustmentCashEntryId: adjustmentCashEntryId,
+                adjustmentJournalEntryId: adjustmentJournalEntryId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -35848,45 +37847,92 @@ class $$CashReconciliationsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({documentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (documentId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.documentId,
-                        referencedTable: $$CashReconciliationsTableReferences
-                            ._documentIdTable(db),
-                        referencedColumn: $$CashReconciliationsTableReferences
-                            ._documentIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                adjustmentDocumentId = false,
+                adjustmentCashEntryId = false,
+                adjustmentJournalEntryId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable:
+                                $$CashReconciliationsTableReferences
+                                    ._documentIdTable(db),
+                            referencedColumn:
+                                $$CashReconciliationsTableReferences
+                                    ._documentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentDocumentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentDocumentId,
+                            referencedTable:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentDocumentIdTable(db),
+                            referencedColumn:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentDocumentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentCashEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentCashEntryId,
+                            referencedTable:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentCashEntryIdTable(db),
+                            referencedColumn:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentCashEntryIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (adjustmentJournalEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.adjustmentJournalEntryId,
+                            referencedTable:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentJournalEntryIdTable(db),
+                            referencedColumn:
+                                $$CashReconciliationsTableReferences
+                                    ._adjustmentJournalEntryIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -35903,7 +37949,12 @@ typedef $$CashReconciliationsTableProcessedTableManager =
       $$CashReconciliationsTableUpdateCompanionBuilder,
       (CashReconciliation, $$CashReconciliationsTableReferences),
       CashReconciliation,
-      PrefetchHooks Function({bool documentId})
+      PrefetchHooks Function({
+        bool documentId,
+        bool adjustmentDocumentId,
+        bool adjustmentCashEntryId,
+        bool adjustmentJournalEntryId,
+      })
     >;
 
 class $AppDatabaseManager {
@@ -35952,6 +38003,13 @@ class $AppDatabaseManager {
       $$PurchaseReturnLinesTableTableManager(_db, _db.purchaseReturnLines);
   $$SaleReturnLinesTableTableManager get saleReturnLines =>
       $$SaleReturnLinesTableTableManager(_db, _db.saleReturnLines);
+  $$JournalEntriesTableTableManager get journalEntries =>
+      $$JournalEntriesTableTableManager(_db, _db.journalEntries);
+  $$StockReconciliationLinesTableTableManager get stockReconciliationLines =>
+      $$StockReconciliationLinesTableTableManager(
+        _db,
+        _db.stockReconciliationLines,
+      );
   $$InventoryMovementsTableTableManager get inventoryMovements =>
       $$InventoryMovementsTableTableManager(_db, _db.inventoryMovements);
   $$DocumentLinksTableTableManager get documentLinks =>
@@ -35962,17 +38020,10 @@ class $AppDatabaseManager {
       $$CashEntriesTableTableManager(_db, _db.cashEntries);
   $$CashBalancesTableTableManager get cashBalances =>
       $$CashBalancesTableTableManager(_db, _db.cashBalances);
-  $$JournalEntriesTableTableManager get journalEntries =>
-      $$JournalEntriesTableTableManager(_db, _db.journalEntries);
   $$JournalLinesTableTableManager get journalLines =>
       $$JournalLinesTableTableManager(_db, _db.journalLines);
   $$CustomerEntriesTableTableManager get customerEntries =>
       $$CustomerEntriesTableTableManager(_db, _db.customerEntries);
-  $$StockReconciliationLinesTableTableManager get stockReconciliationLines =>
-      $$StockReconciliationLinesTableTableManager(
-        _db,
-        _db.stockReconciliationLines,
-      );
   $$CashReconciliationsTableTableManager get cashReconciliations =>
       $$CashReconciliationsTableTableManager(_db, _db.cashReconciliations);
 }

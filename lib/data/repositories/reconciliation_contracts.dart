@@ -83,7 +83,7 @@ final class StockReconciliationLine {
     required this.expectedQuantity,
     required this.actualQuantity,
     required this.varianceQuantity,
-    required this.requiresPolicyApproval,
+    required this.status,
   });
 
   final int productId;
@@ -91,7 +91,9 @@ final class StockReconciliationLine {
   final Quantity expectedQuantity;
   final Quantity? actualQuantity;
   final Quantity? varianceQuantity;
-  final bool requiresPolicyApproval;
+
+  /// `not_counted`, `matched`, `shortage` or `surplus`.
+  final String status;
 }
 
 final class StockReconciliationResult {
@@ -99,6 +101,8 @@ final class StockReconciliationResult {
     required this.operationId,
     required this.documentId,
     required this.status,
+    required this.canConfirm,
+    required this.confirmationBlockedReason,
     required this.lines,
     required this.wasExisting,
   });
@@ -106,6 +110,8 @@ final class StockReconciliationResult {
   final String operationId;
   final int documentId;
   final String status;
+  final bool canConfirm;
+  final String? confirmationBlockedReason;
   final List<StockReconciliationLine> lines;
   final bool wasExisting;
 }
@@ -119,6 +125,8 @@ final class CashReconciliationResult {
     required this.variance,
     required this.status,
     required this.wasExisting,
+    required this.canConfirm,
+    required this.confirmationBlockedReason,
   });
 
   final String operationId;
@@ -128,4 +136,6 @@ final class CashReconciliationResult {
   final Money variance;
   final String status;
   final bool wasExisting;
+  final bool canConfirm;
+  final String? confirmationBlockedReason;
 }

@@ -14,7 +14,7 @@ import 'package:tagerly/data/repositories/reconciliation_posting_repository.dart
 import 'package:tagerly/data/repositories/reconciliation_read_repository.dart';
 
 void main() {
-  test('measures encrypted reconciliation reads and zero confirmations', () async {
+  test('measures encrypted reconciliation reads and adjustment confirmations', () async {
     final directory = await Directory.systemTemp.createTemp(
       'tagerly_phase_3_6_bench_',
     );
@@ -28,7 +28,7 @@ void main() {
     try {
       final health = await db.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 6);
+      expect(health.schemaVersion, 7);
       final masters = BackendReadRepository(db);
       final purchases = PurchasePostingRepository(db);
       final reads = ReconciliationReadRepository(db);
@@ -112,7 +112,7 @@ void main() {
             lines: [
               StockReconciliationLineInput(
                 productId: products[i % 20],
-                actualQuantity: Quantity.fromWhole(100),
+                actualQuantity: Quantity.fromWhole(i < 10 ? 99 : 101),
               ),
             ],
             businessDate: 20261207,
@@ -134,11 +134,51 @@ void main() {
         stopwatch.stop();
         confirmSamples.add(stopwatch.elapsedMicroseconds);
       }
+      await purchases.postCashFunding(
+        CashFundingCommand(
+          operationId: 'rec-bench-cash-funding',
+          amount: const Money(100000),
+          source: CashFundingSource.ownerCapital,
+          businessDate: 20261207,
+          effectiveAtEpoch: 2000,
+          postedAtEpoch: 2000,
+        ),
+      );
+      final cashSaveSamples = <int>[];
+      final cashConfirmSamples = <int>[];
+      for (var i = 0; i < 10; i++) {
+        final expected = await reads.fetchCashExpected();
+        final saveWatch = Stopwatch()..start();
+        final saved = await posting.saveCashReconciliation(
+          CashReconciliationCommand(
+            operationId: 'rec-bench-cash-$i',
+            cashboxCode: expected.cashboxCode,
+            actualBalance: Money(expected.expectedBalance.minorUnits - 1),
+            businessDate: 20261207,
+            effectiveAtEpoch: 2100 + i,
+            postedAtEpoch: 2100 + i,
+          ),
+        );
+        saveWatch.stop();
+        cashSaveSamples.add(saveWatch.elapsedMicroseconds);
+        final confirmWatch = Stopwatch()..start();
+        await posting.confirmCashReconciliation(
+          CashReconciliationConfirmation(
+            operationId: 'rec-bench-cash-$i-confirm',
+            documentId: saved.documentId,
+            postedAtEpoch: 2100 + i,
+          ),
+        );
+        confirmWatch.stop();
+        cashConfirmSamples.add(confirmWatch.elapsedMicroseconds);
+      }
       for (final samples in [
         positiveSamples,
         searchSamples,
         saveSamples,
         confirmSamples,
+        cashSaveSamples,
+        cashConfirmSamples,
       ]) {
         samples.sort();
       }
@@ -163,6 +203,19 @@ void main() {
             variables: [Variable.withInt(1)],
           )
           .get();
+      final acquisitionPlan = await db
+          .customSelect(
+            'EXPLAIN QUERY PLAN SELECT l.product_id, l.source_event_id '
+            'FROM latest_product_purchase_prices l '
+            'JOIN purchase_price_events e ON e.id = l.source_event_id '
+            'WHERE l.product_id IN (?, ?) AND l.is_commercial = 1 '
+            'AND e.is_commercial = 1 AND e.reversed_at_epoch IS NULL',
+            variables: [
+              Variable.withInt(products.first),
+              Variable.withInt(products.last),
+            ],
+          )
+          .get();
       final before = {
         'databaseBytes': file.lengthSync(),
         'walBytes': wal.existsSync() ? wal.lengthSync() : 0,
@@ -175,21 +228,27 @@ void main() {
       final planText = [
         ...positivePlan,
         ...linePlan,
+        ...acquisitionPlan,
       ].map((row) => row.data.values.join(' ')).join('\n');
       expect(planText, contains('idx_stock_balances_location_quantity'));
       expect(planText, contains('idx_stock_reconciliation_lines_document'));
+      expect(planText, contains('SEARCH l USING INTEGER PRIMARY KEY'));
+      expect(planText, contains('SEARCH e USING INTEGER PRIMARY KEY'));
       stdout.writeln(
         jsonEncode({
-          'dataset': '40 products, 20 positive stock projections, 20 zero-stock catalog products, 30 snapshots and confirmations',
+          'dataset': '40 products, 20 positive stock projections, 20 zero-stock catalog products, 30 mixed stock adjustments (including 10 shortages and 10 surpluses), 10 cash shortages',
           'latencyMs': {
             'positiveStockPage': stats(positiveSamples),
             'inlineZeroStockSearch': stats(searchSamples),
             'stockSnapshotSave': stats(saveSamples),
-            'zeroVarianceConfirmation': stats(confirmSamples),
+            'stockAdjustmentConfirmation': stats(confirmSamples),
+            'cashAdjustmentSave': stats(cashSaveSamples),
+            'cashAdjustmentConfirmation': stats(cashConfirmSamples),
           },
           'plans': [
             ...positivePlan,
             ...linePlan,
+            ...acquisitionPlan,
           ].map((row) => row.data).toList(),
           'beforeCheckpoint': before,
           'afterCheckpoint': after,

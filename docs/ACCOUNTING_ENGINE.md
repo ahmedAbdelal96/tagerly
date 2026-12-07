@@ -1,6 +1,6 @@
 # Tagerly accounting and inventory engine
 
-**Status:** Phase 3.6 purchase, sale, collection, exact MWA, safe returns and reconciliation snapshot/zero-variance confirmation implemented; nonzero variance, corrections, rebates, full reports and release policies remain gated.
+**Status:** Phase 3.6.1 purchase, sale, collection, exact MWA, safe returns and atomic reconciliation adjustment posting implemented; corrections, rebates, full reports and release policies remain gated.
 **Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
@@ -12,8 +12,10 @@ Q-01 is settled: purchased goods are the trader's inventory. Q-05 is now
 perpetual moving weighted average for V1. The production commands implement
 purchase, ordinary supplier settlement, explicit cash funding, sale, customer
 collection and identified-customer credit usage. Later rebates (Q-04), return
-valuation variance (Q-03), shortage liability (Q-06), taxes (Q-09), party opening
-offsets (Q-11) and corrections remain explicit gates.
+valuation variance (Q-03), exceptional shortage liability beyond the approved trader account (Q-06), taxes (Q-09), party opening
+offsets (Q-11) and corrections remain explicit gates. Phase 3.6.1 uses the
+owner-approved trader stock-shortage/surplus and cash-variance accounts without
+assigning a person or party.
 
 ## 2. Exact arithmetic and posting convention
 
@@ -66,7 +68,7 @@ The chart is internal and automatically generated from user operations. Normal s
 | Later supplier rebate | Separate Dr Supplier payable/Cash or rebate receivable; Cr approved rebate account, with separate inventory/COGS allocation if selected | Settlement and cost projections update atomically | Q-04 |
 | Expense | Dr approved expense account / Cr Cash or payable | Cash and P&L update | Q-07, Q-08 |
 | Count snapshot | No journal | Store immutable expected/actual/variance and carrying-cost/source snapshots only; save has no projection effect | Q-06 not needed to save snapshot |
-| Approved count adjustment | Dr/Cr approved loss, gain or responsible party account / opposite Inventory or Cash | Not posted by Phase 3.6; shortage uses exact MWA preview internally, surplus with no basis and nonzero cash variance fail closed | Q-06 and cash variance policy |
+| Approved count adjustment | Shortage: Dr stock-shortage expense / Cr Inventory at captured MWA cost. Surplus: Dr Inventory / Cr stock-surplus adjustment at documented acquisition cost. Cash variance: dedicated cash-shortage or cash-surplus variance account against Cash. | Update only the confirmed stock/cash balance; preserve expected/actual/variance, links and immutable count. No customer, supplier or employee balance and no historical COGS rewrite. Missing surplus cost fails closed. | Phase 3.6.1 owner approval; exceptional person-liability treatment remains gated |
 | Correction/reversal | Preserve original; Phase 3.5 rejects unsafe/backdated/dependent corrections before writes | No projection mutation until correction policy and dependency checks are approved | Q-05/Q-06/backdating policy |
 
 ## 4. Costing policy — Q-05 selected for V1
@@ -126,7 +128,7 @@ Allocation details:
 - Net sales: `4,800,000 - 300,000 = 4,500,000` minor.
 - Net COGS: `3,052,427 - 190,776 = 2,861,651` minor.
 - Gross profit: `1,638,349` minor.
-- Approved expenses: `0`; count shortage: excluded because it is unresolved; net profit is therefore not reduced by that count.
+- Approved expenses: `0`; no count-adjustment event is included in this illustrative baseline. A later approved shortage posting would reduce profit through the dedicated internal shortage account.
 - Cash movement from the shown events: `+2,000,000 + 1,000,000 - 1,500,000 = +1,500,000` minor. Supplier return is an account credit in this variant, not cash.
 - Ending customer receivable: `1,500,000`; ending supplier payable: `1,399,807`; ending inventory: one unit at `38,156` minor.
 
@@ -135,7 +137,7 @@ Allocation details:
 - **Q-03:** if supplier accepts `1,100,000` for the 27 returned units while carrying value is `1,030,193`, the `69,807` difference must be an explicit approved variance/rebate treatment. It must not rewrite the original purchase or silently change COGS.
 - **Q-04:** a later `200,000` supplier rebate may be allocated to remaining inventory and historical/current COGS, or recognized as a separate rebate account. Each choice produces different reports and requires owner approval plus a linked document.
 - **Q-05:** the owner selected moving weighted average for V1. Sale/return tests must use the exact pool and preserve the posted cost; backdated correction policy remains separate.
-- **Q-06:** the one-unit count remains a snapshot. One approved policy may debit shortage loss and credit inventory; another may create a responsible-party receivable. Both must retain the count and cannot be implemented until selected.
+- **Q-06:** Phase 3.6.1 uses a trader stock-shortage expense account and captured MWA cost, with no responsible-party receivable. Future person-liability or exceptional responsibility policies remain separate and cannot be inferred.
 - **Q-08:** if the customer return reduces cash instead of receivable, cash changes by the refund and the party balance does not; an advance/anonymous sale must use a separately approved account, never a negative unexplained customer balance.
 
 ## 6. Invariants and corrections
