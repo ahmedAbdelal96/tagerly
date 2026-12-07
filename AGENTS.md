@@ -87,6 +87,6 @@ For every feature and presentation-facing contract, verify the Product Simplicit
 
 ## Current phase handoff boundary
 
-- The previously authorized Phase 3.1 backend foundation is preserved as existing work. This skills-installation task is documentation-only and does not authorize Phase 3.2.
-- The existing Phase 2 business decision gates remain authoritative for live financial workflows, migrations and UI slices. Q-01 remains confirmed; all other open Q decisions remain open until explicitly approved.
-- The Phase 3.1 price-event adapter is foundation evidence, not a production purchase-posting command. It must not be treated as proof of paid-line validation, encrypted Android performance, or approval of Q-05 costing.
+- Phase 3.1 and Phase 3.2 backend foundations are preserved, and the owner-approved Phase 3.3 purchase slice is now implemented locally. Do not repeat those phases or start Phase 3.4.
+- Q-01 and Q-05 are confirmed for V1; ordinary supplier settlement, explicit owner-capital/borrowing cash funding, actual-paid payment derivation and negative-cash/stock guards are approved for the current slice. Returns, rebates, sale/collection details, party opening directions, tax, shortage, licensing and release decisions remain gated where recorded.
+- The Phase 3.1 price-event adapter remains backward-compatible foundation infrastructure; production purchase posting now writes its facts, stock, supplier, cash and journal effects in the same atomic transaction. Android encryption/performance and TLS remain release blockers and must not be bypassed.

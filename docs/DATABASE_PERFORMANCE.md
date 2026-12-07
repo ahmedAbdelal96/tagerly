@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** engineering plan with Phase 3.2 host-side relational query evidence; no mobile performance claim is made.
+**Status:** Phase 3.3 purchase posting with host-side relational query-plan and transaction evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -67,7 +67,7 @@ Targets from the existing architecture/BR material, not achieved facts:
 
 Protocol: agreed low-end 2 GB target (if support is approved) plus a mid-range Android device; release/profile APK; airplane mode; encrypted DB; warm and cold runs; 30+ samples per operation after warmup; report median/P95/max, failures, peak RSS, frame timings, CPU, DB/WAL size and free space. Repeat at 1/5/10/15-year fixtures and after a restore/migration. Keep actuals separate from targets.
 
-## 7. Phase 3.2 evidence and blockers
+## 7. Phase 3.2 evidence and Phase 3.3 scope
 
 The earlier disposable flat-table foundation benchmark completed encrypted
 10k/100k/1m-row runs on Windows. It is not repeated here. Phase 3.2 adds a
@@ -109,6 +109,13 @@ ABI/encryption packaging, memory budget, UI frame timing, or the BR P95 targets.
 Those checks remain blocked by the documented Gradle TLS trust-chain issue and
 absence of an attached Android device/emulator; see
 `docs/FOUNDATION_VALIDATION_REPORT.md` and `docs/DEVELOPMENT_SETUP.md`.
+
+Phase 3.3 adds bounded composite indexes for supplier document history,
+product purchase lines, inventory movement history, supplier entries and cash
+entries. The purchase integration suite verifies the supplier-history index and
+cash-balance primary-key plan. The command benchmark is reported in
+`docs/PHASE_3_3_ACCOUNTING_PURCHASE_REPORT.md`; it distinguishes encrypted
+Windows command latency from Android acceptance.
 
 The actual relational encryption test is separate from these raw benchmark
 timings: `AppDatabase.encryptedFile` passed Windows disposable-file checks for

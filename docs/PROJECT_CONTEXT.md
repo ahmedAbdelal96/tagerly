@@ -1,6 +1,6 @@
 # Tagerly project context
 
-**Snapshot:** 7 December 2026. **Phase:** Phase 3.2 backend core completed on the local branch. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; live financial workflows, backup/restore and unresolved accounting policies remain gated.
+**Snapshot:** 7 December 2026. **Phase:** Phase 3.3 purchase posting slice completed on the local branch. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; sales, returns, reports, backup/restore and Android release acceptance remain gated.
 
 ## Current repository state
 
@@ -8,12 +8,13 @@ In addition to `AGENTS.md`, `docs/`, and `design/stitch/`, the workspace now con
 
 See `docs/DEVELOPMENT_SETUP.md`, `docs/FOUNDATION_IMPLEMENTATION_REPORT.md`, and `docs/DATABASE_TECHNOLOGY_PROOF.md` for installed SDK versions, resolved dependencies, test results, and remaining environment blockers.
 
-The approved Phase 3.1 foundation plus Phase 3.2 backend core add backend-only
-relational Drift tables, operation receipts, exact purchase-price conversion
-snapshots, master-data contracts, bounded read pages, migration support and
-rebuildable latest-price projection behavior. They are not a live
-purchase/sale posting workflow and do not select Q-05 or any other open
-business decision.
+The approved Phase 3.1 foundation plus Phase 3.2 backend core and Phase 3.3
+purchase slice add backend-only relational Drift tables, operation receipts,
+exact purchase-price conversion snapshots, immutable purchase documents and
+lines, exact quantity/value stock pools and MWA costing foundation, supplier/cash/journal projections, master-data
+contracts, bounded read pages, migration support and rebuildable latest-price
+projection behavior. Sale posting, returns, reports and release-only
+capabilities remain out of scope.
 
 ## Product scope
 
@@ -43,11 +44,11 @@ The four duplicated Stitch Markdown files for business requirements, design syst
 
 ## Phase 2 engineering documents
 
-`BUSINESS_DECISIONS.md` tracks Q/BD status; `BUSINESS_RULES.md` defines operation contracts; `ACCOUNTING_ENGINE.md` defines exact posting/costing alternatives and invariants; `DATABASE_DESIGN.md` defines the provisional normalized schema; `DATABASE_PERFORMANCE.md` defines long-history query and measurement gates; `SECURITY_AND_LICENSING.md` and `BACKUP_AND_MIGRATION.md` define release/data-recovery contracts; and `IMPLEMENTATION_ROADMAP.md` sequences vertical slices. None authorizes live financial code while its affected decisions remain open.
+`BUSINESS_DECISIONS.md` tracks Q/BD status; `BUSINESS_RULES.md` defines operation contracts; `ACCOUNTING_ENGINE.md` defines exact posting/costing invariants; `DATABASE_DESIGN.md` defines the normalized schema; `DATABASE_PERFORMANCE.md` defines long-history query and measurement gates; `SECURITY_AND_LICENSING.md` and `BACKUP_AND_MIGRATION.md` define release/data-recovery contracts; and `IMPLEMENTATION_ROADMAP.md` sequences vertical slices. Only the explicitly approved Phase 3.3 purchase slice is live.
 
 ## Open decision register
 
-The following BR Q IDs remain open and must not be resolved by implementation: Q-02 supplier payment versus remittance, Q-03 supplier-return valuation, Q-04 later supplier-discount treatment, Q-05 FIFO versus moving-average costing, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 anonymous cash sales/advances/negative cash, Q-09 tax requirements, Q-10 mandatory party details, Q-11 opening-balance directions, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 supplier/warehouse multiplicity. Q-01 is owner-confirmed as trader-owned purchases; see `docs/BUSINESS_DECISIONS.md`.
+The following BR Q IDs remain open or partially resolved as recorded: Q-02 exceptional remittance, Q-03 supplier-return valuation, Q-04 later supplier-discount treatment, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 later sale/customer edge cases, Q-09 tax requirements, Q-10 mandatory party details, Q-11 party opening directions, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 multi-location UX. Q-01 and Q-05 are owner-confirmed for the implemented purchase/V1 costing scope; see `docs/BUSINESS_DECISIONS.md`.
 
 The affected slices and gates are listed in `docs/TECHNICAL_FOUNDATION_GATES.md`. Do not reuse the Stitch coverage document's Q-01–Q-09 labels as new requirements.
 

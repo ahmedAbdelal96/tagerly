@@ -1,6 +1,6 @@
 # Tagerly system architecture
 
-**Status:** proposed architecture with the Phase 1 executable foundation implemented; no live financial workflows or final accounting schema exist. This document operationalizes `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md`; it does not replace the business requirements.
+**Status:** proposed architecture with the Phase 3.3 backend purchase slice implemented; sale/collection, later corrections, backup/restore and Android release gates remain out of scope. This document operationalizes `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md`; it does not replace the business requirements.
 
 ## Shape
 

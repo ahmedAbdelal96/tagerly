@@ -516,6 +516,7 @@ final class BackendReadRepository {
       receivableMinor: row.receivableMinor,
       payableMinor: row.payableMinor,
       creditMinor: row.creditMinor,
+      supplierAdvanceMinor: row.supplierAdvanceMinor,
       sourceSequence: row.sourceSequence,
     );
   }
@@ -812,6 +813,13 @@ final class BackendReadRepository {
         await _refreshLatestPurchasePrice(productId);
       }
     });
+  }
+
+  /// Refreshes one latest-price projection row inside an existing caller
+  /// transaction. Posting commands use this instead of duplicating the
+  /// ordering/reversal rule.
+  Future<void> refreshLatestPurchasePriceProjection(int productId) async {
+    await _refreshLatestPurchasePrice(productId);
   }
 
   Future<void> _refreshLatestPurchasePrice(int productId) async {

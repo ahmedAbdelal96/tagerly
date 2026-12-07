@@ -76,4 +76,9 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 
 ## 6. What is deliberately not a rule yet
 
-FIFO vs moving weighted average, later rebate allocation, supplier return variance, shortage responsibility/value, advance/negative-cash behavior, tax treatment, licensing terms and minimum Android/ABI support remain in `BUSINESS_DECISIONS.md`. A screen or mockup cannot close them.
+Moving weighted average is selected for V1 costing. For the implemented
+purchase slice, supplier advances are explicit and negative cash/stock are
+blocked. Later rebate allocation, supplier return variance, shortage
+responsibility/value, customer advance and anonymous-sale details, tax
+treatment, licensing terms and minimum Android/ABI support remain in
+`BUSINESS_DECISIONS.md`. A screen or mockup cannot close them.

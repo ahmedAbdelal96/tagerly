@@ -23,3 +23,13 @@ final class IdempotencyConflictFailure extends AppFailure {
 final class DatabaseFailure extends AppFailure {
   const DatabaseFailure(super.code, [super.debugDetail]);
 }
+
+final class InsufficientCashFailure extends AppFailure {
+  const InsufficientCashFailure([String? detail])
+    : super('insufficient_cash', detail);
+}
+
+final class InsufficientStockFailure extends AppFailure {
+  const InsufficientStockFailure([String? detail])
+    : super('insufficient_stock', detail);
+}

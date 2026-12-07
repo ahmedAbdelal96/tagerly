@@ -148,6 +148,7 @@ final class PartyBalanceSnapshot {
     required this.receivableMinor,
     required this.payableMinor,
     required this.creditMinor,
+    required this.supplierAdvanceMinor,
     required this.sourceSequence,
   });
 
@@ -155,6 +156,7 @@ final class PartyBalanceSnapshot {
   final int receivableMinor;
   final int payableMinor;
   final int creditMinor;
+  final int supplierAdvanceMinor;
   final int sourceSequence;
 }
 

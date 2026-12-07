@@ -1,14 +1,19 @@
 # Tagerly accounting and inventory engine
 
-**Status:** proposed pure-Dart engine contract; no production posting code is implemented.
-**Authority:** `BUSINESS_REQUIREMENTS.md`, confirmed Q-01 in `BUSINESS_DECISIONS.md`, and owner approval for every remaining policy.
+**Status:** Phase 3.3 purchase posting and exact MWA foundation implemented; later financial operations remain phase-gated.
+**Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
 ## 1. Design boundary
 
 The engine is one shared, deterministic Dart module consumed by commands and draft previews. It knows no `BuildContext`, widget, localized string, DAO or route. A command supplies a typed input and a transaction runner; the engine returns a posting plan/read model or a typed failure. The data layer persists the plan atomically.
 
-Q-01 is settled: purchased goods are the trader's inventory. There is no consignment/commission posting path in V1. Costing (Q-05), later rebates (Q-04), return valuation (Q-03), shortage liability (Q-06), cash/advance policy (Q-08), taxes (Q-09) and opening directions (Q-11) remain explicit gates.
+Q-01 is settled: purchased goods are the trader's inventory. Q-05 is now
+perpetual moving weighted average for V1. The Phase 3.3 command implements
+purchase, ordinary supplier settlement and explicit cash funding only. Later
+rebates (Q-04), return valuation (Q-03), shortage liability (Q-06), customer
+collection/sale details, taxes (Q-09) and party opening directions (Q-11)
+remain explicit gates.
 
 ## 2. Exact arithmetic and posting convention
 
@@ -64,7 +69,7 @@ The chart is internal and automatically generated from user operations. Normal s
 | Approved count adjustment | Dr/Cr approved loss, gain or responsible party account / opposite Inventory or Cash | Stock/cash/party and P&L update | Q-06 |
 | Correction/reversal | Reverse original posting and add replacement in one transaction, linked to source | Rebuild/invalidate affected projections | Q-05/Q-06/backdating policy |
 
-## 4. Costing alternatives — Q-05 remains open
+## 4. Costing policy — Q-05 selected for V1
 
 ### Candidate A: perpetual moving weighted average
 
@@ -74,23 +79,28 @@ Maintain a quantity/cost pool per product and location. Each receipt increases b
 
 Create a cost layer for each receipt/approved return and consume oldest remaining layers on sale. It explains historical purchase batches and supports lot-linked returns naturally, but increases rows, write work and correction complexity. Layer exhaustion, bonus goods and differing supplier return credits still need explicit policy.
 
-The engine contract stores the posted COGS and source allocation so reports do not recalculate history from current product prices. The owner must select one policy after both candidates pass the worked fixtures and a long-history benchmark. No sale implementation may quietly choose one.
+The engine contract stores the posted COGS and source allocation so reports do
+not recalculate history from current product prices. The owner selected MWA;
+no sale implementation is included in this phase.
 
-### Phase 3.1 experimental MWA proof — not production policy
+### Phase 3.3 production MWA
 
-`lib/business/pricing/experimental_mwa_costing.dart` is an isolated exact
-arithmetic experiment for Q-05. It is not imported by application composition
-or a posting command. The test fixture receives 100 units at 400 EGP and 100 at
-500 EGP, then issues 80 at 600 EGP revenue. It produces 120 units and 5,400,000
-minor units of remaining inventory value, releases 3,600,000 minor units as
-COGS, and therefore yields 1,200,000 minor units gross profit. The separate
-latest actual purchase price is 500 EGP and the remaining MWA average is 450
-EGP. BigInt is used for the intermediate allocation; the deterministic floor
-remainder rule is experimental and requires owner approval before production.
+`lib/business/pricing/moving_weighted_average.dart` is the production pure
+engine used by the purchase projection and ready for the later sale command.
+It stores exact quantity/value, uses BigInt for intermediate multiplication,
+floors partial issue cost, and consumes all remaining value on final depletion.
+The worked fixture receives 100 units at 400 EGP and 100 at 500 EGP, then
+issues 80 at the derived 3,600,000-minor-unit cost, leaving 120 units worth
+5,400,000. A rounded average is never persisted. The old experimental class
+remains as compatibility evidence for the Phase 3.1 tests.
 
 ## 5. Worked end-to-end fixture
 
-The following is an **illustrative assumption set**, not approval of Q-03–Q-08: one product, one default location, one supplier, resalable goods, discount allocated to inventory, proportional integer allocation, no tax, no expense, supplier return credit equals carrying value, customer return is account credit, and no anonymous/negative-cash exception.
+The following remains an **illustrative assumption set** for the later
+sale/return/report slices. Phase 3.3 approves the purchase-side subset: one
+default location, discount allocated to inventory, proportional integer
+allocation, no tax/expense in the purchase document, and no negative cash.
+Supplier-return valuation and customer-return treatment remain gated.
 
 ### 5.1 Transactions and exact conservation
 
@@ -124,7 +134,7 @@ Allocation details:
 
 - **Q-03:** if supplier accepts `1,100,000` for the 27 returned units while carrying value is `1,030,193`, the `69,807` difference must be an explicit approved variance/rebate treatment. It must not rewrite the original purchase or silently change COGS.
 - **Q-04:** a later `200,000` supplier rebate may be allocated to remaining inventory and historical/current COGS, or recognized as a separate rebate account. Each choice produces different reports and requires owner approval plus a linked document.
-- **Q-05:** with multiple receipts, FIFO and moving average can produce different sale COGS and remaining stock value. The fixture is insufficient to choose; add at least two differently priced receipts to the policy test pack.
+- **Q-05:** the owner selected moving weighted average for V1. Sale/return tests must use the exact pool and preserve the posted cost; backdated correction policy remains separate.
 - **Q-06:** the one-unit count remains a snapshot. One approved policy may debit shortage loss and credit inventory; another may create a responsible-party receivable. Both must retain the count and cannot be implemented until selected.
 - **Q-08:** if the customer return reduces cash instead of receivable, cash changes by the refund and the party balance does not; an advance/anonymous sale must use a separately approved account, never a negative unexplained customer balance.
 

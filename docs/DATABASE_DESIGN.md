@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.2 backend core implemented on the normalized Drift schema with host/integration evidence; live financial posting, backup/restore and Android acceptance remain gated.
+**Status:** Phase 3.3 purchase posting implemented on schema v3 with host/integration evidence; backup/restore, Android acceptance and later financial slices remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,11 +13,13 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 and Phase 3.2 backend foundation implemented
+## 1.1 Phase 3.1 through Phase 3.3 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
-`lib/data/database/app_database.dart`. It is deliberately not wired to UI or a
-live purchase/sale command yet:
+`lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
+3.2 had no live purchase/sale command. Phase 3.3 now adds the approved
+purchase-first production slice while keeping sale and later correction paths
+out of scope:
 
 - `catalog_products` and `product_units` hold product identity and exact unit
   conversion data. Product search uses the normalized-name/id index while the
@@ -46,18 +48,27 @@ The current contract calls `actual_unit_price_minor` the latest actual purchase
 price: the agreed unit price on the most recent valid posted purchase line. It
 does not dilute that value with an invoice-wide discount or free-quantity
 allocation. `line_net_amount_minor` and `received_quantity_milli` are retained
-beside it so a future approved landed-cost policy can expose a separate exact
-net/effective cost. This distinction is not a costing-policy decision and does
-not select Q-05.
+beside it so a future presentation contract can expose a practical value while
+internal costing remains exact. This distinction does not change historical
+facts; Q-05 is selected for the later sale/COGS slice.
 
 The schema uses local integer primary keys for compact joins, explicit source
 line and operation keys, foreign keys enabled at open, and Drift `CHECK`
 constraints for non-negative values, positive received quantities and valid
-unit conversion. Schema version 2 has an incremental migration from the Phase
-3.1 shape, including operation receipts, historical conversion columns and
-search keys. `AppDatabase.encryptedFile` validates sqlite3mc, rejects wrong or
+unit conversion. Schema version 3 has incremental migrations from the Phase
+3.1/v1 shape, including operation receipts, historical conversion columns,
+search keys and the production posting tables. `AppDatabase.encryptedFile` validates sqlite3mc, rejects wrong or
 missing keys and configures WAL/FULL; Android key provisioning and packaging
-remain separate release gates. No live purchase/sale command is exposed.
+  remain separate release gates. Production purchase, supplier payment and
+  explicit cash funding now use schema v3 and the same transaction boundary.
+
+Schema v3 adds `financial_documents`, `purchase_lines`,
+`inventory_movements`, `supplier_entries`, `cash_entries`, `cash_balances`,
+`journal_entries` and `journal_lines`, plus the operation receipt's result
+document link. Purchase lines are unique by both document/line number and
+source line ID; repeated products therefore remain distinct events. The
+canonical rows and projections are written atomically and never cascade-delete
+posted history.
 
 ## 2. Proposed ERD
 
@@ -105,8 +116,8 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
 |---|---|---|---|
 | `operation_receipts` | Idempotency registry: `operation_id`, canonical payload hash/version, result document ID, status, created/finished time | PK `operation_id`; unique result document; hash conflict is a hard error | Append once; status can move pending→committed/failed by recovery contract |
-| `documents` | One economic event: `id`, activity, `document_type`, display number, local business date, posted time, status, party/location, currency, totals, source/correction IDs, note | PK; unique `(activity_id,display_number)` if numbering policy allows; unique operation relation; indexes type/date/party/status | Draft fields mutable; posted economic fields immutable; correction links append |
-| `document_lines` | Historical line snapshot: `document_id`, line no, product/unit IDs, historical name/unit, quantity milli, gross/unit price, discount, net amount, posted cost, source line | PK `(document_id,line_no)`; quantity/amount checks; indexes product/date through document | Draft mutable; posted rows immutable |
+| `financial_documents` | One posted purchase, supplier payment or cash funding event with operation, party/location, business date, posting order, currency and exact totals | PK; unique operation/external ID; supplier/location FKs; history and supplier-history indexes; conditional total checks | Posted fields immutable |
+| `purchase_lines` | Historical purchase snapshot with source line, entered unit/conversion, paid and bonus quantity, base quantity, entered price, gross/discount/net amounts | PK; unique `(document_id,line_number)` and `source_line_id`; product/unit FKs and amount checks | Posted rows immutable |
 | `audit_links` | Explicit relation for correction, return source, count resolution, rebate reference and rebuild reason | PK; unique relation where one-to-one; FKs to documents/counts | Append-only |
 
 ### Canonical movements and financial postings
@@ -114,7 +125,7 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
 |---|---|---|---|
 | `inventory_movements` | Immutable quantity/cost movement per line: `id`, document/line, product/location, `quantity_delta_milli`, `cost_delta_minor`, movement kind, source movement/layer, posted time | PK; FK document/line/product/location; index `(product_id,location_id,business_date,id)`; unique `(document_line_id,movement_kind)` | Append-only |
-| `party_entries` | Canonical subledger delta: `id`, document, party, `balance_delta_minor`, party kind, before/after optional audit values | PK; FK; index `(party_id,business_date,id)`; no orphan party | Append-only |
+| `supplier_entries` | Canonical supplier payable/advance delta for the implemented purchase/payment slice | PK; document/party FKs; index `(party_id,id)` | Append-only |
 | `cash_entries` | Canonical cash movement: `id`, document, cashbox/location, `delta_minor`, reason | PK; FK; index `(cashbox_id,business_date,id)` | Append-only |
 | `accounts` | Small internal chart: `id`, activity, code, name key, account class, active | PK; unique `(activity,code)`; seeded, no manual journal UI | Definitions mutable only through migration/config policy |
 | `journal_entries` / `journal_lines` | Balanced internal posting and its debit/credit lines; entry references document and posting timestamp; line references account/party when relevant | Entry PK; lines PK; FK; `debit >= 0`, `credit >= 0`, not both positive; command validates equal totals | Append-only; reversal is new entry |
@@ -126,7 +137,7 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | `stock_counts` | Immutable count header: location, cutoff time, expected snapshot version, actual status, review/resolution status | PK; unique `(location_id,counted_at,sequence)`; index date/status | Header status may advance; snapshot facts never rewrite |
 | `stock_count_lines` | Expected quantity/cost snapshot and nullable actual quantity; blank distinct from zero; difference and source version | PK `(count_id,product_id)`; actual nullable; checks scale/bounds | Actual entry before save; after save immutable |
 | `inventory_balances` | Current projection per product/location: quantity, carrying cost, source sequence/version | PK `(product_id,location_id)`; nonnegative policy checked by command; index product | Rebuilt/incrementally updated only in same transaction |
-| `party_balances` | Current projection per party: receivable/payable/credit buckets, last entry sequence | PK party; index kind/name for account screens | Rebuilt/incrementally updated atomically |
+| `party_balances` | Current projection per party: receivable/payable/credit and supplier-advance buckets, last entry sequence | PK party; index kind/name for account screens | Rebuilt/incrementally updated atomically |
 | `cash_balances` | Current balance per cashbox/location with last entry sequence | PK cashbox; index active/default | Rebuilt/incrementally updated atomically |
 | `monthly_item_summaries` | Optional bounded report projection keyed by activity/month/product with net sales, COGS, quantity, returns and approved losses | PK `(activity_id,month,product_id)`; index month/product | Rebuildable; source remains canonical |
 
@@ -172,4 +183,8 @@ Every index must have a visible query, selectivity rationale and query-plan test
 
 The app owns one database lifetime through Riverpod composition. Startup opens the encrypted database, validates cipher/FK/WAL/FULL and schema version, then exposes readiness; it never creates a fresh empty database after a failed open. Migrations are sequential and transactional with a pre-migration backup according to `BACKUP_AND_MIGRATION.md`. The DB service is background-capable, but concurrency remains bounded because SQLite has one writer.
 
-Production schema work starts only after the affected policy gates are approved and the Android native encryption build is verified. No final Dart tables or migrations are created in this documentation milestone.
+Schema v3 migration is incremental from v2 (and v1 through the existing v2
+step), preserves price facts and adds only new tables/result linkage. The
+production encrypted-file factory still fails closed and must be verified on
+Android before live customer data. No destructive reset, backup shortcut or
+plaintext fallback is allowed.

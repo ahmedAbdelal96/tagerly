@@ -125,6 +125,8 @@ class PartyBalances extends Table {
   IntColumn get receivableMinor => integer().withDefault(const Constant(0))();
   IntColumn get payableMinor => integer().withDefault(const Constant(0))();
   IntColumn get creditMinor => integer().withDefault(const Constant(0))();
+  IntColumn get supplierAdvanceMinor =>
+      integer().withDefault(const Constant(0))();
   IntColumn get sourceSequence => integer()();
 
   @override
@@ -135,6 +137,7 @@ class PartyBalances extends Table {
     'CHECK (receivable_minor >= 0)',
     'CHECK (payable_minor >= 0)',
     'CHECK (credit_minor >= 0)',
+    'CHECK (supplier_advance_minor >= 0)',
   ];
 }
 
@@ -257,6 +260,7 @@ class OperationReceipts extends Table {
   TextColumn get status => text()();
   IntColumn get createdAtEpoch => integer()();
   IntColumn get committedAtEpoch => integer().nullable()();
+  IntColumn get resultDocumentId => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {operationId};
@@ -265,6 +269,205 @@ class OperationReceipts extends Table {
   List<String> get customConstraints => [
     "CHECK (status IN ('pending', 'committed'))",
     'CHECK (result_count >= 0)',
+  ];
+}
+
+/// Immutable header for a posted financial operation.
+///
+/// Purchase lines, stock movements, sub-ledger entries, cash entries and the
+/// balanced journal all point back to this one document. Keeping the header
+/// separate from [DocumentSummaries] makes the latter a disposable read
+/// projection rather than a second source of truth.
+@TableIndex(
+  name: 'idx_financial_documents_history',
+  columns: {#effectiveAtEpoch, #postingSequence, #id},
+)
+@TableIndex(
+  name: 'idx_financial_documents_supplier_history',
+  columns: {#supplierId, #effectiveAtEpoch, #postingSequence, #id},
+)
+class FinancialDocuments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get externalId => text().unique()();
+  TextColumn get operationId =>
+      text().unique().references(OperationReceipts, #operationId)();
+  TextColumn get documentType => text()();
+  IntColumn get supplierId =>
+      integer().nullable().references(CatalogParties, #id)();
+  IntColumn get locationId =>
+      integer().nullable().references(CatalogStockLocations, #id)();
+  TextColumn get cashboxCode => text().nullable()();
+  TextColumn get currencyCode => text()();
+  IntColumn get businessDate => integer()();
+  IntColumn get effectiveAtEpoch => integer()();
+  IntColumn get postingSequence => integer()();
+  IntColumn get grossTotalMinor => integer()();
+  IntColumn get discountTotalMinor => integer()();
+  IntColumn get netTotalMinor => integer()();
+  IntColumn get paidTotalMinor => integer()();
+  IntColumn get createdAtEpoch => integer()();
+  IntColumn get postedAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding'))",
+    'CHECK (gross_total_minor >= 0)',
+    'CHECK (discount_total_minor >= 0)',
+    'CHECK (net_total_minor >= 0)',
+    'CHECK (paid_total_minor >= 0)',
+    'CHECK (discount_total_minor <= gross_total_minor)',
+    "CHECK ((document_type = 'purchase' AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type <> 'purchase' AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
+    'CHECK (paid_total_minor <= net_total_minor)',
+    'CHECK (posting_sequence > 0)',
+  ];
+}
+
+/// Historical purchase line facts, including the entered unit and bonus.
+@TableIndex(name: 'idx_purchase_lines_product', columns: {#productId, #id})
+class PurchaseLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get lineNumber => integer()();
+  TextColumn get sourceLineId => text().unique()();
+  IntColumn get productId => integer().references(CatalogProducts, #id)();
+  TextColumn get unitCode => text()();
+  IntColumn get conversionNumerator => integer()();
+  IntColumn get conversionDenominator => integer()();
+  IntColumn get quantityMilli => integer()();
+  IntColumn get bonusQuantityMilli => integer()();
+  IntColumn get baseQuantityMilli => integer()();
+  IntColumn get unitPriceMinor => integer()();
+  IntColumn get grossAmountMinor => integer()();
+  IntColumn get discountMinor => integer()();
+  IntColumn get netAmountMinor => integer()();
+  TextColumn get currencyCode => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (document_id, line_number)',
+    'CHECK (line_number > 0)',
+    'CHECK (quantity_milli > 0)',
+    'CHECK (bonus_quantity_milli >= 0)',
+    'CHECK (base_quantity_milli > 0)',
+    'CHECK (unit_price_minor > 0)',
+    'CHECK (gross_amount_minor >= 0)',
+    'CHECK (discount_minor >= 0)',
+    'CHECK (net_amount_minor = gross_amount_minor - discount_minor)',
+    'CHECK (conversion_numerator > 0)',
+    'CHECK (conversion_denominator > 0)',
+  ];
+}
+
+/// Immutable inventory delta; value is the exact acquisition/carrying delta.
+@TableIndex(
+  name: 'idx_inventory_movements_product_location',
+  columns: {#productId, #locationId, #id},
+)
+class InventoryMovements extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get purchaseLineId =>
+      integer().nullable().references(PurchaseLines, #id)();
+  TextColumn get sourceLineId => text().nullable().unique()();
+  IntColumn get productId => integer().references(CatalogProducts, #id)();
+  IntColumn get locationId =>
+      integer().references(CatalogStockLocations, #id)();
+  IntColumn get quantityDeltaMilli => integer()();
+  IntColumn get carryingValueDeltaMinor => integer()();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (quantity_delta_milli != 0)',
+    'CHECK (carrying_value_delta_minor >= 0)',
+  ];
+}
+
+/// Immutable supplier sub-ledger delta. Positive payable is owed to supplier;
+/// positive advance is money held with the supplier.
+@TableIndex(
+  name: 'idx_supplier_entries_party_history',
+  columns: {#partyId, #id},
+)
+class SupplierEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get partyId => integer().references(CatalogParties, #id)();
+  IntColumn get payableDeltaMinor => integer()();
+  IntColumn get advanceDeltaMinor => integer()();
+  TextColumn get entryKind => text()();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (payable_delta_minor != 0 OR advance_delta_minor != 0)',
+    'CHECK (advance_delta_minor >= 0 OR entry_kind = \'supplier_payment\')',
+  ];
+}
+
+/// Immutable cash movement for the default cashbox in this slice.
+@TableIndex(
+  name: 'idx_cash_entries_cashbox_history',
+  columns: {#cashboxCode, #id},
+)
+class CashEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  TextColumn get cashboxCode => text()();
+  IntColumn get deltaMinor => integer()();
+  TextColumn get entryKind => text()();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => ['CHECK (delta_minor != 0)'];
+}
+
+/// Current cash projection; no history is derived by summing this table.
+class CashBalances extends Table {
+  TextColumn get cashboxCode => text()();
+  IntColumn get balanceMinor => integer()();
+  IntColumn get sourceSequence => integer()();
+
+  @override
+  Set<Column> get primaryKey => {cashboxCode};
+
+  @override
+  List<String> get customConstraints => ['CHECK (balance_minor >= 0)'];
+}
+
+/// One internally balanced journal posting per financial document.
+class JournalEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().unique().references(FinancialDocuments, #id)();
+  IntColumn get totalDebitMinor => integer()();
+  IntColumn get totalCreditMinor => integer()();
+  IntColumn get createdAtEpoch => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (total_debit_minor > 0)',
+    'CHECK (total_debit_minor = total_credit_minor)',
+  ];
+}
+
+class JournalLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get journalEntryId => integer().references(JournalEntries, #id)();
+  IntColumn get lineNumber => integer()();
+  TextColumn get accountRole => text()();
+  IntColumn get partyId =>
+      integer().nullable().references(CatalogParties, #id)();
+  IntColumn get debitMinor => integer()();
+  IntColumn get creditMinor => integer()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (journal_entry_id, line_number)',
+    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing'))",
+    'CHECK (debit_minor >= 0)',
+    'CHECK (credit_minor >= 0)',
+    'CHECK ((debit_minor = 0) != (credit_minor = 0))',
   ];
 }
 
@@ -323,6 +526,14 @@ class PriceListEntries extends Table {
     LatestProductPurchasePrices,
     PriceLists,
     PriceListEntries,
+    FinancialDocuments,
+    PurchaseLines,
+    InventoryMovements,
+    SupplierEntries,
+    CashEntries,
+    CashBalances,
+    JournalEntries,
+    JournalLines,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -371,7 +582,7 @@ class AppDatabase extends _$AppDatabase {
   final bool isEncrypted;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -385,6 +596,9 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await _migrateToVersion2();
+      }
+      if (from < 3) {
+        await _migrateToVersion3(m);
       }
     },
     beforeOpen: (details) async {
@@ -604,6 +818,47 @@ class AppDatabase extends _$AppDatabase {
       'CREATE UNIQUE INDEX idx_product_units_one_base '
       'ON product_units(product_id) WHERE is_base = 1;',
     );
+  }
+
+  Future<void> _migrateToVersion3(Migrator m) async {
+    await m.addColumn(operationReceipts, operationReceipts.resultDocumentId);
+    if (await _tableExists('catalog_stock_locations')) {
+      // Legacy v1 fixtures did not always contain optional master/projection
+      // tables. The normal v2 schema does, so only add the new column there.
+    } else {
+      await m.createTable(catalogStockLocations);
+    }
+    if (await _tableExists('stock_balances')) {
+      // See the legacy-table note above.
+    } else {
+      await m.createTable(stockBalances);
+    }
+    if (await _tableExists('party_balances')) {
+      await m.addColumn(partyBalances, partyBalances.supplierAdvanceMinor);
+    } else {
+      await m.createTable(partyBalances);
+    }
+    if (await _tableExists('document_summaries')) {
+      // See the legacy-table note above.
+    } else {
+      await m.createTable(documentSummaries);
+    }
+    await m.createTable(financialDocuments);
+    await m.createTable(purchaseLines);
+    await m.createTable(inventoryMovements);
+    await m.createTable(supplierEntries);
+    await m.createTable(cashEntries);
+    await m.createTable(cashBalances);
+    await m.createTable(journalEntries);
+    await m.createTable(journalLines);
+  }
+
+  Future<bool> _tableExists(String tableName) async {
+    final row = await customSelect(
+      'SELECT 1 FROM sqlite_master WHERE type = \'table\' AND name = ?',
+      variables: [Variable.withString(tableName)],
+    ).getSingleOrNull();
+    return row != null;
   }
 
   Future<DatabaseHealthSnapshot> inspectHealth() async {

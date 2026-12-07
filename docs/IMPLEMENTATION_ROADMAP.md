@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** sequencing plan after Phase 2 engineering documentation; no live financial feature is implemented by this file.
+**Status:** Phase 3.3 purchase posting slice completed; later financial slices remain sequenced and gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -17,9 +17,9 @@ The Phase 3.1 backend foundation is now implemented and tested without UI
 changes: normalized product/unit/party/location tables, selected balance and
 history read models, immutable purchase-price facts, the latest-price
 projection, exact experimental MWA arithmetic, and relational query-plan
-evidence. This is a foundation slice, not live financial posting. The next
-implementation step is still gated by Q-05 for sale costing and by the other
-decision rows for their affected operations.
+evidence. This is a foundation slice, not live financial posting. Phase 3.3
+later records the owner-selected MWA policy; sale costing and the other
+decision rows remain gated for their affected operations.
 
 ## 1.2 Phase 3.2 backend core completion boundary
 
@@ -32,15 +32,25 @@ query-plan evidence. The price adapter remains foundation evidence; it is not
 a production purchase command. Android encryption packaging, secure-key
 provisioning, backup/restore and live posting remain separate gates.
 
+## 1.3 Phase 3.3 completion boundary
+
+Phase 3.3 records the owner-approved moving weighted average policy and
+implements the production purchase transaction: immutable financial document
+and line facts, exact discounts/bonus quantities/conversions, stock carrying
+value, supplier payable, immediate settlement, cash funding, balanced internal
+journal, latest commercial purchase price, idempotent retries and schema-v3
+migration. Supplier returns, sales/COGS posting, customer collections,
+rebates, expenses, reports, reconciliation and backup UI remain later slices.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
 |---|---|---|---|
 | 0. Phase 2 approval | Owner reviews `BUSINESS_DECISIONS`, rules, engine alternatives and schema; confirms Q-02/Q-03/Q-04/Q-05/Q-06/Q-07/Q-08/Q-09/Q-11 boundaries | Q-01 already confirmed; no production code before this review | Review traceability against BR, UF, AT; no Flutter redesign |
-| 1. Pure engine contracts | Implement `MoneyMinor`, quantity/cost allocation, posting plan types, validation errors, idempotency/correction contracts and selected costing policy | Q-05 and payment/shortage decisions required for final behavior; keep alternative calculators in tests only until chosen | Pure Dart tests for exact arithmetic, residuals, overflow, balanced postings and fixtures |
+| 1. Pure engine contracts | Implement `MoneyMinor`, quantity/cost allocation, posting plan types, validation errors, idempotency/correction contracts and selected costing policy | Owner-selected Q-05 applies to the purchase slice; payment/shortage gates still apply to later operations | Pure Dart tests for exact arithmetic, residuals, overflow, balanced postings and fixtures |
 | 2. Production DB foundation | Replace proof-only schema with approved normalized Drift tables, migrations, transaction runner, repositories, projections and rebuild/repair command | Stage 1 contracts; Android native encryption still required before live data | Real SQLite integration tests, FK/WAL/FULL, migration fixtures, rollback/idempotency, projection rebuild and query plans |
 | 3. Masters and opening setup | Products, units, parties, price lists, default location, optional opening balances and deactivation; no posted trade yet | Q-10, Q-11, Q-14 scope; opening balance direction approved | Reuse showcase forms/pickers/search/paging; RTL/320/360/412/200%/keyboard; duplicate and history tests |
-| 4. Purchase → supplier/stock | One purchase editor with paid/unpaid/partial settlement component; owned inventory and supplier statement | Q-01 confirmed; Q-02 normal payment boundary; Q-14 default location; Q-04 later rebate deferred | Reuse `EditorScaffold`, `QuantityInput`, `MoneyInput`, invoice lines/summary, primary save; atomic write, retry, historical prices, cost conservation |
+| 4. Purchase → supplier/stock | Backend production purchase command with paid/unpaid/partial settlement component; owned inventory and supplier projection | Q-01, approved Q-05, ordinary Q-02 settlement, approved cash guard; Q-04 later rebate deferred | Backend tests cover atomic write, retry, historical prices, exact discount/bonus/conversion and cost conservation; UI remains later handoff |
 | 5. Sale → customer/cash/COGS | One sale editor with price list, discount and cash/credit/partial payment | Q-05 costing selected; Q-08 anonymous/advance/negative cash selected; Q-09 tax boundary | Reuse sale-specific composition, not mega-form; stock check, cost allocation, duplicate tap, saved read model, customer statement and report tests |
 | 6. Collections and supplier payments | Separate focused money editors; account-level settlement first, invoice allocation only if approved | Q-02 and Q-08; opening balance semantics from Q-11 | Reuse picker, money input, balance summary, feedback; exact before/after balance, repeat retry, cash projection tests |
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
