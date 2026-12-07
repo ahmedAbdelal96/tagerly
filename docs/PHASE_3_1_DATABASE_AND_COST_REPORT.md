@@ -107,6 +107,17 @@ The full `flutter test` and `flutter analyze` suite should be run as the final
 repository gate after this documentation pass. No Android performance claim is
 made from Windows results.
 
+## Git delivery
+
+- Local commit: `4de5dff` (`Implement Phase 3.1 database and cost foundation`).
+- A normal local `git push` was attempted and failed before any remote change
+  with `SSL certificate problem: unable to get local issuer certificate`.
+- The authorized GitHub connector uploaded the complete current project to
+  `codex/phase3-1-database-foundation-20261207` and verified the generated
+  Drift file and Phase 3.1 report on that branch.
+- Draft PR: [Phase 3.1 database and cost foundation](https://github.com/ahmedAbdelal96/tagerly/pull/2).
+  `main` was not changed; no force-push, reset or history rewrite was used.
+
 ## Remaining blockers and owner actions
 
 - **Q-05:** owner must select FIFO or perpetual moving weighted average before
