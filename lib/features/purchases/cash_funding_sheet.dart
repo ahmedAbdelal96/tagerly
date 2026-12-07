@@ -79,7 +79,6 @@ class _CashFundingSheetState extends ConsumerState<_CashFundingSheet> {
       );
       ref.invalidate(dashboardReportProvider);
       if (mounted) {
-        AppFeedback.show(context, l10n.cashFundingSuccess);
         Navigator.of(context).pop(true);
       }
     } catch (e) {

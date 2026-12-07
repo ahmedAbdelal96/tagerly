@@ -36,7 +36,10 @@ class HomeDashboardScreen extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(l10n.appTitle, style: theme.textTheme.headlineSmall),
+                child: Text(
+                  l10n.appTitle,
+                  style: theme.textTheme.headlineSmall,
+                ),
               ),
               IconButton(
                 tooltip: l10n.retryAction,
@@ -57,10 +60,7 @@ class HomeDashboardScreen extends ConsumerWidget {
             data: (report) => _DashboardMetrics(report: report),
           ),
           const SizedBox(height: AppSpacing.s20),
-          Text(
-            l10n.dashboardQuickActions,
-            style: theme.textTheme.titleLarge,
-          ),
+          Text(l10n.dashboardQuickActions, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.s12),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -85,7 +85,12 @@ class HomeDashboardScreen extends ConsumerWidget {
                 QuickActionTile(
                   label: l10n.dashboardAddCashFunding,
                   icon: Icons.account_balance_wallet_outlined,
-                  onTap: () => showCashFundingSheet(context, ref),
+                  onTap: () async {
+                    final funded = await showCashFundingSheet(context, ref);
+                    if (funded && context.mounted) {
+                      AppFeedback.show(context, l10n.cashFundingSuccess);
+                    }
+                  },
                 ),
               ];
 

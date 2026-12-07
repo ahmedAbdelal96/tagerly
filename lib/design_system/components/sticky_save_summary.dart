@@ -40,8 +40,10 @@ class StickySaveSummary extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                l10n.purchaseNetLabel,
-                style: theme.textTheme.bodyMedium,
+                '${l10n.purchaseNetLabel} (${l10n.purchasePaidAmountLabel}: ${ArabicNumbers.formatMoney(paidAmount, currencyLabel: currency)} • ${l10n.purchaseRemainingLabel}: ${ArabicNumbers.formatMoney(remainingAmount, currencyLabel: currency)})',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall,
               ),
             ),
             Text(
@@ -50,24 +52,9 @@ class StickySaveSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s4),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${l10n.purchasePaidAmountLabel}: ${ArabicNumbers.formatMoney(paidAmount, currencyLabel: currency)}',
-                style: theme.textTheme.labelSmall,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s8),
-            Text(
-              '${l10n.purchaseRemainingLabel}: ${ArabicNumbers.formatMoney(remainingAmount, currencyLabel: currency)}',
-              style: theme.textTheme.labelSmall,
-            ),
-          ],
-        ),
         const SizedBox(height: AppSpacing.s12),
         PrimaryButton(
+          key: const ValueKey('sticky-save-button'),
           label: saveLabel,
           pendingLabel: pendingLabel,
           isPending: isPending,

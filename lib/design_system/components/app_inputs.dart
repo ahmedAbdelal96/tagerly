@@ -154,6 +154,7 @@ class QuantityInput extends StatefulWidget {
     this.onChanged,
     this.errorText,
     this.enabled = true,
+    this.showSteppers = true,
   });
 
   final String label;
@@ -161,6 +162,7 @@ class QuantityInput extends StatefulWidget {
   final ValueChanged<Quantity?>? onChanged;
   final String? errorText;
   final bool enabled;
+  final bool showSteppers;
 
   @override
   State<QuantityInput> createState() => _QuantityInputState();
@@ -232,6 +234,20 @@ class _QuantityInputState extends State<QuantityInput> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final field = TextField(
+      controller: _controller,
+      enabled: widget.enabled,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+      onChanged: _handleTextChanged,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        errorText: widget.errorText ?? _localError,
+      ),
+    );
+    if (!widget.showSteppers) return field;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -245,20 +261,7 @@ class _QuantityInputState extends State<QuantityInput> {
           icon: const Icon(Icons.remove),
         ),
         const SizedBox(width: AppSpacing.s8),
-        Expanded(
-          child: TextField(
-            controller: _controller,
-            enabled: widget.enabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.center,
-            onChanged: _handleTextChanged,
-            decoration: InputDecoration(
-              labelText: widget.label,
-              errorText: widget.errorText ?? _localError,
-            ),
-          ),
-        ),
+        Expanded(child: field),
         const SizedBox(width: AppSpacing.s8),
         IconButton.outlined(
           tooltip: l10n.increaseQuantityTooltip,

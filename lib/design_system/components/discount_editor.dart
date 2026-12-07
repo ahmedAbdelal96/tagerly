@@ -85,55 +85,115 @@ class _DiscountEditorState extends State<DiscountEditor> {
       (DiscountMode.percent, l10n.purchaseDiscountPercent),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.purchaseDiscountSection,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s8,
-          children: modes.map((entry) {
-            final (mode, label) = entry;
-            return ChoiceChip(
-              label: Text(label),
-              selected: widget.mode == mode,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: widget.enabled
-                  ? (_) => widget.onModeChanged(mode)
-                  : null,
-            );
-          }).toList(),
-        ),
-        if (widget.mode == DiscountMode.fixed) ...[
-          const SizedBox(height: AppSpacing.s12),
-          MoneyInput(
-            label: l10n.purchaseDiscountValueLabel,
-            initialValue: widget.fixedAmount,
-            enabled: widget.enabled,
-            onChanged: widget.onFixedChanged,
-          ),
-        ] else if (widget.mode == DiscountMode.percent) ...[
-          const SizedBox(height: AppSpacing.s12),
-          AppTextField(
-            controller: _percentController,
-            label: l10n.purchaseDiscountValueLabel,
-            hint: '0 - 100',
-            errorText: _percentError,
-            enabled: widget.enabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
-            onChanged: _onPercentText,
-            suffixIcon: const Padding(
-              padding: EdgeInsetsDirectional.only(top: 14, end: 12),
-              child: Text('%'),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.purchaseDiscountSection,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ),
-        ],
-      ],
+            const SizedBox(height: AppSpacing.s8),
+            _DiscountModeSegment(
+              modes: modes,
+              selected: widget.mode,
+              enabled: widget.enabled,
+              onChanged: widget.onModeChanged,
+            ),
+            if (widget.mode == DiscountMode.fixed) ...[
+              const SizedBox(height: AppSpacing.s12),
+              MoneyInput(
+                label: l10n.purchaseDiscountValueLabel,
+                initialValue: widget.fixedAmount,
+                enabled: widget.enabled,
+                onChanged: widget.onFixedChanged,
+              ),
+            ] else if (widget.mode == DiscountMode.percent) ...[
+              const SizedBox(height: AppSpacing.s12),
+              AppTextField(
+                controller: _percentController,
+                label: l10n.purchaseDiscountValueLabel,
+                hint: '0 - 100',
+                errorText: _percentError,
+                enabled: widget.enabled,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textDirection: TextDirection.ltr,
+                onChanged: _onPercentText,
+                suffixIcon: const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 14, end: 12),
+                  child: Text('%'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiscountModeSegment extends StatelessWidget {
+  const _DiscountModeSegment({
+    required this.modes,
+    required this.selected,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final List<(DiscountMode, String)> modes;
+  final DiscountMode selected;
+  final bool enabled;
+  final ValueChanged<DiscountMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s4),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+      ),
+      child: Row(
+        children: modes.map((entry) {
+          final (mode, label) = entry;
+          final isSelected = mode == selected;
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 2),
+              child: Material(
+                color: isSelected ? colors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+                  onTap: enabled ? () => onChanged(mode) : null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSpacing.minTouchTarget,
+                    ),
+                    child: Center(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: isSelected
+                              ? colors.onPrimary
+                              : colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

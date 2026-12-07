@@ -24,8 +24,24 @@ import 'purchase_editor_controller.dart';
 import 'supplier_picker_sheet.dart';
 
 /// Connected multi-line purchase editor backed by [PurchasePostingRepository].
-class PurchaseEditorScreen extends ConsumerWidget {
+class PurchaseEditorScreen extends ConsumerStatefulWidget {
   const PurchaseEditorScreen({super.key});
+
+  @override
+  ConsumerState<PurchaseEditorScreen> createState() =>
+      _PurchaseEditorScreenState();
+}
+
+class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      }
+    });
+  }
 
   Future<void> _pickProduct(BuildContext context, WidgetRef ref) async {
     final selected = await showModalBottomSheet<ProductPriceSnapshot>(
@@ -40,7 +56,7 @@ class PurchaseEditorScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(purchaseEditorProvider);
@@ -59,6 +75,7 @@ class PurchaseEditorScreen extends ConsumerWidget {
               onRetry: () async {
                 final funded = await showCashFundingSheet(context, ref);
                 if (funded && context.mounted) {
+                  ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
                   // Allow immediate retry with same operationId/draft.
                 }
               },
@@ -72,35 +89,78 @@ class PurchaseEditorScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.s12),
           ],
 
-          // Supplier selection card
+          // Supplier selection card. The posting contract intentionally has
+          // no supplier-reference field, so this card only presents facts
+          // that are actually persisted by the purchase command.
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.store_outlined),
-              title: Text(
-                state.supplier?.name ?? l10n.purchaseSelectSupplier,
-                style: theme.textTheme.titleMedium,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusSmall,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.factory_outlined,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          state.supplier?.name ?? l10n.purchaseSelectSupplier,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        if (state.supplier?.phone != null)
+                          Text(
+                            ArabicNumbers.bidiIsolate(state.supplier!.phone!),
+                            style: theme.textTheme.labelSmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    key: const ValueKey('purchase-supplier-selector'),
+                    onPressed: state.isSubmitting
+                        ? null
+                        : () async {
+                            final supplier = await showSupplierPickerSheet(
+                              context,
+                              ref,
+                            );
+                            if (supplier != null) {
+                              controller.selectSupplier(supplier);
+                            }
+                          },
+                    child: Text(
+                      state.supplier == null
+                          ? l10n.purchaseSelectSupplier
+                          : l10n.purchaseChangeSupplier,
+                    ),
+                  ),
+                ],
               ),
-              subtitle: state.supplier?.phone == null
-                  ? null
-                  : Text(ArabicNumbers.bidiIsolate(state.supplier!.phone!)),
-              trailing: TextButton(
-                onPressed: state.isSubmitting
-                    ? null
-                    : () async {
-                        final supplier = await showSupplierPickerSheet(
-                          context,
-                          ref,
-                        );
-                        if (supplier != null) {
-                          controller.selectSupplier(supplier);
-                        }
-                      },
-                child: Text(
-                  state.supplier == null
-                      ? l10n.purchaseSelectSupplier
-                      : l10n.purchaseChangeSupplier,
-                ),
-              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.s16),
+
+          TextField(
+            key: const ValueKey('purchase-product-search'),
+            readOnly: true,
+            onTap: state.isSubmitting ? null : () => _pickProduct(context, ref),
+            decoration: InputDecoration(
+              hintText: l10n.productsSearchHint,
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
 
@@ -109,6 +169,7 @@ class PurchaseEditorScreen extends ConsumerWidget {
           // Lines list
           if (state.lines.isEmpty)
             EmptyState(
+              key: const ValueKey('purchase-empty-add-line'),
               icon: Icons.add_shopping_cart_outlined,
               title: l10n.purchaseLinesEmpty,
               body: l10n.purchaseAddLine,
@@ -218,8 +279,6 @@ class _PurchaseLineCard extends StatefulWidget {
 }
 
 class _PurchaseLineCardState extends State<_PurchaseLineCard> {
-  bool _showBonus = false;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -243,6 +302,12 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
+                        line.product.purchasePriceMinor == null
+                            ? l10n.productNoPriceYet
+                            : '${l10n.productLatestPricePrefix} ${ArabicNumbers.formatMoney(Money(line.product.purchasePriceMinor!), currencyLabel: l10n.currencyEgp)} / ${line.unitCode}',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                      Text(
                         '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.unitCode}',
                         style: theme.textTheme.bodyMedium,
                       ),
@@ -260,40 +325,63 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
               ],
             ),
             const SizedBox(height: AppSpacing.s12),
-            QuantityInput(
-              label: l10n.labelQuantityInput,
-              initialValue: line.quantity,
-              enabled: widget.enabled,
-              onChanged: (q) => widget.onUpdate(q ?? Quantity.zero, null, null),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            MoneyInput(
-              label: l10n.purchaseUnitPriceLabel,
-              initialValue: line.unitPrice,
-              enabled: widget.enabled,
-              onChanged: (p) => widget.onUpdate(null, null, p ?? Money.zero),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: QuantityInput(
+                    label: l10n.labelQuantityInput,
+                    initialValue: line.quantity,
+                    enabled: widget.enabled,
+                    showSteppers: false,
+                    onChanged: (q) =>
+                        widget.onUpdate(q ?? Quantity.zero, null, null),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Expanded(
+                  child: QuantityInput(
+                    label: l10n.purchaseBonusLabel,
+                    initialValue: line.bonusQuantity.isZero
+                        ? null
+                        : line.bonusQuantity,
+                    enabled: widget.enabled,
+                    showSteppers: false,
+                    onChanged: (b) =>
+                        widget.onUpdate(null, b ?? Quantity.zero, null),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Expanded(
+                  child: MoneyInput(
+                    label: l10n.purchaseUnitPriceLabel,
+                    initialValue: line.unitPrice,
+                    currencyLabel: '',
+                    enabled: widget.enabled,
+                    onChanged: (p) =>
+                        widget.onUpdate(null, null, p ?? Money.zero),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.s8),
-            if (!_showBonus)
-              TextButton.icon(
-                onPressed: widget.enabled
-                    ? () => setState(() => _showBonus = true)
-                    : null,
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(l10n.purchaseBonusLabel),
-              )
-            else ...[
-              const SizedBox(height: AppSpacing.s4),
-              QuantityInput(
-                label: l10n.purchaseBonusLabel,
-                initialValue: line.bonusQuantity.isZero
-                    ? null
-                    : line.bonusQuantity,
-                enabled: widget.enabled,
-                onChanged: (b) =>
-                    widget.onUpdate(null, b ?? Quantity.zero, null),
-              ),
-            ],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.purchaseGrossLabel,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ),
+                Text(
+                  ArabicNumbers.formatMoney(
+                    line.displayGross,
+                    currencyLabel: l10n.currencyEgp,
+                  ),
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -405,6 +493,7 @@ class _PurchaseProductPickerSheetState
               );
         return Card(
           child: ListTile(
+            key: ValueKey('purchase-product-${product.code}'),
             title: Text(product.name),
             subtitle: Text(
               '${ArabicNumbers.bidiIsolate(product.code)} • ${product.baseUnitCode}',

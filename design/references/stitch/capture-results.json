@@ -1,0 +1,186 @@
+[
+  {
+    "screen": "01_splash",
+    "html": "design\\stitch\\01_splash\\code.html",
+    "screenshot": "design\\references\\stitch\\01_splash.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 13253
+  },
+  {
+    "screen": "02_activation",
+    "html": "design\\stitch\\02_activation\\code.html",
+    "screenshot": "design\\references\\stitch\\02_activation.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 33377
+  },
+  {
+    "screen": "03_home",
+    "html": "design\\stitch\\03_home\\code.html",
+    "screenshot": "design\\references\\stitch\\03_home.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 59397
+  },
+  {
+    "screen": "04_products",
+    "html": "design\\stitch\\04_products\\code.html",
+    "screenshot": "design\\references\\stitch\\04_products.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 44125
+  },
+  {
+    "screen": "05_customers",
+    "html": "design\\stitch\\05_customers\\code.html",
+    "screenshot": "design\\references\\stitch\\05_customers.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 42115
+  },
+  {
+    "screen": "06_statement",
+    "html": "design\\stitch\\06_statement\\code.html",
+    "screenshot": "design\\references\\stitch\\06_statement.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 44065
+  },
+  {
+    "screen": "07_new_sale",
+    "html": "design\\stitch\\07_new_sale\\code.html",
+    "screenshot": "design\\references\\stitch\\07_new_sale.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 56402
+  },
+  {
+    "screen": "08_purchase",
+    "html": "design\\stitch\\08_purchase\\code.html",
+    "screenshot": "design\\references\\stitch\\08_purchase.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 40441
+  },
+  {
+    "screen": "09_collection",
+    "html": "design\\stitch\\09_collection\\code.html",
+    "screenshot": "design\\references\\stitch\\09_collection.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 27776
+  },
+  {
+    "screen": "10_expense",
+    "html": "design\\stitch\\10_expense\\code.html",
+    "screenshot": "design\\references\\stitch\\10_expense.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 40278
+  },
+  {
+    "screen": "11_return",
+    "html": "design\\stitch\\11_return\\code.html",
+    "screenshot": "design\\references\\stitch\\11_return.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 41332
+  },
+  {
+    "screen": "12_vehicle_stock",
+    "html": "design\\stitch\\12_vehicle_stock\\code.html",
+    "screenshot": "design\\references\\stitch\\12_vehicle_stock.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 31509
+  },
+  {
+    "screen": "13_stock_count",
+    "html": "design\\stitch\\13_stock_count\\code.html",
+    "screenshot": "design\\references\\stitch\\13_stock_count.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 45016
+  },
+  {
+    "screen": "14_cash_count",
+    "html": "design\\stitch\\14_cash_count\\code.html",
+    "screenshot": "design\\references\\stitch\\14_cash_count.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 35804
+  },
+  {
+    "screen": "15_reports",
+    "html": "design\\stitch\\15_reports\\code.html",
+    "screenshot": "design\\references\\stitch\\15_reports.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 35945
+  },
+  {
+    "screen": "16",
+    "html": "design\\stitch\\16\\code.html",
+    "screenshot": "design\\references\\stitch\\16.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 32915
+  },
+  {
+    "screen": "17_settings",
+    "html": "design\\stitch\\17_settings\\code.html",
+    "screenshot": "design\\references\\stitch\\17_settings.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 29569
+  },
+  {
+    "screen": "18",
+    "html": "design\\stitch\\18\\code.html",
+    "screenshot": "design\\references\\stitch\\18.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 31429
+  },
+  {
+    "screen": "19_transactions",
+    "html": "design\\stitch\\19_transactions\\code.html",
+    "screenshot": "design\\references\\stitch\\19_transactions.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 48040
+  },
+  {
+    "screen": "20",
+    "html": "design\\stitch\\20\\code.html",
+    "screenshot": "design\\references\\stitch\\20.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 44958
+  },
+  {
+    "screen": "21",
+    "html": "design\\stitch\\21\\code.html",
+    "screenshot": "design\\references\\stitch\\21.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 40632
+  },
+  {
+    "screen": "22",
+    "html": "design\\stitch\\22\\code.html",
+    "screenshot": "design\\references\\stitch\\22.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 37525
+  },
+  {
+    "screen": "23",
+    "html": "design\\stitch\\23\\code.html",
+    "screenshot": "design\\references\\stitch\\23.png",
+    "viewport": "390x884",
+    "exit": 0,
+    "bytes": 46814
+  }
+]

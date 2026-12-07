@@ -11,7 +11,6 @@ import 'package:tagerly/app/tagerly_app.dart';
 import 'package:tagerly/data/database/app_database.dart';
 import 'package:tagerly/data/repositories/backend_read_repository.dart';
 import 'package:tagerly/features/activation/activation_providers.dart';
-import 'package:tagerly/features/home/dashboard_providers.dart';
 import 'package:tagerly/features/purchases/purchase_editor_controller.dart';
 import 'package:tagerly/services/security/activation_service.dart';
 import 'package:tagerly/services/security/licensed_database_session.dart';
@@ -103,10 +102,17 @@ void main() {
       );
       addTearDown(container.dispose);
 
+      tester.view.physicalSize = const Size(390, 884);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const TagerlyApp(),
+          child: const RepaintBoundary(
+            key: ValueKey('purchase-visual-capture-root'),
+            child: TagerlyApp(),
+          ),
         ),
       );
       await _pumpFrames(tester);
@@ -145,16 +151,33 @@ void main() {
       await tester.tap(find.text('صنف جديد').first);
       await _pumpFrames(tester);
 
-      final productFields = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.byType(TextField),
+      Future<Finder> productTextField(String key) async {
+        return find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(TextField),
+        );
+      }
+
+      await tester.enterText(
+        await productTextField('product-code-input'),
+        'P-101',
       );
-      await tester.enterText(productFields.at(0), 'P-101');
-      await tester.enterText(productFields.at(1), 'زيت عباد 1 لتر');
-      await tester.enterText(productFields.at(2), 'زجاجة');
-      await tester.enterText(productFields.at(3), '45');
+      await tester.enterText(
+        await productTextField('product-name-input'),
+        'زيت عباد 1 لتر',
+      );
+      await tester.enterText(
+        await productTextField('product-unit-input'),
+        'زجاجة',
+      );
+      await tester.enterText(
+        await productTextField('product-purchase-price-input'),
+        '45',
+      );
       await tester.tap(find.text('حفظ الصنف'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await _pumpFrames(tester, 10);
 
       expect(find.text('زيت عباد 1 لتر'), findsOneWidget);
@@ -168,7 +191,9 @@ void main() {
       expect(find.text('فاتورة شراء جديدة'), findsOneWidget);
 
       // Quick-add a supplier.
-      await tester.tap(find.text('اختر المورد'));
+      await tester.tap(
+        find.byKey(const ValueKey('purchase-supplier-selector')),
+      );
       await _pumpFrames(tester, 10);
       await tester.tap(find.text('مورد جديد'));
       await _pumpFrames(tester);
@@ -179,33 +204,57 @@ void main() {
       );
       await tester.enterText(supplierFields.at(0), 'شركة النيل للتوريدات');
       await tester.tap(find.text('حفظ المورد'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await _pumpFrames(tester, 10);
 
       expect(find.text('شركة النيل للتوريدات'), findsOneWidget);
 
       // Add product line from picker.
-      await tester.tap(find.text('إضافة صنف للفاتورة'));
-      await _pumpFrames(tester, 10);
       await tester.tap(
         find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text('زيت عباد 1 لتر'),
+          of: find.byKey(const ValueKey('purchase-empty-add-line')),
+          matching: find.byType(OutlinedButton),
         ),
       );
       await _pumpFrames(tester, 10);
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('purchase-product-P-101')),
+      );
+      await tester.pumpAndSettle();
 
       // Verify prefilled price (45) and line presence.
       expect(find.text('زيت عباد 1 لتر'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      await expectLater(
+        find.byKey(const ValueKey('purchase-visual-capture-root')),
+        matchesGoldenFile(
+          '../../artifacts/visual_qa/purchase/purchase_flutter_390x884.png',
+        ),
+      );
+      // Keep the remainder of this end-to-end flow at the binding's normal
+      // desktop test size; the 390dp viewport is only for the visual capture.
+      tester.view.physicalSize = const Size(800, 600);
 
       // Try saving with default cashFull when cash is 0 -> InsufficientCashFailure.
-      await tester.tap(find.text('حفظ الفاتورة'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _tapVisible(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('sticky-save-button')),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await _pumpFrames(tester, 10);
 
       expect(find.text('الفلوس اللي معاك غير كافية'), findsOneWidget);
-      final preservedOpId =
-          container.read(purchaseEditorProvider).pendingOperationId;
+      final preservedOpId = container
+          .read(purchaseEditorProvider)
+          .pendingOperationId;
       expect(preservedOpId, isNotNull);
 
       // Add cash funding from the inline banner CTA.
@@ -218,7 +267,9 @@ void main() {
       );
       await tester.enterText(cashField.first, '500');
       await tester.tap(find.text('إضافة للخزنة'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await _pumpFrames(tester, 10);
 
       // Retry purchase save — same operationId is preserved and succeeds.
@@ -226,8 +277,16 @@ void main() {
         container.read(purchaseEditorProvider).pendingOperationId,
         preservedOpId,
       );
-      await tester.tap(find.text('حفظ الفاتورة'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await _tapVisible(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('sticky-save-button')),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 120)),
+      );
       await _pumpFrames(tester, 12);
 
       // Navigated to PurchaseDetailScreen.
@@ -236,9 +295,9 @@ void main() {
 
       // Verify persisted stock & document count in DB.
       final history = await tester.runAsync(
-        () => BackendReadRepository(db).fetchDocumentHistory(
-          documentType: 'purchase',
-        ),
+        () =>
+            BackendReadRepository(db)
+                .fetchDocumentHistory(documentType: 'purchase'),
       );
       expect(history!.items, hasLength(1));
       expect(history.items.first.totalMinor, 4500);

@@ -31,30 +31,88 @@ class PaymentModeControl extends StatelessWidget {
       (PaymentMode.partial, l10n.paymentPartial, Icons.pie_chart_outline),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.purchasePaymentSection,
-          style: Theme.of(context).textTheme.titleMedium,
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.purchasePaymentSection,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.s4),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+              ),
+              child: Row(
+                children: options.map((opt) {
+                  final (mode, label, icon) = opt;
+                  final isSelected = selected == mode;
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: 2,
+                      ),
+                      child: Material(
+                        color: isSelected ? colors.primary : Colors.transparent,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusSmall,
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusSmall,
+                          ),
+                          onTap: enabled ? () => onChanged(mode) : null,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: AppSpacing.minTouchTarget,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  icon,
+                                  size: 18,
+                                  color: isSelected
+                                      ? colors.onPrimary
+                                      : colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: AppSpacing.s4),
+                                Flexible(
+                                  child: Text(
+                                    label,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: isSelected
+                                              ? colors.onPrimary
+                                              : colors.onSurfaceVariant,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.s8),
-        Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s8,
-          children: options.map((opt) {
-            final (mode, label, icon) = opt;
-            final isSelected = selected == mode;
-            return ChoiceChip(
-              avatar: Icon(icon, size: 18),
-              label: Text(label),
-              selected: isSelected,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: enabled ? (_) => onChanged(mode) : null,
-            );
-          }).toList(),
-        ),
-      ],
+      ),
     );
   }
 }

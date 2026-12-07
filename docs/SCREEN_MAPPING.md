@@ -8,7 +8,10 @@
 
 - Stitch HTML root: `design/stitch/`.
 - The repository contains **23** HTML exports, each at `design/stitch/<screen>/code.html`; the brief says 18. The filesystem count is authoritative for this audit.
-- Reference screenshots: **not present** in the repository. No screenshot was invented or substituted.
+- Reference screenshots: `design/references/stitch/` (23 generated PNGs, one per HTML export).
+- Capture manifest: `design/references/stitch/capture-results.json`.
+- Capture method: Playwright-managed Chromium CLI, full-page capture at `390x884` CSS pixels.
+- Asset note: the Stitch exports request Tailwind from `cdn.tailwindcss.com`, Cairo and Material Symbols from `fonts.googleapis.com`; captures succeeded, but the references remain network-dependent and are not production assets.
 - Stitch design-system documents: `design/stitch/design_system_faac02.md`, `design/stitch/tagerly_design_system.md`.
 - Product UX documents: `docs/DESIGN_SYSTEM.md`, `docs/COMPONENT_CATALOG.md`, `docs/USER_FLOWS.md`, `docs/UX_SCREEN_SPECIFICATIONS.md`.
 - Flutter design system: `lib/design_system/theme/`, `lib/design_system/tokens/`, `lib/design_system/components/`, `lib/design_system/layouts/`.
@@ -44,7 +47,7 @@ Still missing as shared, production-ready contracts: `AppTopBar`, generic `Party
 
 ## Stitch-to-Flutter screen mapping
 
-Reference screenshots are `Not available` for every row because no screenshot assets are committed.
+Reference screenshots are generated from the corresponding approved HTML export and committed under `design/references/stitch/`. All captures use the same `390x884` viewport; see `capture-results.json` for the exact source and output path.
 
 | Stitch HTML | Intended UX/S-ID | Intended Flutter screen | Existing implementation | Reuse / missing states | Status |
 |---|---|---|---|---|---|
@@ -76,7 +79,7 @@ Reference screenshots are `Not available` for every row because no screenshot as
 
 `lib/features/purchases/purchase_editor_screen.dart` is the best first validation target because it is connected to the licensed session and real posting contract. It already composes `EditorScaffold`, supplier/product pickers, quantity/price inputs, `DiscountEditor`, `PaymentModeControl`, `StickySaveSummary`, typed failure localization and retry-preserved operation identity. Its business logic and posting boundary must remain unchanged during visual refinement.
 
-The current implementation is not yet certified as visually faithful: no reference screenshot exists, no Flutter screenshot was captured in this audit, and the Stitch purchase layout contains a 40px optional supplier-reference field, 44px compact line controls, explicit latest-price context, and a fixed 52px save footer that must be compared against the actual render at the 390x884 reference viewport.
+The purchase reference is `design/references/stitch/08_purchase.png`. The Flutter implementation now presents the same primary hierarchy at the reference viewport: supplier card, product search affordance, purchase lines, discount/payment surfaces and a fixed save summary. The supplier-reference field and 44px controls remain deliberate adaptations: the current posting contract cannot persist a supplier reference, and Tagerly keeps the approved 48dp minimum touch target for production controls. Latest-price context is shown from the existing product read model.
 
 ## Repeatable visual-verification workflow
 
@@ -87,11 +90,18 @@ The current implementation is not yet certified as visually faithful: no referen
 5. Check loading, empty, error, disabled and pending states using real typed contracts or test-only fakes.
 6. Run the relevant widget/functional tests and record visual inspection separately from device validation.
 
+## Purchase visual artifacts
+
+- Flutter render at the reference viewport: `artifacts/visual_qa/purchase/purchase_flutter_390x884.png`.
+- Reference/Flutter comparison: `artifacts/visual_qa/purchase/purchase_side_by_side.png`.
+- The Flutter artifact is produced by the connected purchase widget test through Flutter's golden matcher. Flutter's test binding uses its test font, so the artifact validates geometry, hierarchy, RTL ordering and states; Cairo glyph fidelity still needs an Android/profile render.
+- A Chrome render was attempted but is unavailable for this repository: web support is not configured and the imported SQLite layer requires `dart:ffi`. No web-specific code or dependency was added to bypass that boundary.
+
 ## Audit conclusion and blockers
 
 - Recommended first screen: **S05 purchase (`08_purchase`)**, followed by S03 home after its six-action/recent-operations composition is complete.
-- No screenshot-based fidelity claim is valid until reference screenshots are supplied or generated from the approved source and the Flutter route is rendered and inspected.
+- The 23 reference screenshots are generated and committed from the approved HTML sources. The purchase route now has a Flutter render and side-by-side artifact; pixel-level typography/device parity remains unverified because the available Flutter test binding uses its test font.
 - The working tree contains user-owned Phase 4.1 changes; this audit did not reset, rewrite or redesign them.
 - `flutter analyze` currently exits 1 for the repository baseline: 35 issues, including 34 deprecation infos and one unused import in `test/widget/phase_4_1_purchase_flow_test.dart`.
-- The shell/showcase widget tests pass in the targeted run. The connected Phase 4.1 purchase test currently fails when it expects `زيت عباد 1 لتر` after product-picker selection; this is a functional blocker to visual acceptance, not a reason to weaken the test.
-- Android/device rendering, APK build, screenshot capture and TalkBack validation remain unverified in the current environment.
+- The shell/showcase widget tests pass in the targeted run. The connected Phase 4.1 purchase test now passes after replacing position-based product-form finders with stable semantic keys and clearing a stale product-creation SnackBar when entering the purchase editor.
+- Android/device rendering, APK build and TalkBack validation remain unverified in the current environment.

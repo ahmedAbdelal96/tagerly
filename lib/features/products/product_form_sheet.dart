@@ -122,13 +122,11 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
             ),
             const SizedBox(height: AppSpacing.s16),
             if (_submitError != null) ...[
-              ErrorBanner(
-                title: l10n.errorBannerTitle,
-                body: _submitError!,
-              ),
+              ErrorBanner(title: l10n.errorBannerTitle, body: _submitError!),
               const SizedBox(height: AppSpacing.s12),
             ],
             AppTextField(
+              key: const ValueKey('product-name-input'),
               controller: _nameController,
               label: l10n.productNameLabel,
               hint: l10n.productNameHint,
@@ -137,6 +135,7 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
             ),
             const SizedBox(height: AppSpacing.s12),
             AppTextField(
+              key: const ValueKey('product-code-input'),
               controller: _codeController,
               label: l10n.productCodeLabel,
               hint: l10n.productCodeHint,
@@ -146,6 +145,7 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
             ),
             const SizedBox(height: AppSpacing.s12),
             AppTextField(
+              key: const ValueKey('product-unit-input'),
               controller: _unitController,
               label: l10n.productUnitLabel,
               hint: l10n.productUnitHint,
@@ -154,6 +154,7 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
             ),
             const SizedBox(height: AppSpacing.s12),
             MoneyInput(
+              key: const ValueKey('product-purchase-price-input'),
               label: l10n.productPurchasePriceLabel,
               enabled: !_isSaving,
               onChanged: (value) => _purchasePrice = value,
