@@ -1,21 +1,20 @@
 # Tagerly technical stack
 
-**Status:** evidence-based proposal; versions are not locked because the Flutter SDK is not installed in this workspace.
+**Status:** Phase 1 executable foundation resolved and locked in `pubspec.lock` against Flutter `3.50.2` / Dart `3.14.2`. Desktop encrypted SQLite proof passed; Android APK Gradle build and on-device verification remain blocked by local Java TLS trust-chain and missing Android device/emulator (see `docs/DEVELOPMENT_SETUP.md`).
 
 ## Local observations
 
-Commands run from `G:\projects\tagerly`:
+Commands run from `G:\projects\tagerly` after toolchain installation:
 
 ```text
-git status --short --branch  → fatal: not a git repository
-git --version                → 2.36.1.windows.1
-flutter --version            → unavailable
-dart --version               → unavailable
-adb --version                → unavailable
-java --version               → unavailable
+git --version     → 2.36.1.windows.1
+flutter --version → 3.50.2 (channel stable, revision 7ba05ddf9b)
+dart --version    → 3.14.2
+java -version     → OpenJDK Runtime Environment Microsoft-16142590 (17.0.21.1+2-LTS)
+adb version       → 1.0.41 / 37.0.3-16887417
 ```
 
-There is no `pubspec.yaml` or generated Android project to inspect. Therefore SDK, minimum Android API, ABI, Gradle/JDK, encryption, device and Windows compatibility are unverified. No packages were installed.
+Resolved key dependencies in `pubspec.lock`: `flutter_riverpod 3.5.0`, `go_router 18.1.5`, `drift 2.35.4`, `drift_dev 2.35.3`, `sqlite3 3.9.3` (configured with `hooks.user_defines.sqlite3.source: sqlite3mc`), `intl 0.20.3`, `path_provider 2.1.6`, `path 1.9.1`, `build_runner 2.17.1`, `flutter_lints 6.0.0`. `drift_flutter` was intentionally omitted because it pulled in obsolete `sqlite3_flutter_libs` and `sqlcipher_flutter_libs` transitively.
 
 ## Proposed dependency set
 
@@ -39,7 +38,7 @@ PDF/Excel export, biometric/PIN, update download and cloud-drive integration are
 
 ## Encryption and native compatibility gate
 
-Drift's current encryption guidance recommends `NativeDatabase` with an encrypted database for new apps and describes the `sqlite3` build-hook/SQLite3MultipleCiphers path. This is promising but unverified here. The team must prove Android ABI packaging, WAL/transaction behavior, key storage, backup/restore portability, migration behavior and performance on the target devices before live financial data. See [Drift encryption](https://drift.simonbinder.eu/platforms/encryption/), [transactions](https://drift.simonbinder.eu/dart_api/transactions/) and [isolates](https://drift.simonbinder.eu/isolates/).
+Drift's current encryption guidance recommends `NativeDatabase` with an encrypted database for new apps and describes the `sqlite3` build-hook/SQLite3MultipleCiphers path. The disposable Windows proof now verifies this path, including wrong-key and plain-SQLite fallback rejection, but Android native-asset/ABI behavior remains unverified. The team must still prove Android packaging, WAL/transaction behavior, key storage, backup/restore portability, migration behavior and performance on target devices before live financial data. See [Drift encryption](https://drift.simonbinder.eu/platforms/encryption/), [transactions](https://drift.simonbinder.eu/dart_api/transactions/) and [isolates](https://drift.simonbinder.eu/isolates/).
 
 Do not claim that encryption, `NativeDatabase`, a background isolate, WAL or `synchronous=FULL` are compatible until a small executable test proves them together. Drift notes that background execution can reduce UI lag but adds overhead; measure before forcing every query onto an isolate.
 
@@ -53,4 +52,3 @@ Do not claim that encryption, `NativeDatabase`, a background isolate, WAL or `sy
 ## Compatibility unknowns
 
 Minimum supported Android and CPU ABIs, Java/Gradle/Kotlin versions, Cairo redistribution license/weights, encrypted SQLite implementation, Windows viability, database isolate shape, external storage semantics and signing/update policy are all open. They are tracked as engineering gates, not guessed in this document.
-

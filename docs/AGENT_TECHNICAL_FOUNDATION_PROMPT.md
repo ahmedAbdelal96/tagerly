@@ -39,4 +39,3 @@ Update existing docs only if needed, preserving confirmed requirements and recor
 ## Final report
 
 Summarize repo state and files read/created/updated, proposed structure and why it is not overengineered, dependency and compatibility evidence, reusable component plan, unresolved business/engineering risks, deviations from contract, and the exact recommended next milestone. State commands actually run and unavailable checks. Do not claim implementation or test success. Stop after this documentation phase.
-
