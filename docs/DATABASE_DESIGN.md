@@ -1,0 +1,129 @@
+# Tagerly production database design
+
+**Status:** provisional normalized design for review; no production Drift tables, migrations or live schema are implemented.  
+**Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.  
+**Authority:** business rules and decisions in the sibling Phase 2 documents.
+
+## 1. Design goals and boundaries
+
+- Preserve immutable economic history and rebuildable projections. A projection is never the only record of a sale, purchase, payment, return, count or correction.
+- Keep the schema generic: products, units, suppliers, customers and stock locations are data, not hardcoded vehicle/factory concepts.
+- Use stable text IDs (UUID/ULID generated locally), integer money minor units, fixed-point quantities and explicit currency/scale columns. SQLite `INTEGER` signed 64-bit bounds are validated in Dart before writes.
+- Keep `operation_id` separate from user-facing document numbers. Document numbers are display identifiers and cannot provide idempotency.
+- Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
+- The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
+
+## 2. Proposed ERD
+
+```mermaid
+erDiagram
+    ACTIVITIES ||--o{ PARTIES : owns
+    ACTIVITIES ||--o{ PRODUCTS : owns
+    ACTIVITIES ||--o{ STOCK_LOCATIONS : configures
+    ACTIVITIES ||--o{ DOCUMENTS : records
+    PARTIES ||--o{ DOCUMENTS : participates
+    STOCK_LOCATIONS ||--o{ DOCUMENTS : source
+    DOCUMENTS ||--o{ DOCUMENT_LINES : contains
+    PRODUCTS ||--o{ DOCUMENT_LINES : referenced
+    DOCUMENT_LINES ||--o{ INVENTORY_MOVEMENTS : creates
+    DOCUMENTS ||--o{ CASH_ENTRIES : creates
+    DOCUMENTS ||--o{ PARTY_ENTRIES : creates
+    DOCUMENTS ||--o{ JOURNAL_ENTRIES : posts
+    JOURNAL_ENTRIES ||--o{ JOURNAL_LINES : contains
+    DOCUMENTS ||--o{ STOCK_COUNTS : records
+    STOCK_COUNTS ||--o{ STOCK_COUNT_LINES : contains
+    PRODUCTS ||--o{ STOCK_COUNT_LINES : counted
+    PRODUCTS ||--o{ INVENTORY_BALANCES : projects
+    STOCK_LOCATIONS ||--o{ INVENTORY_BALANCES : projects
+    PARTIES ||--o{ PARTY_BALANCES : projects
+    DOCUMENTS ||--o{ AUDIT_LINKS : links
+    OPERATION_RECEIPTS ||--o| DOCUMENTS : resolves
+```
+
+## 3. Table dictionary
+
+Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally generated ID. `EPOCH_MS` is UTC epoch milliseconds; business dates additionally retain the local activity date.
+
+### Configuration and masters
+
+| Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
+|---|---|---|---|
+| `activities` | One local business context: `id`, name, currency code/scale, created time, active flag | PK `id`; one active activity for V1; currency scale checked | Name/settings mutable; ID immutable |
+| `parties` | Customer/supplier identity: `id`, `activity_id`, stable code, name, kind (`customer`, `supplier`, `both`), phone/address/search key, active | PK; unique `(activity_id, code)`; indexed normalized name/phone; FK activity | Contact/active fields mutable; history snapshots preserve old values |
+| `stock_locations` | Default vehicle/location and future locations: `id`, name, kind, active, default flag | PK; unique `(activity_id,name)`; at most one default enforced in command | Name/active mutable; ID immutable |
+| `products` | Product master: `id`, code, name, normalized search key, base unit label/scale, active | PK; unique `(activity_id,code)`; index normalized search key and active | Descriptive fields mutable; referenced rows deactivated |
+| `price_lists` / `product_prices` | Configurable price lists and effective product prices | PKs; unique `(price_list_id,product_id,effective_from)`; index product/list/effective date | New prices append; old effective prices retained |
+
+### Canonical documents and operation safety
+
+| Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
+|---|---|---|---|
+| `operation_receipts` | Idempotency registry: `operation_id`, canonical payload hash/version, result document ID, status, created/finished time | PK `operation_id`; unique result document; hash conflict is a hard error | Append once; status can move pending→committed/failed by recovery contract |
+| `documents` | One economic event: `id`, activity, `document_type`, display number, local business date, posted time, status, party/location, currency, totals, source/correction IDs, note | PK; unique `(activity_id,display_number)` if numbering policy allows; unique operation relation; indexes type/date/party/status | Draft fields mutable; posted economic fields immutable; correction links append |
+| `document_lines` | Historical line snapshot: `document_id`, line no, product/unit IDs, historical name/unit, quantity milli, gross/unit price, discount, net amount, posted cost, source line | PK `(document_id,line_no)`; quantity/amount checks; indexes product/date through document | Draft mutable; posted rows immutable |
+| `audit_links` | Explicit relation for correction, return source, count resolution, rebate reference and rebuild reason | PK; unique relation where one-to-one; FKs to documents/counts | Append-only |
+
+### Canonical movements and financial postings
+
+| Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
+|---|---|---|---|
+| `inventory_movements` | Immutable quantity/cost movement per line: `id`, document/line, product/location, `quantity_delta_milli`, `cost_delta_minor`, movement kind, source movement/layer, posted time | PK; FK document/line/product/location; index `(product_id,location_id,business_date,id)`; unique `(document_line_id,movement_kind)` | Append-only |
+| `party_entries` | Canonical subledger delta: `id`, document, party, `balance_delta_minor`, party kind, before/after optional audit values | PK; FK; index `(party_id,business_date,id)`; no orphan party | Append-only |
+| `cash_entries` | Canonical cash movement: `id`, document, cashbox/location, `delta_minor`, reason | PK; FK; index `(cashbox_id,business_date,id)` | Append-only |
+| `accounts` | Small internal chart: `id`, activity, code, name key, account class, active | PK; unique `(activity,code)`; seeded, no manual journal UI | Definitions mutable only through migration/config policy |
+| `journal_entries` / `journal_lines` | Balanced internal posting and its debit/credit lines; entry references document and posting timestamp; line references account/party when relevant | Entry PK; lines PK; FK; `debit >= 0`, `credit >= 0`, not both positive; command validates equal totals | Append-only; reversal is new entry |
+
+### Counts and rebuildable projections
+
+| Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
+|---|---|---|---|
+| `stock_counts` | Immutable count header: location, cutoff time, expected snapshot version, actual status, review/resolution status | PK; unique `(location_id,counted_at,sequence)`; index date/status | Header status may advance; snapshot facts never rewrite |
+| `stock_count_lines` | Expected quantity/cost snapshot and nullable actual quantity; blank distinct from zero; difference and source version | PK `(count_id,product_id)`; actual nullable; checks scale/bounds | Actual entry before save; after save immutable |
+| `inventory_balances` | Current projection per product/location: quantity, carrying cost, source sequence/version | PK `(product_id,location_id)`; nonnegative policy checked by command; index product | Rebuilt/incrementally updated only in same transaction |
+| `party_balances` | Current projection per party: receivable/payable/credit buckets, last entry sequence | PK party; index kind/name for account screens | Rebuilt/incrementally updated atomically |
+| `cash_balances` | Current balance per cashbox/location with last entry sequence | PK cashbox; index active/default | Rebuilt/incrementally updated atomically |
+| `monthly_item_summaries` | Optional bounded report projection keyed by activity/month/product with net sales, COGS, quantity, returns and approved losses | PK `(activity_id,month,product_id)`; index month/product | Rebuildable; source remains canonical |
+
+## 4. Constraints and lifecycle rules
+
+- All business tables carry `activity_id` directly or through a parent and use foreign keys with `ON DELETE RESTRICT`. No posted row may be deleted by UI.
+- `documents.status` distinguishes draft, posted, reversed/corrected and cancelled only where the approved policy allows it. A posted document's amount, date, party, line and cost snapshots are immutable.
+- `documents.document_type`, movement kinds, account classes and count statuses use checked enums represented as stable strings/ints with migration coverage; unknown values fail closed.
+- `operation_receipts` is reserved before expensive validation only if recovery can safely mark/resolve pending. The durable success is the document commit, not a button tap.
+- `journal_entries` must have at least two lines, total debit = total credit, and a document reference. Projection updates and journal writes share one SQLite transaction.
+- `stock_count_lines.actual_quantity` is nullable. `0` is an explicit value; null means not entered/not reviewed.
+- User-facing numbers are not used as foreign keys. Source links use stable IDs and `audit_links`.
+- `updated_at` is not a substitute for event history. Mutable master records may update it; economic rows use append-only events.
+
+## 5. Transaction write sets and read sets
+
+| Command | Reads inside transaction | Writes in one transaction |
+|---|---|---|
+| Purchase | active supplier/products/location, price/discount input, operation receipt, current projections | receipt, document/lines, inventory movements/balance, party entry/balance, optional cash entry, journal, monthly projection |
+| Sale | active customer/cash policy, products/price list, available stock, costing state, receipt | same document family plus stock release/COGS allocation, cash/party entries, journal, report projection |
+| Collection/payment | party, cashbox, current balance, receipt | document, cash entry/balance, party entry/balance, journal |
+| Return | source document/eligible quantities, current stock/return policy, party/cash state | linked return document/lines, inventory movement, party/cash entry, cost allocation, journal, audit link |
+| Count save | projection version, visible product/location set, existing count conflict | count header/lines only, audit metadata |
+| Approved adjustment | unchanged count, fresh projection version, Q-06 treatment, receipt | adjustment document, movement/party/cash/journal/projection rows, count resolution link |
+| Correction | source document and all linked returns/payments, policy/period state, receipt | reverse/replacement documents and all effects atomically; affected projection rebuild marker |
+
+Reads for lists/reports use selected projection/read-model columns and keyset pagination; screens never query DAOs or generated rows directly.
+
+## 6. Index and query-shape contract
+
+Material indexes are justified and measured in `docs/DATABASE_PERFORMANCE.md`. Initial candidates are:
+
+- `(activity_id, normalized_name, id)` for product/party search.
+- `(activity_id, business_date DESC, id DESC)` on documents and movements for stable history pages.
+- `(party_id, business_date DESC, id DESC)` for statements.
+- `(product_id, location_id, business_date DESC, id DESC)` for stock movements.
+- `(document_type, business_date DESC, id DESC)` for operation filters.
+- Projection primary keys for current balances and `(activity_id, month, product_id)` for reports.
+
+Every index must have a visible query, selectivity rationale and query-plan test. Avoid indexes on every nullable/status column and avoid loading full history to calculate a screen.
+
+## 7. Startup, migration and database lifecycle
+
+The app owns one database lifetime through Riverpod composition. Startup opens the encrypted database, validates cipher/FK/WAL/FULL and schema version, then exposes readiness; it never creates a fresh empty database after a failed open. Migrations are sequential and transactional with a pre-migration backup according to `BACKUP_AND_MIGRATION.md`. The DB service is background-capable, but concurrency remains bounded because SQLite has one writer.
+
+Production schema work starts only after the affected policy gates are approved and the Android native encryption build is verified. No final Dart tables or migrations are created in this documentation milestone.

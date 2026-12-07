@@ -1,6 +1,6 @@
 # Tagerly project context
 
-**Snapshot:** 6 December 2026. **Phase:** Phase 1 — Executable Flutter Foundation implemented (documentation approved for executable foundation milestone only; live financial workflows and unresolved accounting policies remain gated).
+**Snapshot:** 7 December 2026. **Phase:** Phase 2 — Business and database engineering documentation. The Phase 1 executable Flutter foundation is preserved; live financial workflows, final production schema and unresolved accounting policies remain gated.
 
 ## Current repository state
 
@@ -17,8 +17,8 @@ The first release is not a tax/e-invoicing system, ERP, cloud sync product, GPS/
 ## Source hierarchy
 
 1. Confirmed business requirements and data-integrity rules in `BUSINESS_REQUIREMENTS.md`.
-2. Approved owner decisions for the open Q items in that document.
-3. The validated portions of `FLUTTER_ARCHITECTURE_AND_REUSE.md`.
+2. Confirmed owner decisions recorded in `BUSINESS_DECISIONS.md` without silently closing other Q items.
+3. The validated portions of `FLUTTER_ARCHITECTURE_AND_REUSE.md` and the Phase 2 engineering contracts.
 4. UX and design-system proposals in the docs, validated by field testing later.
 5. Stitch exports as visual references only.
 
@@ -31,11 +31,16 @@ The four duplicated Stitch Markdown files for business requirements, design syst
 - Arabic RTL, generated localization, local licensed font, central formatting/parsing and directional layout.
 - One managed database lifetime, atomic business commands, canonical history plus rebuildable projections, stable operation keys and keyset-paged long history.
 - No UI access to DAOs or posted-money calculations; no manual posting, hidden stock receipt, destructive delete or fabricated success.
-- A small internal component showcase and representative tests are planned after implementation approval; they are not production navigation or financial demo data.
+- The internal component showcase and representative foundation tests exist as dev/test evidence; they are not production navigation or financial demo data.
+- **Owner-confirmed Q-01:** supplier purchases are owned inventory for the trader's buy-and-resell business. Consignment, commission and company-owned stock are outside V1; supplier payment is still economically distinct from purchase recognition.
+
+## Phase 2 engineering documents
+
+`BUSINESS_DECISIONS.md` tracks Q/BD status; `BUSINESS_RULES.md` defines operation contracts; `ACCOUNTING_ENGINE.md` defines exact posting/costing alternatives and invariants; `DATABASE_DESIGN.md` defines the provisional normalized schema; `DATABASE_PERFORMANCE.md` defines long-history query and measurement gates; `SECURITY_AND_LICENSING.md` and `BACKUP_AND_MIGRATION.md` define release/data-recovery contracts; and `IMPLEMENTATION_ROADMAP.md` sequences vertical slices. None authorizes live financial code while its affected decisions remain open.
 
 ## Open decision register
 
-The following BR Q IDs are still open and must not be resolved by implementation: Q-01 ownership/consignment, Q-02 supplier payment versus remittance, Q-03 supplier-return valuation, Q-04 later supplier-discount treatment, Q-05 FIFO versus moving-average costing, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 anonymous cash sales/advances/negative cash, Q-09 tax requirements, Q-10 mandatory party details, Q-11 opening-balance directions, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 supplier/warehouse multiplicity.
+The following BR Q IDs remain open and must not be resolved by implementation: Q-02 supplier payment versus remittance, Q-03 supplier-return valuation, Q-04 later supplier-discount treatment, Q-05 FIFO versus moving-average costing, Q-06 shortage liability/value, Q-07 expense responsibility/classification, Q-08 anonymous cash sales/advances/negative cash, Q-09 tax requirements, Q-10 mandatory party details, Q-11 opening-balance directions, Q-12 license duration/transfer/support, Q-13 minimum Android/ABI/encryption compatibility, and Q-14 supplier/warehouse multiplicity. Q-01 is owner-confirmed as trader-owned purchases; see `docs/BUSINESS_DECISIONS.md`.
 
 The affected slices and gates are listed in `docs/TECHNICAL_FOUNDATION_GATES.md`. Do not reuse the Stitch coverage document's Q-01–Q-09 labels as new requirements.
 

@@ -1,0 +1,79 @@
+# Tagerly database performance and acceptance plan
+
+**Status:** engineering plan; no mobile performance claim is made.  
+**Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.  
+**Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
+
+## 1. Performance principles
+
+- Optimize visible work and durable saves, not synthetic throughput alone. A user-visible save includes validation, SQLite commit and durable success acknowledgement; query time and frame time are reported separately.
+- Keep the database encrypted with `synchronous=FULL` and WAL during measurement. Never relax durability to meet a target.
+- Use selected columns, real indexes, keyset pagination with a stable `(business_date, id)` tie-breaker, bounded caches and lazy lists. No screen loads or sums all history on the UI isolate.
+- Keep one managed database writer. Reports, exports, backup and crypto are bounded background jobs that yield to ordinary financial saves.
+
+## 2. Long-history data model
+
+The fixture generator must create relational records, not only flat rows:
+
+- 1, 5, 10 and 15-year datasets with 150 sales/day as the stress model: 547,500 sale documents and 2,737,500 five-line items for 10 years before purchases, returns, payments, counts, ledger and projections.
+- Skewed product distribution, high-volume customers/suppliers, Arabic names with equivalent normalized search keys, backdated documents, partial payments, returns and correction chains.
+- Representative stock locations and one default vehicle; add a multi-location case only when Q-14 scope is approved.
+- Encrypted DB, WAL, FULL sync, realistic indexes and device free-space headroom. Record DB, WAL and journal sizes before and after checkpoint.
+
+## 3. Query plan and index map
+
+| User shape | Read model / query | Required ordering/index | Bound |
+|---|---|---|---|
+| Product/party search | normalized prefix/name/code/phone, active first | `(activity_id, normalized_key, id)` | Return first page only; cancel stale searches |
+| Operations history | selected document summary by date/type | `(activity_id, business_date DESC, id DESC)` | Keyset page, stable tie-breaker |
+| Customer/supplier statement | party entries plus validated opening balance | `(party_id, business_date DESC, id DESC)` | Page visible entries; opening balance is a bounded aggregate/checkpoint |
+| Product stock movement | product/location movements | `(product_id, location_id, business_date DESC, id DESC)` | Page visible rows; no all-history UI list |
+| Current balance | projection row | projection primary key | O(1) read after DB ready |
+| Monthly item report | monthly projection by month/product | `(activity_id, month, product_id)` | Bounded month query; long-range report is background |
+| Exact document | stable document ID/operation ID | PK/unique operation index | One document plus selected lines |
+| Count history | location/date/status | `(location_id, counted_at DESC, id DESC)` | Keyset page |
+
+Use `EXPLAIN QUERY PLAN` tests to reject full scans for the first-page/search shapes. A new index requires evidence of a material query and a write/storage tradeoff review.
+
+## 4. Projections and rebuilds
+
+- Canonical documents, lines, movements, party entries, cash entries and journal lines are the source of truth.
+- `inventory_balances`, `party_balances`, `cash_balances` and optional monthly item summaries are updated in the same transaction as the source rows.
+- Each projection stores a source sequence/version. A repair command can rebuild from canonical rows in bounded chunks, compare totals/counts/checksums, and atomically replace the projection.
+- Backdated corrections mark the earliest affected date/product/party scope for rebuild. The app does not silently report stale aggregates as final.
+- A report never holds a write transaction open for its full duration. It reads a consistent snapshot or a checkpointed projection and reports the data version/time window.
+
+## 5. Resource and concurrency plan
+
+- Page sizes are explicit and bounded (initial proposal 20–50 visible rows; tune from frame and memory traces).
+- Search debounce/cancellation belongs to the controller; it must not cancel a durable write. Old results remain visible with a loading state where useful.
+- Only one high-cost background job runs per database activity initially. A save gets priority over export/report/backup; a job can be paused/cancelled without changing posted data.
+- WAL growth is monitored. Long readers are avoided; maintenance checkpoints occur only under a safe maintenance boundary and never by copying only the main DB file.
+- Memory measurements include app RSS/peak heap, DB/WAL size, page cache settings and concurrent workload. The Windows CLI `ProcessInfo.currentRss` is diagnostic only and is not an Android budget.
+
+## 6. Acceptance targets and measurement protocol
+
+Targets from the existing architecture/BR material, not achieved facts:
+
+| Metric | Proposed target | Measurement definition |
+|---|---:|---|
+| Indexed search | P95 < 100 ms | User-visible result for first page, excluding intentional debounce; encrypted release DB |
+| Ordinary 1–10 item save | P95 < 200 ms | Submit to durable commit acknowledgement, including transaction and projections |
+| First statement/stock page | P95 < 200 ms | Tap to visible first page after DB ready |
+| Dashboard | P95 < 500 ms | Projection reads after DB ready |
+| Typical monthly report | P95 < 1 s | Bounded report result; export measured separately |
+| Cold startup | P95 < 2 s | Process start to usable UI, excluding clearly labelled recovery/migration |
+| Frames | 60 Hz goal | Profile frame timings; no visible stalls during typing/scrolling/save |
+
+Protocol: agreed low-end 2 GB target (if support is approved) plus a mid-range Android device; release/profile APK; airplane mode; encrypted DB; warm and cold runs; 30+ samples per operation after warmup; report median/P95/max, failures, peak RSS, frame timings, CPU, DB/WAL size and free space. Repeat at 1/5/10/15-year fixtures and after a restore/migration. Keep actuals separate from targets.
+
+## 7. Existing evidence and blockers
+
+The disposable CLI benchmark completed 10k/100k/1m encrypted rows on Windows and measured query timing, DB/WAL size and RSS. It did not measure Android frames, Android memory, startup or native ABI behavior. Those checks remain blocked by the documented Gradle TLS trust-chain issue and absent Android device/emulator; see `docs/FOUNDATION_VALIDATION_REPORT.md` and `docs/DEVELOPMENT_SETUP.md`. No foundation benchmark is repeated in this Phase 2 documentation pass.
+
+## 8. Performance regression gates
+
+- Every vertical slice adds query-plan tests for its visible read shapes and a transaction timing sample.
+- A projection rebuild must match canonical totals and complete within a bounded maintenance budget on the largest fixture.
+- No release claim is made if a financial save is faster only because durability, encryption, validation or error handling was removed.
+- A failed/slow report must not block sale/collection saves or cause an unbounded spinner; the UI states what is pending and preserves drafts.

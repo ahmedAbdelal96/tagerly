@@ -9,10 +9,11 @@ These rules apply to all future work in this repository. This file is persistent
 - Resolve conflicts in this order: data and financial integrity, confirmed business requirements, simple real-world workflow, measured performance, optional features, then visual references.
 - `design/stitch/` is advisory visual material only. Do not copy HTML/Tailwind, repair its routes, treat static values as live behavior, or infer financial policy from a mockup. The Stitch Q labels do not override the BR Q IDs.
 - Preserve open BR Q/BD decisions. Never silently turn an assumption into a financial rule. If a decision affects only one slice, gate that slice rather than stopping unrelated foundation work.
+- During Phase 2, use `docs/BUSINESS_DECISIONS.md`, `BUSINESS_RULES.md`, `ACCOUNTING_ENGINE.md`, `DATABASE_DESIGN.md`, `DATABASE_PERFORMANCE.md`, `SECURITY_AND_LICENSING.md`, `BACKUP_AND_MIGRATION.md` and `IMPLEMENTATION_ROADMAP.md` as cross-referenced engineering documents; `BUSINESS_REQUIREMENTS.md` remains the business source of truth.
 
 ## Phase and change discipline
 
-- The technical-foundation phase is documentation-only until the owner approves the next milestone. Do not run `flutter create`, add dependencies, modify production source, build the full app, commit, or claim test success during that phase.
+- Phase 1 foundation validation is complete and Phase 2 is documentation/engineering-design only until the owner approves an affected implementation slice. Do not add live financial workflows, final production schema/migrations, dependencies, or UI features during Phase 2.
 - Before changing a document, preserve confirmed requirements and record the reason and affected IDs. Keep one authoritative location for each rule; cross-reference instead of duplicating long policy text.
 - Do not create empty module trees or speculative abstractions. Add a package only for a documented need, with compatibility and license evidence.
 - Never delete posted business data or rewrite Git history. Treat existing user changes as owned by the user.
@@ -39,7 +40,7 @@ These rules apply to all future work in this repository. This file is persistent
 - A sale, purchase, collection, supplier payment, return, expense or approved correction is one user save with atomic document, lines, stock movement, party balance, cash, ledger and affected projections. No manual posting, hidden stock receipt, duplicate effect or partial success.
 - Maintain canonical immutable documents/ledger history plus rebuildable balance and report projections in the same transaction. Enforce foreign keys, unique document/operation keys, stable IDs, historical prices/costs and audit links. Resolve retry or unknown-result saves by operation ID before allowing a retry.
 - A count stores an immutable expected/actual snapshot; blank is not zero. Saving a count does not silently adjust stock or cash. Adjustments are explicit, stale snapshots are detected, and the original count remains linked. Corrections reverse/link history rather than deleting it.
-- Do not invent costing, ownership, supplier discount, return valuation, shortage liability, advance, negative-cash or tax behavior. Map work to the approved BR Q decision before implementing the affected command.
+- V1 ownership is owner-confirmed: goods bought from suppliers are owned by the trader and sold for the trader's account; consignment, commission and company-owned-stock engines are out of scope. Do not invent costing, supplier discount, return valuation, shortage liability, advance, negative-cash or tax behavior. Map work to the approved BR Q decision before implementing the affected command.
 
 ## Performance and reliability
 
