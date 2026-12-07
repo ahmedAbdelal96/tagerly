@@ -600,6 +600,666 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع'**
   String get backButtonTooltip;
+
+  /// No description provided for @activationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل تاجرلي'**
+  String get activationTitle;
+
+  /// No description provided for @activationSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق يعمل بدون إنترنت. انسخ كود الجهاز وأدخل كود التفعيل لتشغيل حساباتك بأمان.'**
+  String get activationSubtitle;
+
+  /// No description provided for @activationDeviceCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الجهاز'**
+  String get activationDeviceCodeLabel;
+
+  /// No description provided for @activationCopyCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الكود'**
+  String get activationCopyCode;
+
+  /// No description provided for @activationCodeCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ كود الجهاز'**
+  String get activationCodeCopied;
+
+  /// No description provided for @activationTokenLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التفعيل'**
+  String get activationTokenLabel;
+
+  /// No description provided for @activationTokenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق كود التفعيل هنا'**
+  String get activationTokenHint;
+
+  /// No description provided for @activationSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل التطبيق'**
+  String get activationSubmit;
+
+  /// No description provided for @activationPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التفعيل...'**
+  String get activationPending;
+
+  /// No description provided for @activationInvalidToken.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود التفعيل غير صحيح أو لا يخص هذا الجهاز.'**
+  String get activationInvalidToken;
+
+  /// No description provided for @activationPublicKeyMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح التحقق غير مُعد في هذه النسخة.'**
+  String get activationPublicKeyMissing;
+
+  /// No description provided for @activationStorageUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الوصول إلى التخزين الآمن على الهاتف.'**
+  String get activationStorageUnavailable;
+
+  /// No description provided for @activationRequiredNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق غير مفعل بعد. أدخل كود التفعيل للمتابعة.'**
+  String get activationRequiredNotice;
+
+  /// No description provided for @dashboardCashOnHand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي معاك'**
+  String get dashboardCashOnHand;
+
+  /// No description provided for @dashboardSalesMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي المبيعات'**
+  String get dashboardSalesMonth;
+
+  /// No description provided for @dashboardCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيلات'**
+  String get dashboardCollections;
+
+  /// No description provided for @dashboardNetProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الربح'**
+  String get dashboardNetProfit;
+
+  /// No description provided for @dashboardCustomersDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليك عند العملاء'**
+  String get dashboardCustomersDue;
+
+  /// No description provided for @dashboardSuppliersOwed.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للموردين'**
+  String get dashboardSuppliersOwed;
+
+  /// No description provided for @dashboardInventoryValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة البضاعة'**
+  String get dashboardInventoryValue;
+
+  /// No description provided for @dashboardQuickActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات سريعة'**
+  String get dashboardQuickActions;
+
+  /// No description provided for @dashboardAddCashFunding.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة رصيد للخزنة'**
+  String get dashboardAddCashFunding;
+
+  /// No description provided for @dashboardViewPurchases.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل المشتريات'**
+  String get dashboardViewPurchases;
+
+  /// No description provided for @dashboardProductsManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف والأسعار'**
+  String get dashboardProductsManage;
+
+  /// No description provided for @dashboardComingSoonBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get dashboardComingSoonBadge;
+
+  /// No description provided for @dashboardUnavailableNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيع والتحصيل والجرد والنسخ الاحتياطي في المراحل القادمة.'**
+  String get dashboardUnavailableNote;
+
+  /// No description provided for @productsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البضاعة والأصناف'**
+  String get productsTitle;
+
+  /// No description provided for @productsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الصنف أو الكود...'**
+  String get productsSearchHint;
+
+  /// No description provided for @productsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أصناف بعد'**
+  String get productsEmptyTitle;
+
+  /// No description provided for @productsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول صنف لتبدأ تسجيل فواتير الشراء.'**
+  String get productsEmptyBody;
+
+  /// No description provided for @productsAddAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف جديد'**
+  String get productsAddAction;
+
+  /// No description provided for @productCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف جديد'**
+  String get productCreateTitle;
+
+  /// No description provided for @productEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصنف'**
+  String get productEditTitle;
+
+  /// No description provided for @productCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الصنف'**
+  String get productCodeLabel;
+
+  /// No description provided for @productCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: P-101'**
+  String get productCodeHint;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الصنف'**
+  String get productNameLabel;
+
+  /// No description provided for @productNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: زيت طعام 1 لتر'**
+  String get productNameHint;
+
+  /// No description provided for @productUnitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة الأساسية'**
+  String get productUnitLabel;
+
+  /// No description provided for @productUnitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: قطعة، كرتونة، كيلو'**
+  String get productUnitHint;
+
+  /// No description provided for @productPurchasePriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الشراء الحالي'**
+  String get productPurchasePriceLabel;
+
+  /// No description provided for @productSalePriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر البيع (اختياري)'**
+  String get productSalePriceLabel;
+
+  /// No description provided for @productSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الصنف'**
+  String get productSaveAction;
+
+  /// No description provided for @productSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصنف {name}'**
+  String productSavedMessage(String name);
+
+  /// No description provided for @productRequiredName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الصنف'**
+  String get productRequiredName;
+
+  /// No description provided for @productRequiredCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كود الصنف'**
+  String get productRequiredCode;
+
+  /// No description provided for @productRequiredUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الوحدة الأساسية'**
+  String get productRequiredUnit;
+
+  /// No description provided for @productLatestPricePrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر شراء:'**
+  String get productLatestPricePrefix;
+
+  /// No description provided for @productNoPriceYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدد سعر شراء'**
+  String get productNoPriceYet;
+
+  /// No description provided for @productStockPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح:'**
+  String get productStockPrefix;
+
+  /// No description provided for @purchaseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة شراء جديدة'**
+  String get purchaseTitle;
+
+  /// No description provided for @purchaseSelectSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المورد'**
+  String get purchaseSelectSupplier;
+
+  /// No description provided for @purchaseChangeSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المورد'**
+  String get purchaseChangeSupplier;
+
+  /// No description provided for @purchaseSupplierRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المورد أولاً'**
+  String get purchaseSupplierRequired;
+
+  /// No description provided for @purchaseQuickAddSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'مورد جديد'**
+  String get purchaseQuickAddSupplier;
+
+  /// No description provided for @supplierNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المورد'**
+  String get supplierNameLabel;
+
+  /// No description provided for @supplierPhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التليفون (اختياري)'**
+  String get supplierPhoneLabel;
+
+  /// No description provided for @supplierSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المورد'**
+  String get supplierSaveAction;
+
+  /// No description provided for @supplierSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم المورد...'**
+  String get supplierSearchHint;
+
+  /// No description provided for @suppliersEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد موردون بعد'**
+  String get suppliersEmptyTitle;
+
+  /// No description provided for @suppliersEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مورداً جديداً لاختياره في الفاتورة.'**
+  String get suppliersEmptyBody;
+
+  /// No description provided for @purchaseAddLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف للفاتورة'**
+  String get purchaseAddLine;
+
+  /// No description provided for @purchaseLinesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُضف أصناف بعد. اضغط لإضافة صنف.'**
+  String get purchaseLinesEmpty;
+
+  /// No description provided for @purchaseUnitPriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الشراء'**
+  String get purchaseUnitPriceLabel;
+
+  /// No description provided for @purchaseBonusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بونص (اختياري)'**
+  String get purchaseBonusLabel;
+
+  /// No description provided for @purchaseRemoveLineTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصنف من الفاتورة'**
+  String get purchaseRemoveLineTooltip;
+
+  /// No description provided for @purchaseDiscountSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم على الفاتورة'**
+  String get purchaseDiscountSection;
+
+  /// No description provided for @purchaseDiscountNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون خصم'**
+  String get purchaseDiscountNone;
+
+  /// No description provided for @purchaseDiscountFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ ثابت'**
+  String get purchaseDiscountFixed;
+
+  /// No description provided for @purchaseDiscountPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة %'**
+  String get purchaseDiscountPercent;
+
+  /// No description provided for @purchaseDiscountValueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الخصم'**
+  String get purchaseDiscountValueLabel;
+
+  /// No description provided for @purchasePaymentSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get purchasePaymentSection;
+
+  /// No description provided for @paymentCashFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش بالكامل'**
+  String get paymentCashFull;
+
+  /// No description provided for @paymentCreditFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'آجل بالكامل'**
+  String get paymentCreditFull;
+
+  /// No description provided for @paymentPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع جزء'**
+  String get paymentPartial;
+
+  /// No description provided for @purchasePaidAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع للمورد'**
+  String get purchasePaidAmountLabel;
+
+  /// No description provided for @purchaseGrossLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي قبل الخصم'**
+  String get purchaseGrossLabel;
+
+  /// No description provided for @purchaseNetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الفاتورة'**
+  String get purchaseNetLabel;
+
+  /// No description provided for @purchaseRemainingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي للمورد'**
+  String get purchaseRemainingLabel;
+
+  /// No description provided for @purchaseSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الفاتورة'**
+  String get purchaseSaveAction;
+
+  /// No description provided for @purchaseSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ فاتورة الشراء رقم {docId}'**
+  String purchaseSavedSuccess(String docId);
+
+  /// No description provided for @purchaseInsufficientCashTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي معاك غير كافية'**
+  String get purchaseInsufficientCashTitle;
+
+  /// No description provided for @purchaseInsufficientCashBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد المتاح في الخزنة أقل من المبلغ المدفوع. يمكنك إضافة تمويل للخزنة أو الدفع آجلاً / بجزء أقل.'**
+  String get purchaseInsufficientCashBody;
+
+  /// No description provided for @cashFundingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة رصيد للخزنة'**
+  String get cashFundingTitle;
+
+  /// No description provided for @cashFundingSourceOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس مال من المالك'**
+  String get cashFundingSourceOwner;
+
+  /// No description provided for @cashFundingSourceBorrowing.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمويل / سلفة'**
+  String get cashFundingSourceBorrowing;
+
+  /// No description provided for @cashFundingAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المضاف'**
+  String get cashFundingAmountLabel;
+
+  /// No description provided for @cashFundingSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للخزنة'**
+  String get cashFundingSaveAction;
+
+  /// No description provided for @cashFundingSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الرصيد للخزنة بنجاح'**
+  String get cashFundingSuccess;
+
+  /// No description provided for @purchasesHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل فواتير الشراء'**
+  String get purchasesHistoryTitle;
+
+  /// No description provided for @purchasesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فواتير شراء بعد'**
+  String get purchasesEmptyTitle;
+
+  /// No description provided for @purchasesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بتسجيل أول فاتورة شراء من الزر بالأسفل.'**
+  String get purchasesEmptyBody;
+
+  /// No description provided for @purchaseDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل فاتورة الشراء'**
+  String get purchaseDetailTitle;
+
+  /// No description provided for @purchaseDetailDocCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المستند:'**
+  String get purchaseDetailDocCode;
+
+  /// No description provided for @purchaseDetailDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ:'**
+  String get purchaseDetailDate;
+
+  /// No description provided for @purchaseDetailLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف'**
+  String get purchaseDetailLines;
+
+  /// No description provided for @purchaseDetailQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية:'**
+  String get purchaseDetailQty;
+
+  /// No description provided for @purchaseDetailBonus.
+  ///
+  /// In ar, this message translates to:
+  /// **'بونص:'**
+  String get purchaseDetailBonus;
+
+  /// No description provided for @purchaseDetailUnitPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر:'**
+  String get purchaseDetailUnitPrice;
+
+  /// No description provided for @purchaseDetailLineNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي:'**
+  String get purchaseDetailLineNet;
+
+  /// No description provided for @errorInsufficientCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي معاك غير كافية لإتمام الدفع.'**
+  String get errorInsufficientCash;
+
+  /// No description provided for @errorInsufficientStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المتاحة في المخزون غير كافية.'**
+  String get errorInsufficientStock;
+
+  /// No description provided for @errorIdempotencyConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العملية مستخدم ببيانات مختلفة. افتح فاتورة جديدة.'**
+  String get errorIdempotencyConflict;
+
+  /// No description provided for @errorSupplierUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المورد المختار غير متاح حالياً.'**
+  String get errorSupplierUnavailable;
+
+  /// No description provided for @errorProductUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف المختار غير متاح حالياً.'**
+  String get errorProductUnavailable;
+
+  /// No description provided for @errorUnitUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة المختارة غير معرفة لهذا الصنف.'**
+  String get errorUnitUnavailable;
+
+  /// No description provided for @errorLocationUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع المخزون الافتراضي غير متاح.'**
+  String get errorLocationUnavailable;
+
+  /// No description provided for @errorPurchaseNetZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الفاتورة يجب أن يكون أكبر من صفر.'**
+  String get errorPurchaseNetZero;
+
+  /// No description provided for @errorPurchasePaidInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع غير صحيح أو أكبر من صافي الفاتورة.'**
+  String get errorPurchasePaidInvalid;
+
+  /// No description provided for @errorPurchaseDiscountInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الخصم غير صالحة.'**
+  String get errorPurchaseDiscountInvalid;
+
+  /// No description provided for @errorGenericAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تنفيذ العملية. بياناتك محفوظة، حاول مرة أخرى.'**
+  String get errorGenericAction;
 }
 
 class _AppLocalizationsDelegate

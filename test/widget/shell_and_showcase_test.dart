@@ -4,12 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tagerly/app/bootstrap/app_providers.dart';
 import 'package:tagerly/app/tagerly_app.dart';
+import 'package:tagerly/data/database/app_database.dart';
 import 'package:tagerly/data/database/proof_database.dart';
 import 'package:tagerly/design_system/components/app_buttons.dart';
 import 'package:tagerly/design_system/components/app_inputs.dart';
 import 'package:tagerly/design_system/theme/tagerly_theme.dart';
+import 'package:tagerly/features/activation/activation_providers.dart';
 import 'package:tagerly/features/showcase/component_showcase_screen.dart';
 import 'package:tagerly/l10n/app_localizations.dart';
+import 'package:tagerly/services/security/licensed_database_session.dart';
+import 'package:tagerly/services/security/security_contracts.dart';
 
 Widget _wrapWithApp(
   Widget child, {
@@ -40,6 +44,24 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          secureStorageProvider.overrideWithValue(
+            MemorySecureStorage(installationId: 'test-shell'),
+          ),
+          activationStatusProvider.overrideWith(
+            (ref) async => const ActivationStatus(state: ActivationState.active),
+          ),
+          productionDatabaseProvider.overrideWith((ref) async {
+            final db = AppDatabase.inMemory();
+            ref.onDispose(db.close);
+            return db;
+          }),
+          licensedDatabaseSessionProvider.overrideWith((ref) async {
+            final db = await ref.watch(productionDatabaseProvider.future);
+            return LicensedDatabaseSession(
+              database: db,
+              gate: const _AlwaysActiveGate(),
+            );
+          }),
           proofDatabaseProvider.overrideWith((ref) async {
             final db = ProofDatabase.inMemory();
             ref.onDispose(db.close);
@@ -157,4 +179,11 @@ void main() {
     await tester.pump();
     expect(lastValue, isNull);
   });
+}
+
+class _AlwaysActiveGate implements ProtectedOperationGate {
+  const _AlwaysActiveGate();
+
+  @override
+  Future<void> requireActive() async {}
 }

@@ -3,11 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design_system/layouts/app_shell_scaffold.dart';
+import '../../features/activation/activation_providers.dart';
+import '../../features/activation/activation_screen.dart';
+import '../../features/home/home_dashboard_screen.dart';
+import '../../features/products/products_screen.dart';
+import '../../features/purchases/purchase_detail_screen.dart';
+import '../../features/purchases/purchase_editor_screen.dart';
+import '../../features/purchases/purchase_history_screen.dart';
 import '../../features/shell/tab_placeholders.dart';
 import '../../features/showcase/component_showcase_screen.dart';
 import '../../features/showcase/database_proof_screen.dart';
 import '../../features/showcase/editor_preview_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/security/security_contracts.dart';
 import '../bootstrap/app_providers.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -15,11 +23,38 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 /// Centralized GoRouter registry for Tagerly.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final devEnabled = ref.watch(devRoutesEnabledProvider);
+  final refreshNotifier = ValueNotifier<int>(0);
+  ref.onDispose(refreshNotifier.dispose);
+
+  ref.listen<AsyncValue<ActivationStatus>>(
+    activationStatusProvider,
+    (_, _) => refreshNotifier.value++,
+  );
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/home',
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      if (location.startsWith('/dev/')) return null;
+      final isActive = ref.read(activationStatusProvider).asData?.value.isActive;
+      if (isActive != true && location != '/activation') {
+        return '/activation';
+      }
+      if (isActive == true && location == '/activation') {
+        return '/home';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/activation',
+        builder: (context, state) => ActivationScreen(
+          onActivated: () => context.go('/home'),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainNavigationShell(
@@ -38,7 +73,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const HomePlaceholderScreen(),
+                builder: (context, state) => const HomeDashboardScreen(),
               ),
             ],
           ),
@@ -46,14 +81,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/operations',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return SectionPlaceholderScreen(
-                    title: l10n.operationsPlaceholderTitle,
-                    body: l10n.operationsPlaceholderBody,
-                    icon: Icons.receipt_long_outlined,
-                  );
-                },
+                builder: (context, state) =>
+                    const PurchaseHistoryScreen(showOperationsNotice: true),
               ),
             ],
           ),
@@ -61,14 +90,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/inventory',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return SectionPlaceholderScreen(
-                    title: l10n.inventoryPlaceholderTitle,
-                    body: l10n.inventoryPlaceholderBody,
-                    icon: Icons.inventory_2_outlined,
-                  );
-                },
+                builder: (context, state) => const ProductsScreen(),
               ),
             ],
           ),
@@ -88,6 +110,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/purchases',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.purchasesHistoryTitle)),
+            body: const SafeArea(child: PurchaseHistoryScreen()),
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/purchases/new',
+        builder: (context, state) => const PurchaseEditorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/purchases/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return const PurchaseHistoryScreen();
+          }
+          return PurchaseDetailScreen(documentId: id);
+        },
       ),
       if (devEnabled) ...[
         GoRoute(

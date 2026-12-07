@@ -1,0 +1,97 @@
+# Tagerly UI Reference Mapping and Fidelity Audit
+
+**Role:** UI/UX audit
+**Audit date:** 8 December 2026
+**Scope:** Stitch reference inventory, Flutter foundation reuse, token comparison and first visual-validation recommendation.
+
+## Evidence inventory
+
+- Stitch HTML root: `design/stitch/`.
+- The repository contains **23** HTML exports, each at `design/stitch/<screen>/code.html`; the brief says 18. The filesystem count is authoritative for this audit.
+- Reference screenshots: **not present** in the repository. No screenshot was invented or substituted.
+- Stitch design-system documents: `design/stitch/design_system_faac02.md`, `design/stitch/tagerly_design_system.md`.
+- Product UX documents: `docs/DESIGN_SYSTEM.md`, `docs/COMPONENT_CATALOG.md`, `docs/USER_FLOWS.md`, `docs/UX_SCREEN_SPECIFICATIONS.md`.
+- Flutter design system: `lib/design_system/theme/`, `lib/design_system/tokens/`, `lib/design_system/components/`, `lib/design_system/layouts/`.
+- Component showcase: `lib/features/showcase/component_showcase_screen.dart` and the debug-only `/dev/showcase` route.
+
+## Design-token comparison
+
+| Area | Stitch export | Approved Flutter/docs token | Audit finding |
+|---|---|---|---|
+| Primary | `#175CD3` | `#175CD3` | Match |
+| Surface/background | `#FFFFFF` / `#F5F7FB` | Same | Match |
+| Secondary text | `#5B6A7F` in HTML | `#65748B` in `docs/DESIGN_SYSTEM.md` and `AppColors` | Reconcile before pixel-fidelity work; docs outrank the export |
+| Spacing | 4/8/12/16/20/24/32 | `AppSpacing` has the same scale | Match |
+| Radii | 4/8/12/16/20 in the exports | 8/12/16 in `AppSpacing` | 4px and 20px variants are not represented centrally |
+| Typography | Cairo 400–800; mobile hero 30px/800 | Bundled Cairo 400–700; display 30px/700 | Approved local font is safe, but exact Stitch weight/hero rendering is not identical |
+| Primary action | 52px minimum | `primaryActionHeight = 52` | Match |
+| Bottom navigation | 68px | Theme navigation bar height 68 | Match |
+| Inputs | 40/44/48/52px by context | Global minimum 52px | Flutter favors accessibility; each reference context needs a deliberate check |
+
+The HTML exports load Tailwind, Google Fonts and Material Symbols from the network. Those are visual references only; production UI must continue using the bundled Cairo assets, Flutter icons and centralized tokens.
+
+## Existing reusable foundation
+
+Implemented in the current worktree:
+
+- Theme/tokens: `TagerlyTheme`, `TagerlySemanticColors`, `AppColors`, `AppSpacing`.
+- Actions/feedback: `PrimaryButton`, `SecondaryButton`, `DestructiveAction`, `StatusLabel`, `MoneyCard`, `QuickActionTile`, `EmptyState`, `LoadingState`, `ErrorBanner`, `ErrorState`, `AppFeedback`, `ConfirmDialog`.
+- Inputs/lists: `AppTextField`, `MoneyInput`, `QuantityInput`, `AppSearchField`, `PagedList`.
+- Phase 4.1 additions already present in the worktree: `DiscountEditor`, `PaymentModeControl`, `PagedPickerSheet`, `StickySaveSummary`.
+- Shell: `MainNavigationShell` and `EditorScaffold`.
+
+Still missing as shared, production-ready contracts: `AppTopBar`, generic `PartyPicker`/`ProductPicker` APIs, `FilterChips`, `DateRangeControl`, `InvoiceLine`, `InvoiceEditorLayout`, `LedgerRow`, `TransactionRow`, `CountRow`, `BalanceSummary` and a generic count/history composition. The purchase feature currently owns picker and line variants; do not extract policy flags into a universal editor.
+
+## Stitch-to-Flutter screen mapping
+
+Reference screenshots are `Not available` for every row because no screenshot assets are committed.
+
+| Stitch HTML | Intended UX/S-ID | Intended Flutter screen | Existing implementation | Reuse / missing states | Status |
+|---|---|---|---|---|---|
+| `01_splash/code.html` | Boot/onboarding precursor | App bootstrap | Platform launch resources only; no custom Flutter splash | Shell loading/recovery state | Reference only |
+| `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | `AppTextField`, `PrimaryButton`, error/loading | Partial |
+| `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`; six-action/recent-operation composition still missing | Partial |
+| `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, paged list, empty/error, product form; edit and richer stock states missing | Partial |
+| `05_customers/code.html` | S12/S18 parties | Accounts/customer list | No dedicated screen | Party rows, balances, search, empty/error | Not started |
+| `06_statement/code.html` | S13 statement | Party statement | No implementation | Date range, ledger rows, running balance, paging | Not started |
+| `07_new_sale/code.html` | S04 sale | Sale editor | No implementation | Price tier, customer picker, invoice lines, payment, sticky summary | Not started |
+| `08_purchase/code.html` | S05 purchase | Purchase editor | `purchase_editor_screen.dart`, controller, supplier/product sheets, `/purchases/new` | Existing components cover core editor; external reference, exact reference composition and visual states need comparison | Connected partial |
+| `09_collection/code.html` | S06 collection | Collection editor | No implementation | Party picker, money input, resulting balance, save/error | Not started |
+| `10_expense/code.html` | S07 supplier payment / S16 expense | Money operation editor | No implementation | Category/payment variants, practical copy, validation | Not started |
+| `11_return/code.html` | S08 return | Return editor | No implementation | Source picker, eligible lines, return-all proposal, refund/credit states | Not started |
+| `12_vehicle_stock/code.html` | S10/S19 vehicle stock | Stock/location view | No implementation | Stock rows, location label, bounded search/paging | Not started |
+| `13_stock_count/code.html` | S09 count | Stock count editor | No implementation | Count rows, blank-vs-zero, stale/error/review states | Not started |
+| `14_cash_count/code.html` | S09 count | Cash count editor | No implementation | Expected/actual/difference, explicit status, save/review | Not started |
+| `15_reports/code.html` | S20 reports | Reports overview | No implementation | Report cards, period filter, loading/error/empty | Not started |
+| `16/code.html` | S20 item profit | Item profit detail | No implementation | Bounded item report rows, cost/sales/profit labels | Not started |
+| `17_settings/code.html` | S22 settings/S27 setup | Settings | No implementation | Settings rows, safe navigation, no daily-workflow leakage | Not started |
+| `18/code.html` | S23 backup/S24 recovery | Backup/restore | No implementation | Backup status, preview, confirmation, failure/recovery states | Not started |
+| `19_transactions/code.html` | S11 operations | Transactions | `purchase_history_screen.dart`, `/operations` | `PagedList`, history row; currently purchase-only with an operations notice | Partial |
+| `20/code.html` | S14 detail/S26 correction | Document detail | `purchase_detail_screen.dart`, `/purchases/:id` | Read-only detail and source lines; generic document/correction actions missing | Purchase-only partial |
+| `21/code.html` | S15/S21 count review | Count history/review | No implementation | Count history, stale/review/settlement states | Not started |
+| `22/code.html` | S12/S13 supplier account | Supplier account | No dedicated implementation | Supplier balance, statement rows, purchase/payment/return actions | Not started |
+| `23/code.html` | S25 quick add/states | Shared picker/feedback states | Dev showcase plus feature-local quick-add sheets | Generic add, loading, empty, error and validation states need standard contracts | Foundation only |
+
+## Current purchase-screen audit
+
+`lib/features/purchases/purchase_editor_screen.dart` is the best first validation target because it is connected to the licensed session and real posting contract. It already composes `EditorScaffold`, supplier/product pickers, quantity/price inputs, `DiscountEditor`, `PaymentModeControl`, `StickySaveSummary`, typed failure localization and retry-preserved operation identity. Its business logic and posting boundary must remain unchanged during visual refinement.
+
+The current implementation is not yet certified as visually faithful: no reference screenshot exists, no Flutter screenshot was captured in this audit, and the Stitch purchase layout contains a 40px optional supplier-reference field, 44px compact line controls, explicit latest-price context, and a fixed 52px save footer that must be compared against the actual render at the 390x884 reference viewport.
+
+## Repeatable visual-verification workflow
+
+1. Resolve the row in this mapping and open its actual `code.html`.
+2. Record the reference viewport and inspect HTML tokens/layout; do not copy Tailwind or static business values.
+3. Render the Flutter route at the same logical viewport, first at 390x884 and then at 320/360/412dp.
+4. Capture the Flutter screenshot and compare hierarchy, spacing, typography, RTL order, touch targets, keyboard/footer behavior and long Arabic values.
+5. Check loading, empty, error, disabled and pending states using real typed contracts or test-only fakes.
+6. Run the relevant widget/functional tests and record visual inspection separately from device validation.
+
+## Audit conclusion and blockers
+
+- Recommended first screen: **S05 purchase (`08_purchase`)**, followed by S03 home after its six-action/recent-operations composition is complete.
+- No screenshot-based fidelity claim is valid until reference screenshots are supplied or generated from the approved source and the Flutter route is rendered and inspected.
+- The working tree contains user-owned Phase 4.1 changes; this audit did not reset, rewrite or redesign them.
+- `flutter analyze` currently exits 1 for the repository baseline: 35 issues, including 34 deprecation infos and one unused import in `test/widget/phase_4_1_purchase_flow_test.dart`.
+- The shell/showcase widget tests pass in the targeted run. The connected Phase 4.1 purchase test currently fails when it expects `زيت عباد 1 لتر` after product-picker selection; this is a functional blocker to visual acceptance, not a reason to weaken the test.
+- Android/device rendering, APK build, screenshot capture and TalkBack validation remain unverified in the current environment.

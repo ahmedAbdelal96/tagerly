@@ -274,4 +274,350 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backButtonTooltip => 'رجوع';
+
+  @override
+  String get activationTitle => 'تفعيل تاجرلي';
+
+  @override
+  String get activationSubtitle =>
+      'التطبيق يعمل بدون إنترنت. انسخ كود الجهاز وأدخل كود التفعيل لتشغيل حساباتك بأمان.';
+
+  @override
+  String get activationDeviceCodeLabel => 'كود الجهاز';
+
+  @override
+  String get activationCopyCode => 'نسخ الكود';
+
+  @override
+  String get activationCodeCopied => 'تم نسخ كود الجهاز';
+
+  @override
+  String get activationTokenLabel => 'كود التفعيل';
+
+  @override
+  String get activationTokenHint => 'الصق كود التفعيل هنا';
+
+  @override
+  String get activationSubmit => 'تفعيل التطبيق';
+
+  @override
+  String get activationPending => 'جاري التفعيل...';
+
+  @override
+  String get activationInvalidToken =>
+      'كود التفعيل غير صحيح أو لا يخص هذا الجهاز.';
+
+  @override
+  String get activationPublicKeyMissing =>
+      'مفتاح التحقق غير مُعد في هذه النسخة.';
+
+  @override
+  String get activationStorageUnavailable =>
+      'تعذر الوصول إلى التخزين الآمن على الهاتف.';
+
+  @override
+  String get activationRequiredNotice =>
+      'التطبيق غير مفعل بعد. أدخل كود التفعيل للمتابعة.';
+
+  @override
+  String get dashboardCashOnHand => 'الفلوس اللي معاك';
+
+  @override
+  String get dashboardSalesMonth => 'صافي المبيعات';
+
+  @override
+  String get dashboardCollections => 'التحصيلات';
+
+  @override
+  String get dashboardNetProfit => 'صافي الربح';
+
+  @override
+  String get dashboardCustomersDue => 'ليك عند العملاء';
+
+  @override
+  String get dashboardSuppliersOwed => 'عليك للموردين';
+
+  @override
+  String get dashboardInventoryValue => 'قيمة البضاعة';
+
+  @override
+  String get dashboardQuickActions => 'إجراءات سريعة';
+
+  @override
+  String get dashboardAddCashFunding => 'إضافة رصيد للخزنة';
+
+  @override
+  String get dashboardViewPurchases => 'سجل المشتريات';
+
+  @override
+  String get dashboardProductsManage => 'الأصناف والأسعار';
+
+  @override
+  String get dashboardComingSoonBadge => 'قريباً';
+
+  @override
+  String get dashboardUnavailableNote =>
+      'البيع والتحصيل والجرد والنسخ الاحتياطي في المراحل القادمة.';
+
+  @override
+  String get productsTitle => 'البضاعة والأصناف';
+
+  @override
+  String get productsSearchHint => 'ابحث باسم الصنف أو الكود...';
+
+  @override
+  String get productsEmptyTitle => 'لا توجد أصناف بعد';
+
+  @override
+  String get productsEmptyBody => 'أضف أول صنف لتبدأ تسجيل فواتير الشراء.';
+
+  @override
+  String get productsAddAction => 'صنف جديد';
+
+  @override
+  String get productCreateTitle => 'إضافة صنف جديد';
+
+  @override
+  String get productEditTitle => 'تعديل الصنف';
+
+  @override
+  String get productCodeLabel => 'كود الصنف';
+
+  @override
+  String get productCodeHint => 'مثال: P-101';
+
+  @override
+  String get productNameLabel => 'اسم الصنف';
+
+  @override
+  String get productNameHint => 'مثال: زيت طعام 1 لتر';
+
+  @override
+  String get productUnitLabel => 'الوحدة الأساسية';
+
+  @override
+  String get productUnitHint => 'مثال: قطعة، كرتونة، كيلو';
+
+  @override
+  String get productPurchasePriceLabel => 'سعر الشراء الحالي';
+
+  @override
+  String get productSalePriceLabel => 'سعر البيع (اختياري)';
+
+  @override
+  String get productSaveAction => 'حفظ الصنف';
+
+  @override
+  String productSavedMessage(String name) {
+    return 'تم حفظ الصنف $name';
+  }
+
+  @override
+  String get productRequiredName => 'اكتب اسم الصنف';
+
+  @override
+  String get productRequiredCode => 'اكتب كود الصنف';
+
+  @override
+  String get productRequiredUnit => 'اكتب الوحدة الأساسية';
+
+  @override
+  String get productLatestPricePrefix => 'آخر شراء:';
+
+  @override
+  String get productNoPriceYet => 'لم يُحدد سعر شراء';
+
+  @override
+  String get productStockPrefix => 'المتاح:';
+
+  @override
+  String get purchaseTitle => 'فاتورة شراء جديدة';
+
+  @override
+  String get purchaseSelectSupplier => 'اختر المورد';
+
+  @override
+  String get purchaseChangeSupplier => 'تغيير المورد';
+
+  @override
+  String get purchaseSupplierRequired => 'اختر المورد أولاً';
+
+  @override
+  String get purchaseQuickAddSupplier => 'مورد جديد';
+
+  @override
+  String get supplierNameLabel => 'اسم المورد';
+
+  @override
+  String get supplierPhoneLabel => 'رقم التليفون (اختياري)';
+
+  @override
+  String get supplierSaveAction => 'حفظ المورد';
+
+  @override
+  String get supplierSearchHint => 'ابحث باسم المورد...';
+
+  @override
+  String get suppliersEmptyTitle => 'لا يوجد موردون بعد';
+
+  @override
+  String get suppliersEmptyBody => 'أضف مورداً جديداً لاختياره في الفاتورة.';
+
+  @override
+  String get purchaseAddLine => 'إضافة صنف للفاتورة';
+
+  @override
+  String get purchaseLinesEmpty => 'لم تُضف أصناف بعد. اضغط لإضافة صنف.';
+
+  @override
+  String get purchaseUnitPriceLabel => 'سعر الشراء';
+
+  @override
+  String get purchaseBonusLabel => 'بونص (اختياري)';
+
+  @override
+  String get purchaseRemoveLineTooltip => 'حذف الصنف من الفاتورة';
+
+  @override
+  String get purchaseDiscountSection => 'الخصم على الفاتورة';
+
+  @override
+  String get purchaseDiscountNone => 'بدون خصم';
+
+  @override
+  String get purchaseDiscountFixed => 'مبلغ ثابت';
+
+  @override
+  String get purchaseDiscountPercent => 'نسبة %';
+
+  @override
+  String get purchaseDiscountValueLabel => 'قيمة الخصم';
+
+  @override
+  String get purchasePaymentSection => 'طريقة الدفع';
+
+  @override
+  String get paymentCashFull => 'كاش بالكامل';
+
+  @override
+  String get paymentCreditFull => 'آجل بالكامل';
+
+  @override
+  String get paymentPartial => 'دفع جزء';
+
+  @override
+  String get purchasePaidAmountLabel => 'المبلغ المدفوع للمورد';
+
+  @override
+  String get purchaseGrossLabel => 'الإجمالي قبل الخصم';
+
+  @override
+  String get purchaseNetLabel => 'صافي الفاتورة';
+
+  @override
+  String get purchaseRemainingLabel => 'المتبقي للمورد';
+
+  @override
+  String get purchaseSaveAction => 'حفظ الفاتورة';
+
+  @override
+  String purchaseSavedSuccess(String docId) {
+    return 'تم حفظ فاتورة الشراء رقم $docId';
+  }
+
+  @override
+  String get purchaseInsufficientCashTitle => 'الفلوس اللي معاك غير كافية';
+
+  @override
+  String get purchaseInsufficientCashBody =>
+      'الرصيد المتاح في الخزنة أقل من المبلغ المدفوع. يمكنك إضافة تمويل للخزنة أو الدفع آجلاً / بجزء أقل.';
+
+  @override
+  String get cashFundingTitle => 'إضافة رصيد للخزنة';
+
+  @override
+  String get cashFundingSourceOwner => 'رأس مال من المالك';
+
+  @override
+  String get cashFundingSourceBorrowing => 'تمويل / سلفة';
+
+  @override
+  String get cashFundingAmountLabel => 'المبلغ المضاف';
+
+  @override
+  String get cashFundingSaveAction => 'إضافة للخزنة';
+
+  @override
+  String get cashFundingSuccess => 'تمت إضافة الرصيد للخزنة بنجاح';
+
+  @override
+  String get purchasesHistoryTitle => 'سجل فواتير الشراء';
+
+  @override
+  String get purchasesEmptyTitle => 'لا توجد فواتير شراء بعد';
+
+  @override
+  String get purchasesEmptyBody =>
+      'ابدأ بتسجيل أول فاتورة شراء من الزر بالأسفل.';
+
+  @override
+  String get purchaseDetailTitle => 'تفاصيل فاتورة الشراء';
+
+  @override
+  String get purchaseDetailDocCode => 'رقم المستند:';
+
+  @override
+  String get purchaseDetailDate => 'التاريخ:';
+
+  @override
+  String get purchaseDetailLines => 'الأصناف';
+
+  @override
+  String get purchaseDetailQty => 'الكمية:';
+
+  @override
+  String get purchaseDetailBonus => 'بونص:';
+
+  @override
+  String get purchaseDetailUnitPrice => 'السعر:';
+
+  @override
+  String get purchaseDetailLineNet => 'الإجمالي:';
+
+  @override
+  String get errorInsufficientCash =>
+      'الفلوس اللي معاك غير كافية لإتمام الدفع.';
+
+  @override
+  String get errorInsufficientStock => 'الكمية المتاحة في المخزون غير كافية.';
+
+  @override
+  String get errorIdempotencyConflict =>
+      'رقم العملية مستخدم ببيانات مختلفة. افتح فاتورة جديدة.';
+
+  @override
+  String get errorSupplierUnavailable => 'المورد المختار غير متاح حالياً.';
+
+  @override
+  String get errorProductUnavailable => 'الصنف المختار غير متاح حالياً.';
+
+  @override
+  String get errorUnitUnavailable => 'الوحدة المختارة غير معرفة لهذا الصنف.';
+
+  @override
+  String get errorLocationUnavailable => 'موقع المخزون الافتراضي غير متاح.';
+
+  @override
+  String get errorPurchaseNetZero => 'صافي الفاتورة يجب أن يكون أكبر من صفر.';
+
+  @override
+  String get errorPurchasePaidInvalid =>
+      'المبلغ المدفوع غير صحيح أو أكبر من صافي الفاتورة.';
+
+  @override
+  String get errorPurchaseDiscountInvalid => 'قيمة الخصم غير صالحة.';
+
+  @override
+  String get errorGenericAction =>
+      'تعذر تنفيذ العملية. بياناتك محفوظة، حاول مرة أخرى.';
 }

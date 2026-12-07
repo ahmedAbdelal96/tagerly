@@ -34,6 +34,15 @@ These rules apply to all future work in this repository. This file is persistent
 - Keep editors focused and one-handed: direct quantity entry, visible defaults, optional fields collapsed, keyboard-safe sticky save, draft preservation, no routine confirmation and no fake success. Status always has text and an icon, never color alone. Test 320/360/412 logical pixels and up to 200% text scale.
 - Do not make a universal mega-form with sale/purchase/return flags. Share identical behavior; keep legitimate business differences explicit in the owning feature.
 
+## UI reference and visual-fidelity rules
+
+- Before implementing or materially refining a UI screen, locate its corresponding Stitch reference in `design/stitch/`, inspect the HTML and any committed reference screenshot, and record the mapping in `docs/SCREEN_MAPPING.md`. If a screenshot is missing, do not invent one or claim pixel fidelity.
+- Reuse the approved Flutter design-system tokens and components after inspecting their current implementation and showcase states. Do not copy Stitch HTML/Tailwind, network font links, static mock values or visual-only routes into production Flutter code.
+- Validate rendered Flutter output against the reference viewport with screenshot comparison before claiming visual fidelity. Check Arabic RTL order, 320/360/412dp widths, 200% text scale, keyboard-safe actions, long values, loading/empty/error/pending states and accessible touch targets.
+- Preserve approved business logic, licensed session boundaries, read models, posting contracts, retry/idempotency behavior and localized copy while making visual changes. UI refinement must not introduce mock production data or alter financial rules.
+- Run the relevant functional/widget tests for the screen and report visual inspection, widget evidence and Android/device evidence separately. Do not weaken tests to accommodate a visual change.
+- Do not independently redesign a Stitch-referenced screen. If the reference conflicts with confirmed requirements, accessibility, performance or the approved design-system document, resolve the conflict using the repository authority order and document the affected S/UF/BR IDs.
+
 ## Product simplicity acceptance criterion
 
 - Tagerly is for ordinary traders and field sales representatives, not professional accountants. Product simplicity is mandatory acceptance criteria for every feature, not an optional visual preference.

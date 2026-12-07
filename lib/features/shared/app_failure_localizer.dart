@@ -1,0 +1,38 @@
+import '../../core/errors/app_error.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Maps typed backend failures to natural Egyptian Arabic user copy.
+///
+/// Never exposes raw exceptions, SQLite messages, or [AppFailure.debugDetail].
+abstract final class AppFailureLocalizer {
+  static String message(AppLocalizations l10n, Object error) {
+    if (error is InsufficientCashFailure) {
+      return l10n.errorInsufficientCash;
+    }
+    if (error is InsufficientStockFailure) {
+      return l10n.errorInsufficientStock;
+    }
+    if (error is IdempotencyConflictFailure) {
+      return l10n.errorIdempotencyConflict;
+    }
+    if (error is AppFailure) {
+      return switch (error.code) {
+        'insufficient_cash' => l10n.errorInsufficientCash,
+        'insufficient_stock' => l10n.errorInsufficientStock,
+        'idempotency_conflict' => l10n.errorIdempotencyConflict,
+        'supplier_unavailable' => l10n.errorSupplierUnavailable,
+        'product_unavailable' => l10n.errorProductUnavailable,
+        'unit_unavailable' => l10n.errorUnitUnavailable,
+        'location_unavailable' => l10n.errorLocationUnavailable,
+        'purchase_net_zero_unsupported' => l10n.errorPurchaseNetZero,
+        'purchase_paid_amount_invalid' => l10n.errorPurchasePaidInvalid,
+        'purchase_discount_invalid' => l10n.errorPurchaseDiscountInvalid,
+        'activation_required' => l10n.activationRequiredNotice,
+        'license_public_key_unconfigured' => l10n.activationPublicKeyMissing,
+        'activation_storage_unavailable' => l10n.activationStorageUnavailable,
+        _ => l10n.errorGenericAction,
+      };
+    }
+    return l10n.errorGenericAction;
+  }
+}
