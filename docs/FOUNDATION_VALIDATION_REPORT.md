@@ -56,7 +56,7 @@ The tool deletes its temporary database after completion. UI frame responsivenes
 
 ## Repository and history finding
 
-The local branch is `master` at `ac21de6` with the foundation implementation. The configured remote is `https://github.com/ahmedAbdelal96/tagerly.git`, but `git ls-remote` is blocked by the same certificate-chain error. GitHub inspection showed remote `main` at `db998331aab20e1d511833ae01bd6fbdc7c3dc8b`, which is unrelated docs-only history; the local and remote histories have no merge base. No force push, reset, history rewrite or integration attempt was made. The current validation edits remain uncommitted locally.
+The local branch `master` remains at `ac21de6` with the foundation implementation. The reviewed validation changes are committed on local branch `codex/foundation-finalization` at `0a64a8b` and the working tree is clean. The configured remote is `https://github.com/ahmedAbdelal96/tagerly.git`; its identity and push permission were verified through the authorized GitHub connector, while local `git fetch` is blocked by the same certificate-chain error. GitHub inspection showed remote `main` at `db998331aab20e1d511833ae01bd6fbdc7c3dc8b`, which is unrelated docs-only history; the local and remote histories have no merge base. No force push, reset, history rewrite or remote integration attempt was made.
 
 Safe integration after trust is repaired: preserve both histories, publish the local foundation on a new branch or create a reviewed patch, then merge explicitly with owner review (and use `--allow-unrelated-histories` only if that is the chosen integration path). Do not overwrite remote `main`.
 
