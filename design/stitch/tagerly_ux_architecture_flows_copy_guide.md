@@ -95,4 +95,3 @@ While `BUSINESS_REQUIREMENTS.md`, `USER_FLOWS.md`, and `UX_SCREEN_SPECIFICATIONS
 3. **FIFO Batch Selection on Supplier Returns (`PRT-002`):** Asking a rep in a van to pick which historical purchase batch a returned carton came from is unrealistic. *Simplification:* Auto-resolve cost silently when origin is unambiguous, and only show accepted credit value if the supplier gives a different price.
 4. **Opening Balances & Capital Accounting (`MD-002`):** Mentioning "رأس المال أو حساب مقابل" during onboarding will stall non-accountants. *Simplification:* Ask only for Business Name during setup, and offer optional "بضاعة وفلوس البداية" inside Settings later.
 5. **Reversal / Audit Terminology (`SRT-002`):** Expose only **"تصحيح الفاتورة"** in plain Arabic inside `TransactionDetail.html`; handle the immutable reversal + re-issue entries silently in the database.
-

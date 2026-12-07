@@ -152,4 +152,3 @@ Backup screen shows last successful external/local backup separately, location, 
 ## 11. Proposed decisions / exclusions
 
 Four-tab structure, cash default, simple icons, reports placement and exact labels are proposed, to be tested. S-IDs are not a promise of 28 independently built pages; reusable forms/pickers/variants reduce duplication. Advanced settings, multi-warehouse, Windows, sync, automatic target offers and tax integration remain outside current UX unless approved. Accounting ambiguities remain in BUSINESS_REQUIREMENTS. No visual prototype or benchmark has been created yet.
-

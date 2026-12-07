@@ -1,6 +1,6 @@
 # Tagerly system architecture
 
-**Status:** proposed foundation; no application code exists yet. This document operationalizes `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md`; it does not replace the business requirements.
+**Status:** proposed architecture with the Phase 1 executable foundation implemented; no live financial workflows or final accounting schema exist. This document operationalizes `docs/FLUTTER_ARCHITECTURE_AND_REUSE.md`; it does not replace the business requirements.
 
 ## Shape
 
@@ -90,4 +90,3 @@ Use narrow adapters for Android application paths, Keystore/secure storage, biom
 ## Deliberate exclusions
 
 No backend, sync, network repository, second ORM, service locator, event bus, dynamic form engine, generic base repository, manual journal UI, forced day close/open, annual archive/delete, HTML/Tailwind runtime, or separate page for every S-ID. The 28 S-IDs are QA references; shared editors and variants are expected.
-

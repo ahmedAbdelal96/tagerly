@@ -1,6 +1,8 @@
 # Tagerly component catalog
 
-**Status:** all components are planned; none is implemented. This catalog translates `docs/DESIGN_SYSTEM.md` and the architecture contract into small, testable Dart ownership units. It is not a promise to build one widget per S-ID.
+**Status:** the Phase 1 executable foundation implements the shared theme, shell, buttons, inputs, feedback, paging and showcase components listed below; invoice, ledger, count and picker components remain planned until their owning business slices are approved. This catalog translates `docs/DESIGN_SYSTEM.md` and the architecture contract into small, testable Dart ownership units. It is not a promise to build one widget per S-ID.
+
+Implemented foundation locations include `lib/design_system/theme/`, `lib/design_system/tokens/`, `lib/design_system/components/`, `lib/design_system/layouts/`, and the dev-only showcase under `lib/features/showcase/`. The exact implemented set and tests are recorded in `docs/FOUNDATION_IMPLEMENTATION_REPORT.md`.
 
 ## Public planned components
 
@@ -38,4 +40,3 @@ After implementation approval, add one internal route or test harness that exerc
 - A one-off screen-specific layout may use a Material primitive directly when extracting it would reduce clarity.
 - A feature may own a composed picker/editor variant when its business policy differs; share inputs and visual primitives, not policy flags.
 - Dark theme, PDF/Excel-specific controls and advanced multi-warehouse widgets are not baseline components until scope and all states are approved.
-

@@ -199,4 +199,3 @@ Component implementations live as individual HTML sticker sheet files in
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
-

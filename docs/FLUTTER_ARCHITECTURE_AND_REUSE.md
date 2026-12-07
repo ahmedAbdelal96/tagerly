@@ -174,4 +174,3 @@ Proposed benchmarks from BRD: 1–10 item invoice durable save P95 <=200ms; sear
 - Riverpod: https://riverpod.dev/docs/concepts/about_code_generation
 
 The sources support architectural patterns and APIs; the precise structure, component names, libraries and budgets are Tagerly-specific recommendations. Validate compatibility against installed SDK, actual device and database implementation before claiming support.
-

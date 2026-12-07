@@ -156,4 +156,3 @@ Observe a representative distributor using a small phone in release build, no ne
 ## 6. Decisions still open
 
 Four-tab navigation and defaults are proposed; verify with first customer. Anonymous cash sales, exact cash default, treatment of supplier advances/discounts, ownership vs consignment, costing and return valuation, negative cash policy, count discrepancy settlement and expired-license recovery are pending business approval. Do not invent financial rules in UI prototype. Keep Windows adaptation and multi-device sync out of this release.
-

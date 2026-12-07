@@ -145,4 +145,3 @@ Use lazy builders, bounded list queries, stable row keys, scoped reactive update
 ## 9. Design QA / deliverables before coding
 
 Wireframe S03/S04/S05/S06/S07/S08/S09/S13/S15/S20/S23 and their empty/error/keyboard states. Build clickable prototype of complete daily journey. Test with first user before approval; record revisions and freeze versioned tokens/components. Verify small screen, RTL, text scale, TalkBack, contrast, numeric input, no extra mandatory screen, simple terms, tap/task time. Validate on actual low-end phone later. This file is a proposed design system, not a rendered prototype or implemented Flutter theme. No exact contrast test results or performance measurements claimed here.
-
