@@ -31,6 +31,14 @@ void main() {
       expect(ArabicNumbers.tryParseQuantity('٢٫٢٥'), const Quantity(2250));
     });
 
+    test('accepts valid thousands grouping without silently accepting bad grouping', () {
+      expect(ArabicNumbers.tryParseMoney('1,234'), const Money(123400));
+      expect(ArabicNumbers.tryParseMoney('1,234.50'), const Money(123450));
+      expect(ArabicNumbers.tryParseMoney('1,2'), isNull);
+      expect(ArabicNumbers.tryParseMoney('١٬٢٣٤'), const Money(123400));
+      expect(ArabicNumbers.tryParseMoney('١٬٢'), isNull);
+    });
+
     test('blank input returns null and is never treated as zero', () {
       expect(ArabicNumbers.tryParseMoney(''), isNull);
       expect(ArabicNumbers.tryParseMoney('   '), isNull);

@@ -1,6 +1,6 @@
 # Tagerly Phase 1: Foundation Implementation Report
 
-**Date:** 6 December 2026  
+**Date:** 6 December 2026; Phase 1.1 validation update: 7 December 2026
 **Milestone:** Executable Flutter Foundation (no live financial workflows, no final accounting schema, no invented accounting policies).
 
 ## Application Identity & Architecture
@@ -19,11 +19,22 @@
 
 | Check | Result | Notes |
 |---|---|---|
-| `dart format lib test integration_test` | **Passed** | 29 files formatted (`0.12s`) |
-| `flutter analyze` | **0 errors / 0 warnings** | 20 `info` hints for Flutter 3.50 `flutter/material.dart` → `material_ui` deprecation notice |
-| `flutter test` | **17 / 17 Passed** | Core math/Arabic parsing (8), Drift/sqlite3mc proof (3), RTL/4-tab shell/320·360·412dp/200% text scale/widgets (6) |
+| `dart format lib test integration_test` | **Passed** | Existing 29-file baseline; Phase 1.1 changed foundation/test/tool files also formatted and `git diff --check` is clean |
+| `flutter analyze` | **Attention** | Exit code 1 only for 20 info-level Flutter 3.50 deprecations; 0 errors and 0 warnings. |
+| `flutter test` | **18 / 18 Passed** | Core exact math/Arabic parsing, Drift/sqlite3mc proof including plaintext fallback rejection, RTL/4-tab shell/320·360·412dp/200% text scale/widgets |
 | `flutter test integration_test/app_smoke_test.dart` | **Blocked** | `No supported devices connected` |
-| `flutter build apk --debug` | **Blocked** | Gradle wrapper TLS `PKIX path building failed` downloading `gradle-9.5.0-all.zip` |
+| `flutter build apk --debug` | **Blocked** | Java `SSLHandshakeException` / `PKIX path building failed` following Gradle's redirect to GitHub; no APK produced |
+| `flutter build apk --release` | **Blocked** | Same TLS trust-chain failure; no production signing claim (the current release build configuration uses the debug signing key) |
+
+## Phase 1.1 validation update
+
+- Added and verified the official Gradle 9.5.0 `-all` SHA-256 in `android/gradle/wrapper/gradle-wrapper.properties`.
+- Verified the disposable encrypted database on Windows still rejects a wrong key and a plain SQLite open; no unencrypted fallback is accepted.
+- Added the disposable benchmark tool at `tool/proof_database_benchmark.dart`. It completed at 10k, 100k and 1m encrypted rows on the Windows host; the actual table is in `docs/FOUNDATION_VALIDATION_REPORT.md`.
+- `adb devices -l` found no Android target and the Android emulator executable is not installed. Android ABI packaging, restart/offline behavior, device DB proof and profile frame timing remain untested.
+- The TLS failure is caused by an untrusted organization Fortinet CA in the Java/Git trust path. The remediation must come from the managed network trust process; HTTPS verification remains enabled.
+
+See `docs/FOUNDATION_VALIDATION_REPORT.md` for the full pass/attention/blocked/untested matrix and Git history finding.
 
 ## Recommendations for Next Phase
 

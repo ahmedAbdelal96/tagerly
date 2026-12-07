@@ -219,7 +219,7 @@ class _QuantityInputState extends State<QuantityInput> {
   void _step(int deltaWhole) {
     final base = _current ?? Quantity.zero;
     final nextMilli = base.milliUnits + (deltaWhole * Quantity.scale);
-    if (nextMilli < 0) return;
+    if (nextMilli < 0 || nextMilli > Quantity.maxMilliUnits) return;
     final next = Quantity(nextMilli);
     setState(() {
       _current = next;

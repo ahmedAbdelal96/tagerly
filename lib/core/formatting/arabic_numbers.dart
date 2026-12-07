@@ -20,21 +20,28 @@ abstract final class ArabicNumbers {
         buffer.write(easternIdx);
         continue;
       }
-      if (char == '٫' || char == ',') {
-        // Treat Arabic decimal separator as '.'; ignore grouping commas only if followed by 3 digits?
-        // For direct numeric input, ',' is rejected or treated as grouping if thousands;
-        // '٫' is unambiguously the Arabic decimal separator.
-        if (char == '٫') {
-          buffer.write('.');
-        }
+      if (char == '٫') {
+        // The Arabic decimal separator is unambiguous.
+        buffer.write('.');
         continue;
       }
-      if (char == '٬' || char == ' ') {
+      if (char == '٬') {
+        // Normalize Arabic thousands grouping to the same validated form as
+        // Western grouping; malformed grouping must not be silently removed.
+        buffer.write(',');
         continue;
       }
       buffer.writeCharCode(rune);
     }
-    return buffer.toString();
+    final normalized = buffer.toString();
+    // Accept Western thousands grouping only when every group is valid. An
+    // ambiguous value such as "1,2" must remain invalid rather than becoming
+    // "12" silently.
+    final groupedNumber = RegExp(r'^-?\d{1,3}(,\d{3})*(\.\d+)?$');
+    if (normalized.contains(',') && groupedNumber.hasMatch(normalized)) {
+      return normalized.replaceAll(',', '');
+    }
+    return normalized;
   }
 
   /// Parses user input into exact [Money] minor units (2 decimal places).

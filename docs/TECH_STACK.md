@@ -1,6 +1,6 @@
 # Tagerly technical stack
 
-**Status:** Phase 1 executable foundation resolved and locked in `pubspec.lock` against Flutter `3.50.2` / Dart `3.14.2`. Android APK Gradle build and on-device verification remain blocked by local Java TLS trust-chain and missing Android device/emulator (see `docs/DEVELOPMENT_SETUP.md`).
+**Status:** Phase 1 executable foundation resolved and locked in `pubspec.lock` against Flutter `3.50.2` / Dart `3.14.2`. Desktop encrypted SQLite proof passed; Android APK Gradle build and on-device verification remain blocked by local Java TLS trust-chain and missing Android device/emulator (see `docs/DEVELOPMENT_SETUP.md`).
 
 ## Local observations
 
@@ -38,7 +38,7 @@ PDF/Excel export, biometric/PIN, update download and cloud-drive integration are
 
 ## Encryption and native compatibility gate
 
-Drift's current encryption guidance recommends `NativeDatabase` with an encrypted database for new apps and describes the `sqlite3` build-hook/SQLite3MultipleCiphers path. This is promising but unverified here. The team must prove Android ABI packaging, WAL/transaction behavior, key storage, backup/restore portability, migration behavior and performance on the target devices before live financial data. See [Drift encryption](https://drift.simonbinder.eu/platforms/encryption/), [transactions](https://drift.simonbinder.eu/dart_api/transactions/) and [isolates](https://drift.simonbinder.eu/isolates/).
+Drift's current encryption guidance recommends `NativeDatabase` with an encrypted database for new apps and describes the `sqlite3` build-hook/SQLite3MultipleCiphers path. The disposable Windows proof now verifies this path, including wrong-key and plain-SQLite fallback rejection, but Android native-asset/ABI behavior remains unverified. The team must still prove Android packaging, WAL/transaction behavior, key storage, backup/restore portability, migration behavior and performance on target devices before live financial data. See [Drift encryption](https://drift.simonbinder.eu/platforms/encryption/), [transactions](https://drift.simonbinder.eu/dart_api/transactions/) and [isolates](https://drift.simonbinder.eu/isolates/).
 
 Do not claim that encryption, `NativeDatabase`, a background isolate, WAL or `synchronous=FULL` are compatible until a small executable test proves them together. Drift notes that background execution can reduce UI lag but adds overhead; measure before forcing every query onto an isolate.
 

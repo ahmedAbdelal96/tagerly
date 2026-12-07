@@ -1,6 +1,8 @@
 # Technical foundation gates
 
-**Status:** planning gates only. No gate was executed with an application runtime in this phase.
+**Status:** Phase 1.1 validation update: desktop foundation/runtime gates were exercised; Android build, device and release gates remain blocked or untested. Business implementation gates remain closed.
+
+See `docs/FOUNDATION_VALIDATION_REPORT.md` for the evidence matrix. The checks below remain the authoritative gate definitions; this update does not approve any open business policy.
 
 ## Priority order
 
@@ -8,7 +10,7 @@
 
 1. **Owner decision pack:** resolve the affected BR Q items below, starting with Q-01–Q-08. Record policy, examples, rounding, historical correction behavior and acceptance cases.
 2. **Accounting/schema specification:** define money/quantity precision, document IDs, operation IDs, immutable documents, movement and ledger model, costing, count lifecycle, projection rebuild and period-opening-balance rules. Review against BR AT-01–AT-18.
-3. **Native database proof:** install the approved Flutter SDK, build a tiny Drift/SQLite executable, and prove foreign keys, atomic rollback, idempotent retry, WAL/durability settings, background access shape and encrypted `NativeDatabase` packaging together.
+3. **Native database proof:** install the approved Flutter SDK, build a tiny Drift/SQLite executable, and prove foreign keys, atomic rollback, idempotent retry, WAL/durability settings, background access shape and encrypted `NativeDatabase` packaging together. **Desktop proof passed in Phase 1.1; Android native-asset and ABI proof remains open.**
 4. **Backup/migration/security proof:** choose an authenticated encrypted backup format and key lifecycle independent of device signing keys; test restore to a new device, corrupted/password-wrong input, pre-migration snapshot, skipped migrations, failed migration and update-over-existing-APK.
 5. **Target/toolchain proof:** record Flutter/Dart/Java/Gradle/Android versions, minimum Android and ABIs, Cairo license/weights and at least one low-end plus one mid-range physical device. No 2GB-RAM support claim until tested.
 
@@ -49,8 +51,8 @@ The Stitch coverage file has a different Q numbering scheme. It is not an additi
 | ID | Investigation | Exit evidence |
 |---|---|---|
 | E-01 | stable Flutter/Dart baseline and generated Android build | recorded tool versions, clean debug/release/profile build, selected min SDK/ABIs |
-| E-02 | Drift native/background access and transaction behavior | rollback/idempotency/invalidation tests, measured isolate tradeoff |
-| E-03 | encrypted SQLite and backup-compatible key design | open/write/restore/migrate on target Android devices; no secrets in app/repo |
+| E-02 | Drift native/background access and transaction behavior | rollback/idempotency/invalidation tests, measured isolate tradeoff; desktop proof passed, Android remains open |
+| E-03 | encrypted SQLite and backup-compatible key design | desktop open/write/migrate/wrong-key/plain-fallback rejection passed; Android open/restart/restore on target devices remains open |
 | E-04 | schema migration and repair strategy | fixtures for every supported schema, failed migration leaves original usable |
 | E-05 | Arabic search normalization, keyset paging and projections | indexed query plans and no duplicate/missing rows under overlapping edits |
 | E-06 | low-end performance and resource competition | release/profile P95 report with 1/5/10/15-year data and low-storage cases |

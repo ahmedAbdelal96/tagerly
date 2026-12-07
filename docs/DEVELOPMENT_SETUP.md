@@ -1,6 +1,6 @@
 # Tagerly Development Setup (Windows)
 
-**Date:** 6 December 2026  
+**Date:** 6 December 2026; Phase 1.1 validation update: 7 December 2026
 **Status:** Local Windows toolchain installed and verified with `flutter doctor -v`; Android Gradle APK build and on-device execution have documented environment blockers below.
 
 ## Installed Toolchain
@@ -25,6 +25,8 @@ User environment variables configured: `JAVA_HOME`, `ANDROID_HOME`, `ANDROID_SDK
 - `[X]` Visual Studio (not installed; Windows desktop build is out of Phase 1 delivery scope)
 - `[√]` Connected devices: Windows, Chrome, Edge (`adb devices` shows no physical Android device or running emulator; `emulator.exe` is not installed)
 
+Phase 1.1 confirmed the same inventory: `flutter devices` lists only Windows, Chrome and Edge; `adb devices -l` is empty; `C:\Android\Sdk\emulator\emulator.exe` is absent.
+
 ## Verified Commands
 
 ```powershell
@@ -39,3 +41,10 @@ flutter test
 
 1. **Java / Git TLS Trust-Chain for GitHub & Gradle Wrapper:** `flutter build apk --debug` failed during Gradle wrapper download (`https://services.gradle.org/distributions/gradle-9.5.0-all.zip` → `github.com`) with `javax.net.ssl.SSLHandshakeException: PKIX path building failed`. The same TLS CA chain error occurred on `git ls-remote https://github.com/ahmedAbdelal96/tagerly.git/`.
 2. **No Android Device or Emulator:** `adb devices` returned no attached device and `C:\Android\Sdk\emulator\emulator.exe` is not installed, so `flutter test integration_test/app_smoke_test.dart` could not run (`No supported devices connected`).
+
+## Phase 1.1 verification notes
+
+- `flutter build apk --debug` and `flutter build apk --release` were both retried on 7 December 2026 and stopped before the Gradle distribution download completed.
+- `curl` can reach `services.gradle.org`, but the redirect to GitHub presents a certificate issued by the local Fortinet appliance. The Fortinet root was not found in the inspected Windows or Java trust stores, producing Java `SSLHandshakeException` / `PKIX path building failed` and the same failure for `git ls-remote`.
+- The safe remedy is to obtain the organization-approved CA through the managed trust process and install it in the appropriate Windows/Java/Git stores. Do not disable certificate validation or add an insecure repository.
+- The wrapper now records the official Gradle 9.5.0 `-all` checksum. This protects the distribution once the trust chain is repaired; it does not bypass TLS validation.

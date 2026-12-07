@@ -40,6 +40,17 @@ void main() {
 
     await db.close();
 
+    // The encrypted file must not expose a normal SQLite header or open as a
+    // readable plaintext database without the key.
+    final bytes = await dbFile.readAsBytes();
+    expect(String.fromCharCodes(bytes.take(15)), isNot('SQLite format 3'));
+    final plaintextDb = sqlite.sqlite3.open(dbFile.path);
+    addTearDown(plaintextDb.close);
+    expect(
+      () => plaintextDb.select('SELECT count(*) FROM sqlite_master;'),
+      throwsA(isA<Exception>()),
+    );
+
     // Re-opening with wrong passphrase must fail rather than fall back.
     final wrongKeyDb = ProofDatabase.encryptedFile(
       file: dbFile,
