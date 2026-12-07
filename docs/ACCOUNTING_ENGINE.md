@@ -18,6 +18,23 @@ Q-01 is settled: purchased goods are the trader's inventory. There is no consign
 - A cost pool/layer stores `quantity_milli` and `cost_minor`. Releasing quantity uses checked integer allocation and carries the residual to the remaining pool or final release. The sum of released cost plus remaining cost always equals the original cost.
 - Internal journals use `debit_minor >= 0`, `credit_minor >= 0`, and `sum(debit) = sum(credit)` per posting. User-facing statements use simple labels: customer amount owed to trader is positive receivable; supplier amount owed by trader is positive payable.
 
+### 2.1 Latest actual purchase price is not carrying cost
+
+The Phase 3.1 backend foundation exposes a product price snapshot with two
+separate concepts:
+
+- `latest_actual_purchase_price`: the actual agreed unit price from the newest
+  valid posted purchase line, ordered by effective business time, posting
+  sequence and stable source-event ID. Drafts, failed writes and reversed
+  price events cannot become the projection source.
+- `line_net_amount_minor` plus `received_quantity_milli`: retained source data
+  for a future exact net/landed-cost view. It does not overwrite the actual
+  agreed unit price and does not rewrite historical sale prices or COGS.
+
+The immutable `purchase_price_events` rows remain available when the latest
+projection is recomputed after a reversal. This satisfies the product lookup
+requirement without treating a current product price as historical costing.
+
 ### Proposed minimal account classes
 
 | Class | Examples | Normal effect |
@@ -58,6 +75,18 @@ Maintain a quantity/cost pool per product and location. Each receipt increases b
 Create a cost layer for each receipt/approved return and consume oldest remaining layers on sale. It explains historical purchase batches and supports lot-linked returns naturally, but increases rows, write work and correction complexity. Layer exhaustion, bonus goods and differing supplier return credits still need explicit policy.
 
 The engine contract stores the posted COGS and source allocation so reports do not recalculate history from current product prices. The owner must select one policy after both candidates pass the worked fixtures and a long-history benchmark. No sale implementation may quietly choose one.
+
+### Phase 3.1 experimental MWA proof — not production policy
+
+`lib/business/pricing/experimental_mwa_costing.dart` is an isolated exact
+arithmetic experiment for Q-05. It is not imported by application composition
+or a posting command. The test fixture receives 100 units at 400 EGP and 100 at
+500 EGP, then issues 80 at 600 EGP revenue. It produces 120 units and 5,400,000
+minor units of remaining inventory value, releases 3,600,000 minor units as
+COGS, and therefore yields 1,200,000 minor units gross profit. The separate
+latest actual purchase price is 500 EGP and the remaining MWA average is 450
+EGP. BigInt is used for the intermediate allocation; the deterministic floor
+remainder rule is experimental and requires owner approval before production.
 
 ## 5. Worked end-to-end fixture
 

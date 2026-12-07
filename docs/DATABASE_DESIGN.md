@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** provisional normalized design for review; no production Drift tables, migrations or live schema are implemented.
+**Status:** provisional normalized design with the Phase 3.1 backend foundation schema implemented for integration tests; no live financial posting workflow or Android production migration is implemented.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -12,6 +12,42 @@
 - Keep `operation_id` separate from user-facing document numbers. Document numbers are display identifiers and cannot provide idempotency.
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
+
+## 1.1 Phase 3.1 backend foundation implemented
+
+The backend foundation now contains a small query-driven relational slice in
+`lib/data/database/app_database.dart`. It is deliberately not wired to UI or a
+live purchase/sale command yet:
+
+- `catalog_products` and `product_units` hold product identity and exact unit
+  conversion data. Product search uses the normalized-name/id index while the
+  source name remains unchanged.
+- `catalog_parties`, `catalog_stock_locations`, `stock_balances` and
+  `party_balances` establish explicit foreign-keyed master/projection shapes.
+- `document_summaries` provides a selected-column history projection with a
+  stable keyset cursor `(effective_at_epoch, posting_sequence, id)`.
+- `purchase_price_events` is an immutable posted-price fact table. Its unique
+  operation/line IDs and product ordering index support retry detection,
+  historical inspection and recomputation.
+- `latest_product_purchase_prices` is a rebuildable one-row-per-product
+  projection. It is refreshed from the newest non-reversed event ordered by
+  effective business time, posting sequence and stable event ID. A later valid
+  purchase changes this projection only; it never updates an old fact or a
+  historical price/cost snapshot.
+
+The current contract calls `actual_unit_price_minor` the latest actual purchase
+price: the agreed unit price on the most recent valid posted purchase line. It
+does not dilute that value with an invoice-wide discount or free-quantity
+allocation. `line_net_amount_minor` and `received_quantity_milli` are retained
+beside it so a future approved landed-cost policy can expose a separate exact
+net/effective cost. This distinction is not a costing-policy decision and does
+not select Q-05.
+
+The schema uses local integer primary keys for compact joins, explicit unique
+source IDs, foreign keys enabled at open, and Drift `CHECK` constraints for
+non-negative prices, positive received quantities and valid unit conversion.
+The database remains schema version 1 and has no final encryption-file opener,
+production migration history or posted financial command yet.
 
 ## 2. Proposed ERD
 

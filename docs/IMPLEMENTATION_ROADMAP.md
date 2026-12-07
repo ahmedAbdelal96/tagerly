@@ -11,6 +11,16 @@
 - Every slice records BR/UF/AT IDs, transaction/read sets, retry/unknown-result behavior, visible query/index, RTL/small-screen/large-text states and actual tests.
 - Android/TLS is not repeated in every slice. It is a release/live-data gate tracked separately; pure Dart and desktop SQLite work can proceed without claiming Android readiness.
 
+## 1.1 Phase 3.1 completion boundary
+
+The Phase 3.1 backend foundation is now implemented and tested without UI
+changes: normalized product/unit/party/location tables, selected balance and
+history read models, immutable purchase-price facts, the latest-price
+projection, exact experimental MWA arithmetic, and relational query-plan
+evidence. This is a foundation slice, not live financial posting. The next
+implementation step is still gated by Q-05 for sale costing and by the other
+decision rows for their affected operations.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
