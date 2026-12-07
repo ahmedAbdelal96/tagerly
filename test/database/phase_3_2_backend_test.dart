@@ -138,9 +138,10 @@ void main() {
         ),
       ],
     );
-    var price = (await repository.fetchProductPriceSnapshot(productId))!
-        .latestActualPurchasePrice!;
-    expect(price.actualUnitPriceMinor, 1200);
+    var snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
+    expect(snapshot.purchasePriceMinor, 1200);
+    expect(snapshot.purchasePriceUnitCode, 'carton');
+    final price = await db.select(db.latestProductPurchasePrices).getSingle();
     expect(price.conversionNumerator, 12);
     expect(price.conversionDenominator, 1);
     expect(price.baseUnitPriceNumeratorMinor, 1200);
@@ -166,9 +167,9 @@ void main() {
         ),
       ],
     );
-    price = (await repository.fetchProductPriceSnapshot(productId))!
-        .latestActualPurchasePrice!;
-    expect(price.sourceLineId, 'commercial-line');
+    snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
+    expect(snapshot.purchasePriceMinor, 1200);
+    expect(snapshot.purchasePriceUnitCode, 'carton');
 
     await db.delete(db.latestProductPurchasePrices).go();
     await repository.rebuildLatestPurchasePriceProjectionForProducts([
@@ -176,15 +177,14 @@ void main() {
     ]);
     expect(
       (await repository.fetchProductPriceSnapshot(productId))!
-          .latestActualPurchasePrice!
-          .sourceLineId,
-      'commercial-line',
+          .purchasePriceMinor,
+      1200,
     );
 
     await repository.reversePostedPurchasePrice('commercial-line', 30);
     expect(
       (await repository.fetchProductPriceSnapshot(productId))!
-          .latestActualPurchasePrice,
+          .purchasePriceMinor,
       isNull,
     );
     expect(await db.select(db.purchasePriceReversals).get(), hasLength(1));
@@ -384,8 +384,7 @@ void main() {
     );
     expect(
       (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!
-          .latestActualPurchasePrice!
-          .actualUnitPriceMinor,
+          .purchasePriceMinor,
       77,
     );
     await migrated.close();

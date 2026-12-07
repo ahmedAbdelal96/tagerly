@@ -878,26 +878,12 @@ final class BackendReadRepository {
       code: data['code'] as String,
       name: data['name'] as String,
       baseUnitCode: data['base_unit_code'] as String,
-      defaultPurchasePriceMinor: data['default_purchase_price_minor'] as int?,
-      latestActualPurchasePrice: sourceLineId == null
-          ? null
-          : LatestActualPurchasePrice(
-              sourceLineId: sourceLineId,
-              unitCode: data['unit_code'] as String,
-              currencyCode: data['currency_code'] as String,
-              conversionNumerator: data['conversion_numerator'] as int,
-              conversionDenominator: data['conversion_denominator'] as int,
-              baseUnitPriceNumeratorMinor:
-                  data['base_unit_price_numerator_minor'] as int,
-              baseUnitPriceDenominator:
-                  data['base_unit_price_denominator'] as int,
-              actualUnitPriceMinor: data['actual_unit_price_minor'] as int,
-              lineNetAmountMinor: data['line_net_amount_minor'] as int,
-              receivedQuantityMilli: data['received_quantity_milli'] as int,
-              businessDate: data['business_date'] as int,
-              effectiveAtEpoch: data['effective_at_epoch'] as int,
-              postingSequence: data['posting_sequence'] as int,
-            ),
+      purchasePriceMinor: sourceLineId == null
+          ? data['default_purchase_price_minor'] as int?
+          : data['actual_unit_price_minor'] as int,
+      purchasePriceUnitCode: sourceLineId == null
+          ? data['base_unit_code'] as String
+          : data['unit_code'] as String,
     );
   }
 

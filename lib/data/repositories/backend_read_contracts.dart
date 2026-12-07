@@ -2,38 +2,6 @@
 ///
 /// These models intentionally do not expose Drift rows, SQL or financial
 /// formulas to the UI layer.
-final class LatestActualPurchasePrice {
-  const LatestActualPurchasePrice({
-    required this.sourceLineId,
-    required this.unitCode,
-    required this.currencyCode,
-    required this.conversionNumerator,
-    required this.conversionDenominator,
-    required this.baseUnitPriceNumeratorMinor,
-    required this.baseUnitPriceDenominator,
-    required this.actualUnitPriceMinor,
-    required this.lineNetAmountMinor,
-    required this.receivedQuantityMilli,
-    required this.businessDate,
-    required this.effectiveAtEpoch,
-    required this.postingSequence,
-  });
-
-  final String sourceLineId;
-  final String unitCode;
-  final String currencyCode;
-  final int conversionNumerator;
-  final int conversionDenominator;
-  final int baseUnitPriceNumeratorMinor;
-  final int baseUnitPriceDenominator;
-  final int actualUnitPriceMinor;
-  final int lineNetAmountMinor;
-  final int receivedQuantityMilli;
-  final int businessDate;
-  final int effectiveAtEpoch;
-  final int postingSequence;
-}
-
 /// Cursor for deterministic product catalog search.
 final class ProductSearchCursor {
   const ProductSearchCursor({required this.normalizedName, required this.id});
@@ -114,16 +82,20 @@ final class ProductPriceSnapshot {
     required this.code,
     required this.name,
     required this.baseUnitCode,
-    required this.defaultPurchasePriceMinor,
-    required this.latestActualPurchasePrice,
+    required this.purchasePriceMinor,
+    required this.purchasePriceUnitCode,
   });
 
   final int productId;
   final String code;
   final String name;
   final String baseUnitCode;
-  final int? defaultPurchasePriceMinor;
-  final LatestActualPurchasePrice? latestActualPurchasePrice;
+
+  /// One practical price for purchase entry. It is the latest valid
+  /// commercial price, falling back to the configured default when no actual
+  /// purchase exists. Internal source facts and carrying cost stay in SQLite.
+  final int? purchasePriceMinor;
+  final String purchasePriceUnitCode;
 }
 
 final class StockBalanceSnapshot {

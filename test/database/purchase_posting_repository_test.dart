@@ -104,8 +104,7 @@ void main() {
       );
       expect(
         (await masters.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice!
-            .actualUnitPriceMinor,
+            .purchasePriceMinor,
         40000,
       );
 
@@ -185,8 +184,7 @@ void main() {
       expect(historicalLines.first.netAmountMinor, 3930000);
       expect(
         (await masters.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice!
-            .actualUnitPriceMinor,
+            .purchasePriceMinor,
         50000,
       );
       final stockAfterSecondPurchase = await (db.select(
@@ -234,9 +232,8 @@ void main() {
       expect(stock.carryingCostMinor, 273000);
       expect(
         (await masters.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice!
-            .sourceLineId,
-        'repeat-2',
+            .purchasePriceMinor,
+        11000,
       );
     },
   );

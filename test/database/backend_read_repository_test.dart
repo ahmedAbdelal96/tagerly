@@ -26,8 +26,8 @@ void main() {
 
       expect(
         (await repository.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice,
-        isNull,
+            .purchasePriceMinor,
+        30000,
       );
 
       await repository.recordPostedPurchasePrice(
@@ -60,11 +60,8 @@ void main() {
       );
 
       var snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
-      expect(snapshot.latestActualPurchasePrice!.actualUnitPriceMinor, 50000);
-      expect(
-        snapshot.latestActualPurchasePrice!.sourceLineId,
-        'purchase-2-line-1',
-      );
+      expect(snapshot.purchasePriceMinor, 50000);
+      expect(snapshot.purchasePriceUnitCode, 'piece');
 
       // A later insert cannot be made the latest merely by insertion order.
       await repository.recordPostedPurchasePrice(
@@ -82,14 +79,14 @@ void main() {
         postedAtEpoch: 202,
       );
       snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
-      expect(snapshot.latestActualPurchasePrice!.actualUnitPriceMinor, 50000);
+      expect(snapshot.purchasePriceMinor, 50000);
 
       final facts = await db.select(db.purchasePriceEvents).get();
       expect(facts, hasLength(3));
 
       await repository.reversePostedPurchasePrice('purchase-2-line-1', 300);
       snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
-      expect(snapshot.latestActualPurchasePrice!.actualUnitPriceMinor, 35000);
+      expect(snapshot.purchasePriceMinor, 35000);
 
       await repository.reversePostedPurchasePrice(
         'purchase-backdated-line-1',
@@ -97,7 +94,7 @@ void main() {
       );
       await repository.reversePostedPurchasePrice('purchase-1-line-1', 302);
       snapshot = (await repository.fetchProductPriceSnapshot(productId))!;
-      expect(snapshot.latestActualPurchasePrice, isNull);
+      expect(snapshot.purchasePriceMinor, 30000);
       expect(await db.select(db.purchasePriceEvents).get(), hasLength(3));
     },
   );
@@ -130,10 +127,7 @@ void main() {
 
     final products = await repository.searchProducts(query: 'app');
     expect(products, hasLength(1));
-    expect(
-      products.single.latestActualPurchasePrice!.actualUnitPriceMinor,
-      125000,
-    );
+    expect(products.single.purchasePriceMinor, 125000);
 
     final locationId = await db
         .into(db.catalogStockLocations)

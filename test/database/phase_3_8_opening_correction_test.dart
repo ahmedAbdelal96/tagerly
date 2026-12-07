@@ -378,7 +378,7 @@ void main() {
       expect(supplier.payableMinor, 0);
       expect(
         (await masters.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice,
+            .purchasePriceMinor,
         isNull,
       );
     },

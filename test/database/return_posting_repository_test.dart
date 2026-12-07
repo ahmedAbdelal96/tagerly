@@ -203,8 +203,7 @@ void main() {
       expect(await db.select(db.financialDocuments).get(), hasLength(2));
       expect(
         (await masters.fetchProductPriceSnapshot(productId))!
-            .latestActualPurchasePrice!
-            .actualUnitPriceMinor,
+            .purchasePriceMinor,
         100,
       );
 
