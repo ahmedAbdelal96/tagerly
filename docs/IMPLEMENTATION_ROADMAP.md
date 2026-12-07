@@ -1,0 +1,75 @@
+# Tagerly implementation roadmap
+
+**Status:** sequencing plan after Phase 2 engineering documentation; no live financial feature is implemented by this file.
+**Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
+
+## 1. Delivery rules
+
+- Implement vertical slices, not 28 independent Stitch screens. Each slice owns a focused controller/command and reuses existing shell, editor, inputs, pickers, invoice/summary, status, feedback and paged-list components.
+- Do not create final production tables, migrations or posted-money UI until the applicable Q gates in `BUSINESS_DECISIONS.md` are approved.
+- One command owns one transaction and one operation ID. UI sees read models, never DAOs/generated Drift rows or financial formulas.
+- Every slice records BR/UF/AT IDs, transaction/read sets, retry/unknown-result behavior, visible query/index, RTL/small-screen/large-text states and actual tests.
+- Android/TLS is not repeated in every slice. It is a release/live-data gate tracked separately; pure Dart and desktop SQLite work can proceed without claiming Android readiness.
+
+## 1.1 Phase 3.1 completion boundary
+
+The Phase 3.1 backend foundation is now implemented and tested without UI
+changes: normalized product/unit/party/location tables, selected balance and
+history read models, immutable purchase-price facts, the latest-price
+projection, exact experimental MWA arithmetic, and relational query-plan
+evidence. This is a foundation slice, not live financial posting. The next
+implementation step is still gated by Q-05 for sale costing and by the other
+decision rows for their affected operations.
+
+## 2. Sequence and gates
+
+| Stage | Scope and output | Dependencies / gates | Reuse and tests |
+|---|---|---|---|
+| 0. Phase 2 approval | Owner reviews `BUSINESS_DECISIONS`, rules, engine alternatives and schema; confirms Q-02/Q-03/Q-04/Q-05/Q-06/Q-07/Q-08/Q-09/Q-11 boundaries | Q-01 already confirmed; no production code before this review | Review traceability against BR, UF, AT; no Flutter redesign |
+| 1. Pure engine contracts | Implement `MoneyMinor`, quantity/cost allocation, posting plan types, validation errors, idempotency/correction contracts and selected costing policy | Q-05 and payment/shortage decisions required for final behavior; keep alternative calculators in tests only until chosen | Pure Dart tests for exact arithmetic, residuals, overflow, balanced postings and fixtures |
+| 2. Production DB foundation | Replace proof-only schema with approved normalized Drift tables, migrations, transaction runner, repositories, projections and rebuild/repair command | Stage 1 contracts; Android native encryption still required before live data | Real SQLite integration tests, FK/WAL/FULL, migration fixtures, rollback/idempotency, projection rebuild and query plans |
+| 3. Masters and opening setup | Products, units, parties, price lists, default location, optional opening balances and deactivation; no posted trade yet | Q-10, Q-11, Q-14 scope; opening balance direction approved | Reuse showcase forms/pickers/search/paging; RTL/320/360/412/200%/keyboard; duplicate and history tests |
+| 4. Purchase → supplier/stock | One purchase editor with paid/unpaid/partial settlement component; owned inventory and supplier statement | Q-01 confirmed; Q-02 normal payment boundary; Q-14 default location; Q-04 later rebate deferred | Reuse `EditorScaffold`, `QuantityInput`, `MoneyInput`, invoice lines/summary, primary save; atomic write, retry, historical prices, cost conservation |
+| 5. Sale → customer/cash/COGS | One sale editor with price list, discount and cash/credit/partial payment | Q-05 costing selected; Q-08 anonymous/advance/negative cash selected; Q-09 tax boundary | Reuse sale-specific composition, not mega-form; stock check, cost allocation, duplicate tap, saved read model, customer statement and report tests |
+| 6. Collections and supplier payments | Separate focused money editors; account-level settlement first, invoice allocation only if approved | Q-02 and Q-08; opening balance semantics from Q-11 | Reuse picker, money input, balance summary, feedback; exact before/after balance, repeat retry, cash projection tests |
+| 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
+| 8. Returns | Supplier return and customer return variants with source links and eligibility | Q-03, Q-05, Q-08 and damaged goods treatment | Reuse line picker/summary, source document detail, correction links; excess return, cost/refund variance and stale state tests |
+| 9. Counts and reconciliation | Immutable stock/cash count snapshots, review list, explicit adjustment command | Q-06; no silent adjustment | Reuse count rows/status/confirm feedback; blank-vs-zero, stale snapshot, correction and no-double-loss tests |
+| 10. Rebates, expenses and reports | Later supplier rebate, trader expenses, monthly item/financial reports | Q-04, Q-07, Q-09, Q-11; report definitions approved | Reuse date filters/paged rows/status; canonical-vs-projection reconciliation, long-range background reports |
+| 11. Correction, backup and licensing | Linked reversal/replacement, rebuilds, encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
+| 12. Commercial Android release | Android ABI/device matrix, profile performance, update-over-install and signed release | TLS CA fixed, APK builds, Q-13, Q-12, backup/restore and all affected Q policies | Integration/acceptance tests on agreed low/mid devices; actual P95/RSS/frames/startup recorded |
+
+## 3. First usable business milestone
+
+The recommended first implementation milestone is **purchase → sale → customer collection → stock/account view**, but only after Q-05 and Q-08 are explicitly approved. It is intentionally small:
+
+1. create/select product, supplier, customer and default location;
+2. record a trader-owned purchase and optional immediate supplier settlement;
+3. sell available stock with approved payment modes and cost policy;
+4. collect a customer balance;
+5. inspect stock, customer/supplier balances and operation history.
+
+It must include no returns, shortage adjustment, later rebates, tax fields, licensing UI or final export until their gates are resolved. It must use real SQLite and the transaction/projection path, not fabricated showcase data.
+
+## 4. Slice review checklist
+
+For each stage, the implementation PR must identify:
+
+- BR/UF/AT/Q IDs and the decision status that permits the slice.
+- Existing reusable component/formatter/query/command and any reason not to reuse it.
+- Import direction: feature/controller → business command/read repository → transaction/DAO → Drift; no reverse dependency.
+- Transaction write set, read set, operation ID, canonical payload hash and unknown-result recovery.
+- Visible-data query, index, keyset tie-breaker, page/cache bound and projection invalidation/rebuild behavior.
+- Arabic ARB copy, RTL/directional layout, 320/360/412dp, 200% text, keyboard, SafeArea, accessibility and pending/error/draft-preservation states.
+- Exact unit/cost/discount/rounding behavior and tests actually run; no double or silent clamp.
+
+## 5. Stop conditions
+
+Stop an affected slice when its Q policy is still open, required Android/native proof is unavailable for a release claim, the transaction cannot be made atomic, or a projection cannot be reconciled. Continue unrelated pure rule/documentation work and do not invent a placeholder financial success.
+
+## 6. Remaining external blockers
+
+- **TLS:** Java/Git cannot validate the Fortinet-intercepted GitHub chain. IT must provide and install the authorized CA through managed trust stores; no bypass is permitted.
+- **Android:** no APK/device/emulator evidence exists; native SQLite ABIs, restart behavior, profile frames/RSS/startup and update-over-install remain open.
+- **Git:** local Phase 2 branch work must be integrated with the unrelated remote `main` only after trusted fetch. Preserve both histories, use an explicit reviewed integration branch/merge, and never force-push. See `docs/FOUNDATION_VALIDATION_REPORT.md`.
+

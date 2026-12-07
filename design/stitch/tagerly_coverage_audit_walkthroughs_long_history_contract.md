@@ -95,4 +95,3 @@ To keep Tagerly fast after 5–10+ years of daily invoices (100k–500k+ SQLite 
 
 ### Prototype & Export Note
 All relative HTML `href` links across the 23 screens are aligned to the folder structure above (e.g., `../transactions-list/TransactionsList.html`). Note that Stitch's canvas **Export → ZIP** packages individual screen assets rather than a single stateful offline SPA, so interactive persistence (saving drafts, live SQLite filtering) is represented as static visual states for Flutter implementation.
-
