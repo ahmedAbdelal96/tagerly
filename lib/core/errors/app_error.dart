@@ -33,3 +33,7 @@ final class InsufficientStockFailure extends AppFailure {
   const InsufficientStockFailure([String? detail])
     : super('insufficient_stock', detail);
 }
+
+final class StaleSalePreviewFailure extends AppFailure {
+  const StaleSalePreviewFailure() : super('sale_preview_stale');
+}

@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.3 purchase posting slice recorded; sale, returns, rebates, reports and release policies remain gated.
+**Status:** Phase 3.4 sales and customer collection slice recorded; returns, rebates, full reports and release policies remain gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -29,11 +29,26 @@ purchase may use a default active location without a day-opening step. The
 approved purchase slice records one practical latest valid commercial price
 while keeping net acquisition cost and carrying value internal.
 
-This approval does not authorize sale, collection, returns, rebates, expense,
-tax, shortage, licensing, backup UI or general journal editing. Fully paid
-anonymous cash sale semantics and customer opening balances are recorded for
-the later sale slice but are not implemented here. Exceptional supplier
-remittance remains outside V1 until separately defined.
+This approval does not authorize returns, rebates, expense, tax, shortage,
+licensing, backup UI or general journal editing. Sale and collection behavior
+is recorded below for Phase 3.4. Exceptional supplier remittance remains
+outside V1 until separately defined.
+
+### Phase 3.4 owner approvals
+
+The owner approved anonymous fully paid cash sales; named customers for credit,
+partial payment and customer advances; explicit use of an identified
+customer's existing credit without inventing a second cash receipt; and
+account-level customer collection with overpayment becoming customer credit.
+The same no-negative-cash/no-negative-stock guard applies. The sale stores the
+selected price tier, actual price, unit conversion, discount allocation and
+historical COGS; presentation contracts expose only practical totals and
+balances.
+
+Customer and supplier opening balances remain a documented setup gap in this
+slice. The policy approval does not authorize inventing an offset account, so
+no opening-balance command was added; explicit cash funding and stock purchase
+flows remain the initialization writes.
 
 ### Phase 3.1 price semantic clarification
 
@@ -53,13 +68,13 @@ approval selects MWA for the later sale slice.
 | Q-02 | Is supplier remittance settlement of purchase debt or delivery of collected proceeds? | Ordinary supplier payment is approved as settlement of trader-owned purchase debt; exceptional remittance is not defined. | Keep the normal action **دفع للمورد** as supplier-payable settlement. Do not hide an agency/remittance case in payment. | Supplier payment, cash, supplier statement, reports | **Partially resolved:** ordinary settlement implemented; exceptional remittance remains gated. |
 | Q-03 | Is a supplier return valued at net purchase cost or another supplier-agreed value? | BR `PRT-002..003` requires original linkage where possible and records differing supplier value explicitly. | Use the original carrying value as the default proposal, but store supplier credit/refund separately so a difference becomes an explicit variance. Owner must approve variance treatment. | Purchase return, inventory, supplier balance, cash | **Open, blocks returns.** |
 | Q-04 | Is a later supplier discount tied to an invoice or a later rebate, and how is it received? | BR `PUR-006..007` confirms manual discount entry and rejects silent invoice edits; allocation to sold/remaining goods is open. | Treat a later rebate as a separate document linked to invoice/period. Evaluate allocation to remaining inventory vs COGS and account-level settlement; do not post until selected. | Supplier rebate, cost pools, COGS, reports | **Open, blocks later-rebate slice.** |
-| Q-05 | FIFO or perpetual moving weighted average? | The owner approved perpetual moving weighted average for the V1 costing method. Exact cost pools keep quantity/value and derive issue cost without a rounded stored average. | Use exact MWA for future sale/return slices. Backdated cost-affecting corrections remain gated until their recomputation policy is approved. | Purchase, sale, returns, stock value, COGS, reports | **Confirmed for V1 costing; sale/return implementation remains phase-gated.** |
+| Q-05 | FIFO or perpetual moving weighted average? | The owner approved perpetual moving weighted average for the V1 costing method. Exact cost pools keep quantity/value and derive issue cost without a rounded stored average. | Use exact MWA for future sale/return slices. Backdated cost-affecting corrections remain gated until their recomputation policy is approved. | Purchase, sale, returns, stock value, COGS, reports | **Confirmed for V1 costing; sale COGS is implemented, returns remain gated.** |
 | Q-06 | Who bears shortage and at what value? | BR `REC-001..005` confirms count snapshots and separate review; liability/value are open. | Save count without financial effect. Offer an explicit approved adjustment whose account, responsible party and valuation are selected by owner; never infer liability from a return or count. | Count adjustment, stock, cash/party balance, profit | **Open, blocks approved shortage adjustment.** |
 | Q-07 | Which expenses are trader vs supplier responsibility and how classified? | BR `CASH-003`, `PROF-002` separate expense, owner movement and supplier payment, but responsibility is not final. | Start with trader operating expense categories only after owner confirms; keep supplier-funded amounts as a separate rebate/credit operation, not an expense shortcut. | Expense, cash, P&L, supplier rebate | **Open, blocks expense/report finalization.** |
-| Q-08 | Anonymous cash sales, advances and negative cash? | Owner-approved rule for this phase: cash/credit/partial payment is derived from actual paid amount; negative cash is blocked; supplier advances are explicit. Fully paid anonymous cash sales are allowed in the later sale slice. | Implement the approved sale/collection behavior only in its later phase. Do not auto-apply advances or create a negative cash balance. | Sale, collection, cash, customer balance | **Partially resolved:** cash guard and supplier advance behavior implemented; sale/customer edge cases remain later-slice work. |
+| Q-08 | Anonymous cash sales, advances and negative cash? | Owner-approved Phase 3.4 behavior: anonymous fully paid cash sales; named credit/partial sales; explicit identified-customer credit usage; account-level collection with overpayment becoming customer credit; no negative cash or stock. | Do not auto-apply unrelated credit and do not create cash for an existing advance. Exceptional remittance remains separate. | Sale, collection, cash, customer balance | **Partially resolved:** approved sale/collection subset implemented; returns and other edge cases remain gated. |
 | Q-09 | Tax/VAT or formal invoice requirements? | BR scope excludes automatic tax/e-invoicing unless separately required. | Record V1 as non-tax invoice only if owner confirms; otherwise define tax fields/rules before document schema. | Documents, totals, reports, export | **Open, release/schema boundary; not a blocker for internal engine design if explicitly out of V1.** |
 | Q-10 | Are phone/address mandatory at first party creation? | BR `MD-008..009` makes identity primary and suggests later completion. | Require name/code; keep phone/address optional with visible completeness warning unless owner changes it. | Party master, quick-add, search | **Open, not a financial blocker.** |
-| Q-11 | Can customer/supplier opening balances be debit or credit? | Owner approved explicit cash funding sources (owner capital or borrowing) for initialization. Customer/supplier opening directions and labels are not needed by the purchase slice. | Keep party opening-balance import and statement semantics explicit before implementing them; never infer a party direction. | Onboarding, statements, reports, reconciliation | **Partially resolved:** explicit cash funding implemented; party opening balances remain gated. |
+| Q-11 | Can customer/supplier opening balances be debit or credit? | Owner approved customer/supplier advances and opening balances as product scope, but this phase has no approved balancing-account contract. | Keep the opening workflow outside the posting slice until its explicit offset and duplicate guards are documented; never infer a party direction or offset. | Onboarding, statements, reports, reconciliation | **Partially resolved:** operational sale/collection advances implemented; opening-balance command remains gated. |
 | Q-12 | License duration, transfer, support and recovery? | BR `BR-005` confirms device-bound commercial licensing; policy details remain open. | Use offline signed license verification with no private key in app; define transfer/recovery and expired-license data access before release. | Activation, backup/restore, updates, support | **Open, commercial-release blocker; not a business-engine blocker.** |
 | Q-13 | Minimum Android, CPU ABIs and encryption library? | Foundation report proves Windows only; Android APK/native packaging is blocked by TLS/device absence. | Select minimum SDK/ABIs only after Android build and encrypted DB tests on agreed low/mid devices. | Database, release, support, performance | **Open, Android/release blocker.** |
 | Q-14 | One supplier/location forever or multiple? | BR `MD-010` requires multiple suppliers; one vehicle/default stock location is first UX. | Schema uses stable supplier and location IDs. V1 UI defaults to one location but does not hardcode it; multi-location workflows are deferred until needed. | Masters, purchase/sale, stock, reports | **Partially resolved:** multiple suppliers confirmed; multi-location UX open/deferred. |

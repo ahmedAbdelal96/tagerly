@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/errors/app_error.dart';
+import '../../core/money/invoice_discount.dart';
 import '../../core/money/money.dart';
 import '../database/app_database.dart';
 import 'backend_read_repository.dart';
@@ -826,42 +827,20 @@ final class PurchasePostingRepository {
   }
 
   int _percentageDiscount(int basisPoints, int gross) {
-    if (basisPoints < 0 || basisPoints > 10000) {
-      throw const ValidationFailure('purchase_discount_invalid');
-    }
-    final amount =
-        BigInt.from(gross) * BigInt.from(basisPoints) ~/ BigInt.from(10000);
-    if (amount > BigInt.from(Money.maxMinorUnits)) {
-      throw const ValidationFailure('purchase_discount_overflow');
-    }
-    return amount.toInt();
+    return InvoiceDiscountMath.percentage(
+      basisPoints: basisPoints,
+      grossMinor: gross,
+      invalidCode: 'purchase_discount_invalid',
+      overflowCode: 'purchase_discount_overflow',
+    );
   }
 
   List<int> _allocateDiscounts(List<_PreparedLine> lines, int discount) {
-    if (discount == 0) return List<int>.filled(lines.length, 0);
-    final gross = lines.fold(
-      0,
-      (sum, line) => _checkedAdd(sum, line.grossAmount.minorUnits),
+    return InvoiceDiscountMath.allocate(
+      grossLines: lines.map((line) => line.grossAmount.minorUnits).toList(),
+      discountMinor: discount,
+      invalidCode: 'purchase_discount_invalid',
     );
-    final result = List<int>.filled(lines.length, 0);
-    final remainders = <(int, BigInt)>[];
-    var allocated = 0;
-    for (final line in lines) {
-      final numerator =
-          BigInt.from(line.grossAmount.minorUnits) * BigInt.from(discount);
-      final quotient = numerator ~/ BigInt.from(gross);
-      result[line.index] = quotient.toInt();
-      allocated = _checkedAdd(allocated, quotient.toInt());
-      remainders.add((line.index, numerator % BigInt.from(gross)));
-    }
-    remainders.sort((a, b) {
-      final remainderOrder = b.$2.compareTo(a.$2);
-      return remainderOrder == 0 ? a.$1.compareTo(b.$1) : remainderOrder;
-    });
-    for (var i = 0; i < discount - allocated; i++) {
-      result[remainders[i].$1]++;
-    }
-    return result;
   }
 
   static int _convertQuantity(

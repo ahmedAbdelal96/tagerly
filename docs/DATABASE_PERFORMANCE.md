@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** Phase 3.3 purchase posting with host-side relational query-plan and transaction evidence; no mobile performance claim is made.
+**Status:** Phase 3.4 sales/collection with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -25,6 +25,7 @@ The fixture generator must create relational records, not only flat rows:
 | User shape | Read model / query | Required ordering/index | Bound |
 |---|---|---|---|
 | Product/party search | normalized prefix/name/code/phone, active first | `(activity_id, normalized_key, id)` | Return first page only; cancel stale searches |
+| Sale product picker | selected price list + active unit + stock | price-list entry key, stock projection PK | Return first bounded page only |
 | Operations history | selected document summary by date/type | `(activity_id, business_date DESC, id DESC)` | Keyset page, stable tie-breaker |
 | Customer/supplier statement | party entries plus validated opening balance | `(party_id, business_date DESC, id DESC)` | Page visible entries; opening balance is a bounded aggregate/checkpoint |
 | Product stock movement | product/location movements | `(product_id, location_id, business_date DESC, id DESC)` | Page visible rows; no all-history UI list |
@@ -112,16 +113,24 @@ absence of an attached Android device/emulator; see
 
 Phase 3.3 adds bounded composite indexes for supplier document history,
 product purchase lines, inventory movement history, supplier entries and cash
-entries. The purchase integration suite verifies the supplier-history index and
-cash-balance primary-key plan. The command benchmark is reported in
-`docs/PHASE_3_3_ACCOUNTING_PURCHASE_REPORT.md`; it distinguishes encrypted
-Windows command latency from Android acceptance.
+entries. Phase 3.4 adds customer document/entry history and sale-line indexes.
+The purchase integration suite verifies the supplier-history index and
+cash-balance primary-key plan; the sale suite verifies the customer cursor and
+picker access paths. Command benchmarks are reported in the Phase 3.3 and
+Phase 3.4 reports; they distinguish encrypted Windows command latency from
+Android acceptance.
 
 The actual relational encryption test is separate from these raw benchmark
 timings: `AppDatabase.encryptedFile` passed Windows disposable-file checks for
 sqlite3mc cipher state, WAL, `synchronous=FULL`, foreign keys, persistence and
 wrong-key/plaintext rejection. The benchmark's `PRAGMA cipher_version` was
 `unavailable`, so its query timings are not reported as encrypted timings.
+
+Phase 3.4 adds the customer-entry composite cursor index, customer document
+history index, sale-line/product index and selected-column sale picker,
+statement and totals reads. The focused encrypted benchmark and query-plan
+results are recorded in `docs/PHASE_3_4_SALES_COLLECTIONS_REPORT.md`; Android
+release performance and TLS remain external blockers.
 
 ## 8. Performance regression gates
 

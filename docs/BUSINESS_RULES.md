@@ -36,8 +36,8 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 |---|---|---|---|
 | Opening balance | Party/cash/stock target, signed amount or quantity, effective date, reason; no blank-as-zero; duplicate operation rejected | Opening document, inventory/party/cash entries, balanced opening posting and projections | Q-11; otherwise only test fixtures |
 | Purchase | Supplier, lines, quantity, gross price, invoice discount, paid amount/mode, location; quantities >0, discount ≤ gross, paid ≤ net unless approved advance | Owned stock increase, historical purchase lines, supplier payable, cash decrease for paid part, inventory cost and balanced posting | Q-04 for later rebate; Q-14 for non-default locations. Q-01 is confirmed. |
-| Sale | Customer or approved cash customer, price list, lines, discount, cash/credit/partial; stock available, price/qty bounds, payment ≤ net unless approved advance | Stock decrease, historical sale lines, cash increase, customer receivable for unpaid part, revenue and COGS posting | Q-05 costing and Q-08 payment/anonymous/negative-cash policy |
-| Customer collection | Customer, amount, date/reference; amount >0, party exists, approved advance/overpayment behavior | Cash increase, customer receivable reduction or approved credit/advance entry, balanced posting | Q-08; invoice allocation is optional unless owner requires it |
+| Sale | Price tier, lines, discount, actual cash paid and optional identified-customer credit use; anonymous only when fully paid; stock available, price/qty bounds, named customer for debt/advance | Stock decrease, historical sale lines, cash increase only for actual cash, customer receivable/credit, revenue and historical COGS posting | Q-05 and approved Phase 3.4 Q-08 subset |
+| Customer collection | Customer, amount, date/reference; amount >0, party exists | Cash increase, current customer receivable reduction first, excess as identified-customer credit, balanced posting | Approved Phase 3.4 Q-08 subset; invoice allocation is not required |
 | Supplier payment | Supplier, amount, date/reference; amount >0, no hidden purchase; negative cash policy explicit | Cash decrease, supplier payable reduction, balanced posting | Q-02 and Q-08 |
 | Purchase return | Supplier, source purchase/eligible quantity where possible, actual quantity, supplier credit/refund, location; cannot exceed eligible stock/returnable quantity | Stock decrease, supplier payable reduction or cash refund, carrying-cost release, variance if supplier value differs | Q-03 and costing Q-05 |
 | Customer return | Original sale where possible, eligible quantity, resalable/damaged state, refund/credit mode; cannot exceed sold minus prior returns | Stock increase only for resalable goods, sales reversal/return, cash or customer-balance effect, original posted COGS reversal | Q-05, Q-08 and damaged-goods policy in `SRT-001` |
@@ -77,8 +77,8 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 ## 6. What is deliberately not a rule yet
 
 Moving weighted average is selected for V1 costing. For the implemented
-purchase slice, supplier advances are explicit and negative cash/stock are
-blocked. Later rebate allocation, supplier return variance, shortage
-responsibility/value, customer advance and anonymous-sale details, tax
-treatment, licensing terms and minimum Android/ABI support remain in
-`BUSINESS_DECISIONS.md`. A screen or mockup cannot close them.
+purchase and sale slices, supplier/customer advances are explicit and negative
+cash/stock are blocked. Later rebate allocation, supplier return variance,
+shortage responsibility/value, party opening offsets, tax treatment, licensing
+terms and minimum Android/ABI support remain in `BUSINESS_DECISIONS.md`. A
+screen or mockup cannot close them.

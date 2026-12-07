@@ -87,6 +87,6 @@ For every feature and presentation-facing contract, verify the Product Simplicit
 
 ## Current phase handoff boundary
 
-- Phase 3.1 and Phase 3.2 backend foundations are preserved, and the owner-approved Phase 3.3 purchase slice is now implemented locally. Do not repeat those phases or start Phase 3.4.
-- Q-01 and Q-05 are confirmed for V1; ordinary supplier settlement, explicit owner-capital/borrowing cash funding, actual-paid payment derivation and negative-cash/stock guards are approved for the current slice. Returns, rebates, sale/collection details, party opening directions, tax, shortage, licensing and release decisions remain gated where recorded.
-- The Phase 3.1 price-event adapter remains backward-compatible foundation infrastructure; production purchase posting now writes its facts, stock, supplier, cash and journal effects in the same atomic transaction. Android encryption/performance and TLS remain release blockers and must not be bypassed.
+- Phase 3.1 and Phase 3.2 backend foundations plus the owner-approved Phase 3.3 purchase slice are preserved, and Phase 3.4 sales/customer collection is implemented locally. Do not repeat those phases or start Phase 3.5.
+- Q-01 and Q-05 are confirmed for V1; ordinary supplier settlement, explicit owner-capital/borrowing cash funding, actual-paid payment derivation, anonymous fully paid sales, named customer credit/collections, identified-customer credit usage and negative-cash/stock guards are approved for the current slices. Returns, rebates, opening-balance offsets, tax, shortage, licensing and release decisions remain gated where recorded.
+- The Phase 3.1 price-event adapter remains backward-compatible foundation infrastructure; production purchase, sale and collection posting now writes canonical facts, stock, party, cash and journal effects in the same atomic transaction. Android encryption/performance and TLS remain release blockers and must not be bypassed.

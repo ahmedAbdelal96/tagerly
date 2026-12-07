@@ -1,6 +1,6 @@
 # Tagerly accounting and inventory engine
 
-**Status:** Phase 3.3 purchase posting and exact MWA foundation implemented; later financial operations remain phase-gated.
+**Status:** Phase 3.4 purchase, sale, customer collection and exact MWA posting implemented; returns, rebates, full reports and release policies remain phase-gated.
 **Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
@@ -9,11 +9,11 @@
 The engine is one shared, deterministic Dart module consumed by commands and draft previews. It knows no `BuildContext`, widget, localized string, DAO or route. A command supplies a typed input and a transaction runner; the engine returns a posting plan/read model or a typed failure. The data layer persists the plan atomically.
 
 Q-01 is settled: purchased goods are the trader's inventory. Q-05 is now
-perpetual moving weighted average for V1. The Phase 3.3 command implements
-purchase, ordinary supplier settlement and explicit cash funding only. Later
-rebates (Q-04), return valuation (Q-03), shortage liability (Q-06), customer
-collection/sale details, taxes (Q-09) and party opening directions (Q-11)
-remain explicit gates.
+perpetual moving weighted average for V1. The production commands implement
+purchase, ordinary supplier settlement, explicit cash funding, sale, customer
+collection and identified-customer credit usage. Later rebates (Q-04), return
+valuation (Q-03), shortage liability (Q-06), taxes (Q-09), party opening
+offsets (Q-11) and corrections remain explicit gates.
 
 ## 2. Exact arithmetic and posting convention
 
@@ -81,14 +81,14 @@ Create a cost layer for each receipt/approved return and consume oldest remainin
 
 The engine contract stores the posted COGS and source allocation so reports do
 not recalculate history from current product prices. The owner selected MWA;
-no sale implementation is included in this phase.
+the Phase 3.4 sale command consumes the same exact pool and stores line COGS.
 
-### Phase 3.3 production MWA
+### Phase 3.3–3.4 production MWA
 
-`lib/business/pricing/moving_weighted_average.dart` is the production pure
-engine used by the purchase projection and ready for the later sale command.
-It stores exact quantity/value, uses BigInt for intermediate multiplication,
-floors partial issue cost, and consumes all remaining value on final depletion.
+`lib/business/pricing/moving_weighted_average.dart` exports the production pure
+engine used by purchase projections and sale posting. It stores exact
+quantity/value, uses BigInt for intermediate multiplication, floors partial
+issue cost, and consumes all remaining value on final depletion.
 The worked fixture receives 100 units at 400 EGP and 100 at 500 EGP, then
 issues 80 at the derived 3,600,000-minor-unit cost, leaving 120 units worth
 5,400,000. A rounded average is never persisted. The old experimental class

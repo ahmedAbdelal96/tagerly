@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.3 purchase posting slice completed; later financial slices remain sequenced and gated.
+**Status:** Phase 3.4 sales and customer collection slice completed; later financial slices remain sequenced and gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -39,8 +39,18 @@ implements the production purchase transaction: immutable financial document
 and line facts, exact discounts/bonus quantities/conversions, stock carrying
 value, supplier payable, immediate settlement, cash funding, balanced internal
 journal, latest commercial purchase price, idempotent retries and schema-v3
-migration. Supplier returns, sales/COGS posting, customer collections,
-rebates, expenses, reports, reconciliation and backup UI remain later slices.
+migration. Supplier returns, rebates, expenses, reports, reconciliation and
+backup UI remain later slices.
+
+## 1.4 Phase 3.4 completion boundary
+
+Phase 3.4 implements the approved backend sale and customer-account slice:
+price-tier/override resolution, exact discounts and unit snapshots, anonymous
+cash sales, named customer credit/partial sales, explicit customer-credit
+usage, exact MWA COGS, atomic stock/cash/customer/journal projections,
+account-level customer collections and bounded picker/history/statement reads.
+Returns, later rebates, opening-balance offsets, expenses, full reports,
+corrections and release acceptance remain gated.
 
 ## 2. Sequence and gates
 
@@ -51,8 +61,8 @@ rebates, expenses, reports, reconciliation and backup UI remain later slices.
 | 2. Production DB foundation | Replace proof-only schema with approved normalized Drift tables, migrations, transaction runner, repositories, projections and rebuild/repair command | Stage 1 contracts; Android native encryption still required before live data | Real SQLite integration tests, FK/WAL/FULL, migration fixtures, rollback/idempotency, projection rebuild and query plans |
 | 3. Masters and opening setup | Products, units, parties, price lists, default location, optional opening balances and deactivation; no posted trade yet | Q-10, Q-11, Q-14 scope; opening balance direction approved | Reuse showcase forms/pickers/search/paging; RTL/320/360/412/200%/keyboard; duplicate and history tests |
 | 4. Purchase → supplier/stock | Backend production purchase command with paid/unpaid/partial settlement component; owned inventory and supplier projection | Q-01, approved Q-05, ordinary Q-02 settlement, approved cash guard; Q-04 later rebate deferred | Backend tests cover atomic write, retry, historical prices, exact discount/bonus/conversion and cost conservation; UI remains later handoff |
-| 5. Sale → customer/cash/COGS | One sale editor with price list, discount and cash/credit/partial payment | Q-05 costing selected; Q-08 anonymous/advance/negative cash selected; Q-09 tax boundary | Reuse sale-specific composition, not mega-form; stock check, cost allocation, duplicate tap, saved read model, customer statement and report tests |
-| 6. Collections and supplier payments | Separate focused money editors; account-level settlement first, invoice allocation only if approved | Q-02 and Q-08; opening balance semantics from Q-11 | Reuse picker, money input, balance summary, feedback; exact before/after balance, repeat retry, cash projection tests |
+| 5. Sale → customer/cash/COGS | **Implemented in Phase 3.4 backend:** price list, discount, override, cash/credit/partial, exact MWA and customer credit | Q-05 and approved Q-08 subset; Q-09 tax remains outside V1 | Sale command/read repository, stock check, cost allocation, duplicate tap, saved read model, statement and totals tests |
+| 6. Collections and supplier payments | **Customer collections implemented in Phase 3.4 backend;** supplier payments remain in Phase 3.3; account-level settlement | Q-02 ordinary settlement, approved Q-08; Q-11 opening offsets remain gated | Exact before/after balance, overpayment credit, retry, cash projection and journal tests |
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
 | 8. Returns | Supplier return and customer return variants with source links and eligibility | Q-03, Q-05, Q-08 and damaged goods treatment | Reuse line picker/summary, source document detail, correction links; excess return, cost/refund variance and stale state tests |
 | 9. Counts and reconciliation | Immutable stock/cash count snapshots, review list, explicit adjustment command | Q-06; no silent adjustment | Reuse count rows/status/confirm feedback; blank-vs-zero, stale snapshot, correction and no-double-loss tests |

@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.3 purchase posting implemented on schema v3 with host/integration evidence; backup/restore, Android acceptance and later financial slices remain gated.
+**Status:** Phase 3.4 sales and customer collection implemented on schema v4 with host/integration evidence; backup/restore, Android acceptance and later financial slices remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,7 +13,7 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 through Phase 3.3 implementation boundary
+## 1.1 Phase 3.1 through Phase 3.4 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
 `lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
@@ -50,19 +50,22 @@ does not dilute that value with an invoice-wide discount or free-quantity
 allocation. `line_net_amount_minor` and `received_quantity_milli` are retained
 beside it so a future presentation contract can expose a practical value while
 internal costing remains exact. This distinction does not change historical
-facts; Q-05 is selected for the later sale/COGS slice.
+facts; Q-05 is selected and used for the production sale/COGS slice.
 
 The schema uses local integer primary keys for compact joins, explicit source
 line and operation keys, foreign keys enabled at open, and Drift `CHECK`
 constraints for non-negative values, positive received quantities and valid
-unit conversion. Schema version 3 has incremental migrations from the Phase
+unit conversion. Schema version 4 has incremental migrations from the Phase
 3.1/v1 shape, including operation receipts, historical conversion columns,
 search keys and the production posting tables. `AppDatabase.encryptedFile` validates sqlite3mc, rejects wrong or
 missing keys and configures WAL/FULL; Android key provisioning and packaging
   remain separate release gates. Production purchase, supplier payment and
-  explicit cash funding now use schema v3 and the same transaction boundary.
+  explicit cash funding, sale and customer collection now use schema v4 and
+  the same transaction boundary.
 
-Schema v3 adds `financial_documents`, `purchase_lines`,
+Schema v4 adds customer sale columns, `sale_lines`, `customer_entries`, signed
+outbound inventory movements and customer journal roles. Schema v3 adds
+`financial_documents`, `purchase_lines`,
 `inventory_movements`, `supplier_entries`, `cash_entries`, `cash_balances`,
 `journal_entries` and `journal_lines`, plus the operation receipt's result
 document link. Purchase lines are unique by both document/line number and
@@ -116,7 +119,7 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
 |---|---|---|---|
 | `operation_receipts` | Idempotency registry: `operation_id`, canonical payload hash/version, result document ID, status, created/finished time | PK `operation_id`; unique result document; hash conflict is a hard error | Append once; status can move pending→committed/failed by recovery contract |
-| `financial_documents` | One posted purchase, supplier payment or cash funding event with operation, party/location, business date, posting order, currency and exact totals | PK; unique operation/external ID; supplier/location FKs; history and supplier-history indexes; conditional total checks | Posted fields immutable |
+| `financial_documents` | One posted purchase, supplier payment, cash funding, sale or customer collection with operation, party/location, business date, posting order, currency and exact totals | PK; unique operation/external ID; supplier/customer/location FKs; history and party-history indexes; conditional total checks | Posted fields immutable |
 | `purchase_lines` | Historical purchase snapshot with source line, entered unit/conversion, paid and bonus quantity, base quantity, entered price, gross/discount/net amounts | PK; unique `(document_id,line_number)` and `source_line_id`; product/unit FKs and amount checks | Posted rows immutable |
 | `audit_links` | Explicit relation for correction, return source, count resolution, rebate reference and rebuild reason | PK; unique relation where one-to-one; FKs to documents/counts | Append-only |
 
@@ -183,8 +186,10 @@ Every index must have a visible query, selectivity rationale and query-plan test
 
 The app owns one database lifetime through Riverpod composition. Startup opens the encrypted database, validates cipher/FK/WAL/FULL and schema version, then exposes readiness; it never creates a fresh empty database after a failed open. Migrations are sequential and transactional with a pre-migration backup according to `BACKUP_AND_MIGRATION.md`. The DB service is background-capable, but concurrency remains bounded because SQLite has one writer.
 
-Schema v3 migration is incremental from v2 (and v1 through the existing v2
-step), preserves price facts and adds only new tables/result linkage. The
+Schema v4 migration is incremental from v3 (and v1 through the existing v2/v3
+steps), preserves price facts, rebuilds only the constrained financial and
+movement tables to add customer/sale roles, and adds the sale/customer tables.
+The
 production encrypted-file factory still fails closed and must be verified on
 Android before live customer data. No destructive reset, backup shortcut or
 plaintext fallback is allowed.
