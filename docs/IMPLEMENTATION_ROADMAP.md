@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** sequencing plan after Phase 2 engineering documentation; no live financial feature is implemented by this file.  
+**Status:** sequencing plan after Phase 2 engineering documentation; no live financial feature is implemented by this file.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules

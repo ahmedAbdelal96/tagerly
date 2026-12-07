@@ -1,7 +1,7 @@
 # Tagerly business decision register
 
-**Status:** Phase 2 engineering register; no live financial workflow is approved by this file alone.  
-**Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.  
+**Status:** Phase 2 engineering register; no live financial workflow is approved by this file alone.
+**Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
 ## Decision policy

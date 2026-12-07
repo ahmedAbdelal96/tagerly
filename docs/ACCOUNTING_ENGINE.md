@@ -1,7 +1,7 @@
 # Tagerly accounting and inventory engine
 
-**Status:** proposed pure-Dart engine contract; no production posting code is implemented.  
-**Authority:** `BUSINESS_REQUIREMENTS.md`, confirmed Q-01 in `BUSINESS_DECISIONS.md`, and owner approval for every remaining policy.  
+**Status:** proposed pure-Dart engine contract; no production posting code is implemented.
+**Authority:** `BUSINESS_REQUIREMENTS.md`, confirmed Q-01 in `BUSINESS_DECISIONS.md`, and owner approval for every remaining policy.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
 ## 1. Design boundary

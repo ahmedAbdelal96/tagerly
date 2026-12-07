@@ -1,7 +1,7 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** engineering plan; no mobile performance claim is made.  
-**Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.  
+**Status:** engineering plan; no mobile performance claim is made.
+**Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
 ## 1. Performance principles

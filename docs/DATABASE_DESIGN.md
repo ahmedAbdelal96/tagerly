@@ -1,7 +1,7 @@
 # Tagerly production database design
 
-**Status:** provisional normalized design for review; no production Drift tables, migrations or live schema are implemented.  
-**Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.  
+**Status:** provisional normalized design for review; no production Drift tables, migrations or live schema are implemented.
+**Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
 ## 1. Design goals and boundaries

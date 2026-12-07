@@ -1,6 +1,6 @@
 # Tagerly backup, restore and migration contract
 
-**Status:** design-only contract; no backup/restore implementation is added in Phase 2.  
+**Status:** design-only contract; no backup/restore implementation is added in Phase 2.
 **Principle:** a recoverable financial database is more important than a green-looking startup screen.
 
 ## 1. Backup types and consistency

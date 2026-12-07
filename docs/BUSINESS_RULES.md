@@ -1,7 +1,7 @@
 # Tagerly business rules and operation contracts
 
-**Status:** engineering specification for review; not an approval of open Q decisions.  
-**Authority:** `docs/BUSINESS_REQUIREMENTS.md`; decision status in `docs/BUSINESS_DECISIONS.md`.  
+**Status:** engineering specification for review; not an approval of open Q decisions.
+**Authority:** `docs/BUSINESS_REQUIREMENTS.md`; decision status in `docs/BUSINESS_DECISIONS.md`.
 **Scope:** trader-owned buy-and-resell V1, offline Android, one phone, one user activity.
 
 ## 1. Shared rules

@@ -1,6 +1,6 @@
 # Tagerly security, licensing and key-management contract
 
-**Status:** design contract only; no licensing, backup-key or production security implementation is added in Phase 2.  
+**Status:** design contract only; no licensing, backup-key or production security implementation is added in Phase 2.
 **Scope:** offline Android, one local activity, direct signed APK distribution; Windows/cloud/sync are future seams.
 
 ## 1. Protected assets and trust boundaries
