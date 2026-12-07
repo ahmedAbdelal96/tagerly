@@ -37,3 +37,14 @@ final class InsufficientStockFailure extends AppFailure {
 final class StaleSalePreviewFailure extends AppFailure {
   const StaleSalePreviewFailure() : super('sale_preview_stale');
 }
+
+/// A return/correction depends on a policy or dependency graph that is not
+/// safe to infer from the posted facts. It must fail closed without writes.
+final class ReturnPolicyFailure extends AppFailure {
+  const ReturnPolicyFailure(super.code, [super.debugDetail]);
+}
+
+final class CorrectionBlockedFailure extends AppFailure {
+  const CorrectionBlockedFailure([String? detail])
+    : super('correction_unsafe', detail);
+}

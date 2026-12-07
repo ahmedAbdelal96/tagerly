@@ -317,13 +317,13 @@ class FinancialDocuments extends Table {
 
   @override
   List<String> get customConstraints => [
-    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection'))",
+    "CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction'))",
     'CHECK (gross_total_minor >= 0)',
     'CHECK (discount_total_minor >= 0)',
     'CHECK (net_total_minor >= 0)',
     'CHECK (paid_total_minor >= 0)',
     'CHECK (discount_total_minor <= gross_total_minor)',
-    "CHECK ((document_type IN ('purchase', 'sale') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
+    "CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor))",
     "CHECK (document_type IN ('sale', 'customer_collection') OR paid_total_minor <= net_total_minor)",
     "CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor)",
     'CHECK (posting_sequence > 0)',
@@ -408,6 +408,110 @@ class SaleLines extends Table {
   ];
 }
 
+/// Immutable supplier-return line linked to its original purchase line.
+@TableIndex(
+  name: 'idx_purchase_return_lines_source',
+  columns: {#sourcePurchaseLineId, #id},
+)
+class PurchaseReturnLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get lineNumber => integer()();
+  TextColumn get returnLineId => text().unique()();
+  TextColumn get sourcePurchaseLineId =>
+      text().references(PurchaseLines, #sourceLineId)();
+  IntColumn get productId => integer().references(CatalogProducts, #id)();
+  TextColumn get unitCode => text()();
+  IntColumn get conversionNumerator => integer()();
+  IntColumn get conversionDenominator => integer()();
+  IntColumn get quantityMilli => integer()();
+  IntColumn get bonusQuantityMilli => integer()();
+  IntColumn get baseQuantityMilli => integer()();
+  IntColumn get originalUnitPriceMinor => integer()();
+  IntColumn get originalDiscountMinor => integer()();
+  IntColumn get originalNetAmountMinor => integer()();
+  IntColumn get settlementMinor => integer()();
+  IntColumn get carryingValueMinor => integer()();
+  TextColumn get currencyCode => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (document_id, line_number)',
+    'CHECK (line_number > 0)',
+    'CHECK (quantity_milli >= 0)',
+    'CHECK (bonus_quantity_milli >= 0)',
+    'CHECK (quantity_milli + bonus_quantity_milli > 0)',
+    'CHECK (base_quantity_milli > 0)',
+    'CHECK (original_unit_price_minor > 0)',
+    'CHECK (original_discount_minor >= 0)',
+    'CHECK (original_net_amount_minor >= 0)',
+    'CHECK (settlement_minor >= 0)',
+    'CHECK (carrying_value_minor >= 0)',
+    'CHECK (conversion_numerator > 0)',
+    'CHECK (conversion_denominator > 0)',
+  ];
+}
+
+/// Immutable customer-return line linked to its original sale line.
+@TableIndex(
+  name: 'idx_sale_return_lines_source',
+  columns: {#sourceSaleLineId, #id},
+)
+class SaleReturnLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId => integer().references(FinancialDocuments, #id)();
+  IntColumn get lineNumber => integer()();
+  TextColumn get returnLineId => text().unique()();
+  TextColumn get sourceSaleLineId =>
+      text().references(SaleLines, #sourceLineId)();
+  IntColumn get productId => integer().references(CatalogProducts, #id)();
+  TextColumn get unitCode => text()();
+  IntColumn get conversionNumerator => integer()();
+  IntColumn get conversionDenominator => integer()();
+  IntColumn get quantityMilli => integer()();
+  IntColumn get baseQuantityMilli => integer()();
+  IntColumn get originalUnitPriceMinor => integer()();
+  IntColumn get originalDiscountMinor => integer()();
+  IntColumn get originalNetAmountMinor => integer()();
+  IntColumn get settlementMinor => integer()();
+  IntColumn get reversedCostMinor => integer()();
+  TextColumn get currencyCode => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (document_id, line_number)',
+    'CHECK (line_number > 0)',
+    'CHECK (quantity_milli > 0)',
+    'CHECK (base_quantity_milli > 0)',
+    'CHECK (original_unit_price_minor > 0)',
+    'CHECK (original_discount_minor >= 0)',
+    'CHECK (original_net_amount_minor >= 0)',
+    'CHECK (settlement_minor >= 0)',
+    'CHECK (reversed_cost_minor >= 0)',
+    'CHECK (conversion_numerator > 0)',
+    'CHECK (conversion_denominator > 0)',
+  ];
+}
+
+/// Append-only relation between a return/correction and its source document.
+@TableIndex(
+  name: 'idx_document_links_source',
+  columns: {#sourceDocumentId, #linkKind, #id},
+)
+class DocumentLinks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourceDocumentId =>
+      integer().references(FinancialDocuments, #id)();
+  IntColumn get relatedDocumentId =>
+      integer().references(FinancialDocuments, #id)();
+  TextColumn get linkKind => text()();
+
+  @override
+  List<String> get customConstraints => [
+    'UNIQUE (source_document_id, related_document_id, link_kind)',
+  ];
+}
+
 /// Immutable inventory delta; value is the exact acquisition/carrying delta.
 @TableIndex(
   name: 'idx_inventory_movements_product_location',
@@ -419,6 +523,10 @@ class InventoryMovements extends Table {
   IntColumn get purchaseLineId =>
       integer().nullable().references(PurchaseLines, #id)();
   IntColumn get saleLineId => integer().nullable().references(SaleLines, #id)();
+  IntColumn get purchaseReturnLineId =>
+      integer().nullable().references(PurchaseReturnLines, #id)();
+  IntColumn get saleReturnLineId =>
+      integer().nullable().references(SaleReturnLines, #id)();
   TextColumn get sourceLineId => text().nullable().unique()();
   IntColumn get productId => integer().references(CatalogProducts, #id)();
   IntColumn get locationId =>
@@ -430,8 +538,8 @@ class InventoryMovements extends Table {
   @override
   List<String> get customConstraints => [
     'CHECK (quantity_delta_milli != 0)',
-    'CHECK (purchase_line_id IS NOT NULL OR carrying_value_delta_minor <= 0)',
-    'CHECK ((purchase_line_id IS NOT NULL) != (sale_line_id IS NOT NULL))',
+    'CHECK ((purchase_line_id IS NOT NULL OR sale_return_line_id IS NOT NULL) AND carrying_value_delta_minor >= 0 OR (sale_line_id IS NOT NULL OR purchase_return_line_id IS NOT NULL) AND carrying_value_delta_minor <= 0)',
+    'CHECK ((purchase_line_id IS NOT NULL) + (sale_line_id IS NOT NULL) + (purchase_return_line_id IS NOT NULL) + (sale_return_line_id IS NOT NULL) = 1)',
   ];
 }
 
@@ -540,7 +648,7 @@ class JournalLines extends Table {
   @override
   List<String> get customConstraints => [
     'UNIQUE (journal_entry_id, line_number)',
-    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'customer_receivable', 'customer_advance', 'cogs'))",
+    "CHECK (account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs'))",
     'CHECK (debit_minor >= 0)',
     'CHECK (credit_minor >= 0)',
     'CHECK ((debit_minor = 0) != (credit_minor = 0))',
@@ -605,6 +713,9 @@ class PriceListEntries extends Table {
     FinancialDocuments,
     PurchaseLines,
     InventoryMovements,
+    PurchaseReturnLines,
+    SaleReturnLines,
+    DocumentLinks,
     SupplierEntries,
     CashEntries,
     CashBalances,
@@ -660,7 +771,7 @@ class AppDatabase extends _$AppDatabase {
   final bool isEncrypted;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -680,6 +791,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await _migrateToVersion4();
+      }
+      if (from < 5) {
+        await _migrateToVersion5();
       }
     },
     beforeOpen: (details) async {
@@ -1112,6 +1226,181 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'ALTER TABLE journal_lines_v4 RENAME TO journal_lines;',
     );
+    await customStatement('PRAGMA foreign_keys = ON;');
+  }
+
+  Future<void> _migrateToVersion5() async {
+    await customStatement('PRAGMA foreign_keys = OFF;');
+    await customStatement('''
+      CREATE TABLE financial_documents_v5 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        external_id TEXT NOT NULL UNIQUE,
+        operation_id TEXT NOT NULL UNIQUE REFERENCES operation_receipts(operation_id),
+        document_type TEXT NOT NULL,
+        supplier_id INTEGER REFERENCES catalog_parties(id),
+        customer_id INTEGER REFERENCES catalog_parties(id),
+        location_id INTEGER REFERENCES catalog_stock_locations(id),
+        cashbox_code TEXT,
+        currency_code TEXT NOT NULL,
+        business_date INTEGER NOT NULL,
+        effective_at_epoch INTEGER NOT NULL,
+        posting_sequence INTEGER NOT NULL,
+        gross_total_minor INTEGER NOT NULL,
+        discount_total_minor INTEGER NOT NULL,
+        net_total_minor INTEGER NOT NULL,
+        paid_total_minor INTEGER NOT NULL,
+        created_at_epoch INTEGER NOT NULL,
+        posted_at_epoch INTEGER NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        CHECK (document_type IN ('purchase', 'supplier_payment', 'cash_funding', 'sale', 'customer_collection', 'purchase_return', 'sale_return', 'return_correction')),
+        CHECK (gross_total_minor >= 0), CHECK (discount_total_minor >= 0),
+        CHECK (net_total_minor >= 0), CHECK (paid_total_minor >= 0),
+        CHECK (discount_total_minor <= gross_total_minor),
+        CHECK ((document_type IN ('purchase', 'sale', 'purchase_return', 'sale_return') AND net_total_minor = gross_total_minor - discount_total_minor) OR (document_type IN ('supplier_payment', 'cash_funding', 'customer_collection') AND gross_total_minor = 0 AND discount_total_minor = 0 AND net_total_minor = paid_total_minor)),
+        CHECK (document_type IN ('sale', 'customer_collection', 'purchase_return', 'sale_return') OR paid_total_minor <= net_total_minor),
+        CHECK (document_type <> 'sale' OR customer_id IS NOT NULL OR paid_total_minor = net_total_minor),
+        CHECK (posting_sequence > 0)
+      );
+    ''');
+    await customStatement('''
+      INSERT INTO financial_documents_v5
+        SELECT id, external_id, operation_id, document_type, supplier_id,
+               customer_id, location_id, cashbox_code, currency_code,
+               business_date, effective_at_epoch, posting_sequence,
+               gross_total_minor, discount_total_minor, net_total_minor,
+               paid_total_minor, created_at_epoch, posted_at_epoch, note
+        FROM financial_documents;
+    ''');
+    await customStatement('DROP TABLE financial_documents;');
+    await customStatement(
+      'ALTER TABLE financial_documents_v5 RENAME TO financial_documents;',
+    );
+    await customStatement(
+      'CREATE INDEX idx_financial_documents_history ON financial_documents(effective_at_epoch, posting_sequence, id);',
+    );
+    await customStatement(
+      'CREATE INDEX idx_financial_documents_supplier_history ON financial_documents(supplier_id, effective_at_epoch, posting_sequence, id);',
+    );
+    await customStatement(
+      'CREATE INDEX idx_financial_documents_customer_history ON financial_documents(customer_id, effective_at_epoch, posting_sequence, id);',
+    );
+
+    await customStatement('''
+      CREATE TABLE purchase_return_lines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        line_number INTEGER NOT NULL,
+        return_line_id TEXT NOT NULL UNIQUE,
+        source_purchase_line_id TEXT NOT NULL REFERENCES purchase_lines(source_line_id),
+        product_id INTEGER NOT NULL REFERENCES catalog_products(id),
+        unit_code TEXT NOT NULL,
+        conversion_numerator INTEGER NOT NULL,
+        conversion_denominator INTEGER NOT NULL,
+        quantity_milli INTEGER NOT NULL,
+        bonus_quantity_milli INTEGER NOT NULL,
+        base_quantity_milli INTEGER NOT NULL,
+        original_unit_price_minor INTEGER NOT NULL,
+        original_discount_minor INTEGER NOT NULL,
+        original_net_amount_minor INTEGER NOT NULL,
+        settlement_minor INTEGER NOT NULL,
+        carrying_value_minor INTEGER NOT NULL,
+        currency_code TEXT NOT NULL,
+        UNIQUE(document_id, line_number),
+        CHECK(line_number > 0), CHECK(quantity_milli >= 0),
+        CHECK(bonus_quantity_milli >= 0), CHECK(quantity_milli + bonus_quantity_milli > 0), CHECK(base_quantity_milli > 0),
+        CHECK(original_unit_price_minor > 0), CHECK(original_discount_minor >= 0),
+        CHECK(original_net_amount_minor >= 0), CHECK(settlement_minor >= 0),
+        CHECK(carrying_value_minor >= 0), CHECK(conversion_numerator > 0),
+        CHECK(conversion_denominator > 0)
+      );
+      CREATE INDEX idx_purchase_return_lines_source ON purchase_return_lines(source_purchase_line_id, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE sale_return_lines (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        line_number INTEGER NOT NULL,
+        return_line_id TEXT NOT NULL UNIQUE,
+        source_sale_line_id TEXT NOT NULL REFERENCES sale_lines(source_line_id),
+        product_id INTEGER NOT NULL REFERENCES catalog_products(id),
+        unit_code TEXT NOT NULL,
+        conversion_numerator INTEGER NOT NULL,
+        conversion_denominator INTEGER NOT NULL,
+        quantity_milli INTEGER NOT NULL,
+        base_quantity_milli INTEGER NOT NULL,
+        original_unit_price_minor INTEGER NOT NULL,
+        original_discount_minor INTEGER NOT NULL,
+        original_net_amount_minor INTEGER NOT NULL,
+        settlement_minor INTEGER NOT NULL,
+        reversed_cost_minor INTEGER NOT NULL,
+        currency_code TEXT NOT NULL,
+        UNIQUE(document_id, line_number),
+        CHECK(line_number > 0), CHECK(quantity_milli > 0), CHECK(base_quantity_milli > 0),
+        CHECK(original_unit_price_minor > 0), CHECK(original_discount_minor >= 0),
+        CHECK(original_net_amount_minor >= 0), CHECK(settlement_minor >= 0),
+        CHECK(reversed_cost_minor >= 0), CHECK(conversion_numerator > 0),
+        CHECK(conversion_denominator > 0)
+      );
+      CREATE INDEX idx_sale_return_lines_source ON sale_return_lines(source_sale_line_id, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE document_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        related_document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        link_kind TEXT NOT NULL,
+        UNIQUE(source_document_id, related_document_id, link_kind)
+      );
+      CREATE INDEX idx_document_links_source ON document_links(source_document_id, link_kind, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE inventory_movements_v5 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        document_id INTEGER NOT NULL REFERENCES financial_documents(id),
+        purchase_line_id INTEGER REFERENCES purchase_lines(id),
+        sale_line_id INTEGER REFERENCES sale_lines(id),
+        purchase_return_line_id INTEGER REFERENCES purchase_return_lines(id),
+        sale_return_line_id INTEGER REFERENCES sale_return_lines(id),
+        source_line_id TEXT UNIQUE,
+        product_id INTEGER NOT NULL REFERENCES catalog_products(id),
+        location_id INTEGER NOT NULL REFERENCES catalog_stock_locations(id),
+        quantity_delta_milli INTEGER NOT NULL,
+        carrying_value_delta_minor INTEGER NOT NULL,
+        created_at_epoch INTEGER NOT NULL,
+        CHECK(quantity_delta_milli != 0),
+        CHECK(((purchase_line_id IS NOT NULL OR sale_return_line_id IS NOT NULL) AND carrying_value_delta_minor >= 0) OR ((sale_line_id IS NOT NULL OR purchase_return_line_id IS NOT NULL) AND carrying_value_delta_minor <= 0)),
+        CHECK((purchase_line_id IS NOT NULL) + (sale_line_id IS NOT NULL) + (purchase_return_line_id IS NOT NULL) + (sale_return_line_id IS NOT NULL) = 1)
+      );
+      INSERT INTO inventory_movements_v5
+        (id, document_id, purchase_line_id, sale_line_id, source_line_id,
+         product_id, location_id, quantity_delta_milli, carrying_value_delta_minor,
+         created_at_epoch)
+      SELECT id, document_id, purchase_line_id, sale_line_id, source_line_id,
+             product_id, location_id, quantity_delta_milli,
+             carrying_value_delta_minor, created_at_epoch
+      FROM inventory_movements;
+      DROP TABLE inventory_movements;
+      ALTER TABLE inventory_movements_v5 RENAME TO inventory_movements;
+      CREATE INDEX idx_inventory_movements_product_location ON inventory_movements(product_id, location_id, id);
+    ''');
+    await customStatement('''
+      CREATE TABLE journal_lines_v5 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journal_entry_id INTEGER NOT NULL REFERENCES journal_entries(id),
+        line_number INTEGER NOT NULL,
+        account_role TEXT NOT NULL,
+        party_id INTEGER REFERENCES catalog_parties(id),
+        debit_minor INTEGER NOT NULL,
+        credit_minor INTEGER NOT NULL,
+        UNIQUE(journal_entry_id, line_number),
+        CHECK(account_role IN ('inventory', 'supplier_payable', 'supplier_advance', 'cash', 'owner_capital', 'borrowing', 'sales_revenue', 'sales_returns', 'customer_receivable', 'customer_advance', 'cogs')),
+        CHECK(debit_minor >= 0), CHECK(credit_minor >= 0),
+        CHECK((debit_minor = 0) != (credit_minor = 0))
+      );
+      INSERT INTO journal_lines_v5 SELECT * FROM journal_lines;
+      DROP TABLE journal_lines;
+      ALTER TABLE journal_lines_v5 RENAME TO journal_lines;
+    ''');
     await customStatement('PRAGMA foreign_keys = ON;');
   }
 

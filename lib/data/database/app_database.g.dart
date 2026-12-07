@@ -10593,6 +10593,2129 @@ class SaleLinesCompanion extends UpdateCompanion<SaleLine> {
   }
 }
 
+class $PurchaseReturnLinesTable extends PurchaseReturnLines
+    with TableInfo<$PurchaseReturnLinesTable, PurchaseReturnLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PurchaseReturnLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
+    'lineNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
+    'line_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _returnLineIdMeta = const VerificationMeta(
+    'returnLineId',
+  );
+  @override
+  late final GeneratedColumn<String> returnLineId = GeneratedColumn<String>(
+    'return_line_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourcePurchaseLineIdMeta =
+      const VerificationMeta('sourcePurchaseLineId');
+  @override
+  late final GeneratedColumn<String> sourcePurchaseLineId =
+      GeneratedColumn<String>(
+        'source_purchase_line_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES purchase_lines (source_line_id)',
+        ),
+      );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_products (id)',
+    ),
+  );
+  static const VerificationMeta _unitCodeMeta = const VerificationMeta(
+    'unitCode',
+  );
+  @override
+  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
+    'unit_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversionNumeratorMeta =
+      const VerificationMeta('conversionNumerator');
+  @override
+  late final GeneratedColumn<int> conversionNumerator = GeneratedColumn<int>(
+    'conversion_numerator',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversionDenominatorMeta =
+      const VerificationMeta('conversionDenominator');
+  @override
+  late final GeneratedColumn<int> conversionDenominator = GeneratedColumn<int>(
+    'conversion_denominator',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMilliMeta = const VerificationMeta(
+    'quantityMilli',
+  );
+  @override
+  late final GeneratedColumn<int> quantityMilli = GeneratedColumn<int>(
+    'quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bonusQuantityMilliMeta =
+      const VerificationMeta('bonusQuantityMilli');
+  @override
+  late final GeneratedColumn<int> bonusQuantityMilli = GeneratedColumn<int>(
+    'bonus_quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseQuantityMilliMeta = const VerificationMeta(
+    'baseQuantityMilli',
+  );
+  @override
+  late final GeneratedColumn<int> baseQuantityMilli = GeneratedColumn<int>(
+    'base_quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalUnitPriceMinorMeta =
+      const VerificationMeta('originalUnitPriceMinor');
+  @override
+  late final GeneratedColumn<int> originalUnitPriceMinor = GeneratedColumn<int>(
+    'original_unit_price_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalDiscountMinorMeta =
+      const VerificationMeta('originalDiscountMinor');
+  @override
+  late final GeneratedColumn<int> originalDiscountMinor = GeneratedColumn<int>(
+    'original_discount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalNetAmountMinorMeta =
+      const VerificationMeta('originalNetAmountMinor');
+  @override
+  late final GeneratedColumn<int> originalNetAmountMinor = GeneratedColumn<int>(
+    'original_net_amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _settlementMinorMeta = const VerificationMeta(
+    'settlementMinor',
+  );
+  @override
+  late final GeneratedColumn<int> settlementMinor = GeneratedColumn<int>(
+    'settlement_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _carryingValueMinorMeta =
+      const VerificationMeta('carryingValueMinor');
+  @override
+  late final GeneratedColumn<int> carryingValueMinor = GeneratedColumn<int>(
+    'carrying_value_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    lineNumber,
+    returnLineId,
+    sourcePurchaseLineId,
+    productId,
+    unitCode,
+    conversionNumerator,
+    conversionDenominator,
+    quantityMilli,
+    bonusQuantityMilli,
+    baseQuantityMilli,
+    originalUnitPriceMinor,
+    originalDiscountMinor,
+    originalNetAmountMinor,
+    settlementMinor,
+    carryingValueMinor,
+    currencyCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'purchase_return_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PurchaseReturnLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('line_number')) {
+      context.handle(
+        _lineNumberMeta,
+        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNumberMeta);
+    }
+    if (data.containsKey('return_line_id')) {
+      context.handle(
+        _returnLineIdMeta,
+        returnLineId.isAcceptableOrUnknown(
+          data['return_line_id']!,
+          _returnLineIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_returnLineIdMeta);
+    }
+    if (data.containsKey('source_purchase_line_id')) {
+      context.handle(
+        _sourcePurchaseLineIdMeta,
+        sourcePurchaseLineId.isAcceptableOrUnknown(
+          data['source_purchase_line_id']!,
+          _sourcePurchaseLineIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourcePurchaseLineIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('unit_code')) {
+      context.handle(
+        _unitCodeMeta,
+        unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCodeMeta);
+    }
+    if (data.containsKey('conversion_numerator')) {
+      context.handle(
+        _conversionNumeratorMeta,
+        conversionNumerator.isAcceptableOrUnknown(
+          data['conversion_numerator']!,
+          _conversionNumeratorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_conversionNumeratorMeta);
+    }
+    if (data.containsKey('conversion_denominator')) {
+      context.handle(
+        _conversionDenominatorMeta,
+        conversionDenominator.isAcceptableOrUnknown(
+          data['conversion_denominator']!,
+          _conversionDenominatorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_conversionDenominatorMeta);
+    }
+    if (data.containsKey('quantity_milli')) {
+      context.handle(
+        _quantityMilliMeta,
+        quantityMilli.isAcceptableOrUnknown(
+          data['quantity_milli']!,
+          _quantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMilliMeta);
+    }
+    if (data.containsKey('bonus_quantity_milli')) {
+      context.handle(
+        _bonusQuantityMilliMeta,
+        bonusQuantityMilli.isAcceptableOrUnknown(
+          data['bonus_quantity_milli']!,
+          _bonusQuantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bonusQuantityMilliMeta);
+    }
+    if (data.containsKey('base_quantity_milli')) {
+      context.handle(
+        _baseQuantityMilliMeta,
+        baseQuantityMilli.isAcceptableOrUnknown(
+          data['base_quantity_milli']!,
+          _baseQuantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_baseQuantityMilliMeta);
+    }
+    if (data.containsKey('original_unit_price_minor')) {
+      context.handle(
+        _originalUnitPriceMinorMeta,
+        originalUnitPriceMinor.isAcceptableOrUnknown(
+          data['original_unit_price_minor']!,
+          _originalUnitPriceMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalUnitPriceMinorMeta);
+    }
+    if (data.containsKey('original_discount_minor')) {
+      context.handle(
+        _originalDiscountMinorMeta,
+        originalDiscountMinor.isAcceptableOrUnknown(
+          data['original_discount_minor']!,
+          _originalDiscountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalDiscountMinorMeta);
+    }
+    if (data.containsKey('original_net_amount_minor')) {
+      context.handle(
+        _originalNetAmountMinorMeta,
+        originalNetAmountMinor.isAcceptableOrUnknown(
+          data['original_net_amount_minor']!,
+          _originalNetAmountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalNetAmountMinorMeta);
+    }
+    if (data.containsKey('settlement_minor')) {
+      context.handle(
+        _settlementMinorMeta,
+        settlementMinor.isAcceptableOrUnknown(
+          data['settlement_minor']!,
+          _settlementMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_settlementMinorMeta);
+    }
+    if (data.containsKey('carrying_value_minor')) {
+      context.handle(
+        _carryingValueMinorMeta,
+        carryingValueMinor.isAcceptableOrUnknown(
+          data['carrying_value_minor']!,
+          _carryingValueMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_carryingValueMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PurchaseReturnLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PurchaseReturnLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      lineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_number'],
+      )!,
+      returnLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}return_line_id'],
+      )!,
+      sourcePurchaseLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_purchase_line_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      unitCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_code'],
+      )!,
+      conversionNumerator: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conversion_numerator'],
+      )!,
+      conversionDenominator: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conversion_denominator'],
+      )!,
+      quantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_milli'],
+      )!,
+      bonusQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bonus_quantity_milli'],
+      )!,
+      baseQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_quantity_milli'],
+      )!,
+      originalUnitPriceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_unit_price_minor'],
+      )!,
+      originalDiscountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_discount_minor'],
+      )!,
+      originalNetAmountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_net_amount_minor'],
+      )!,
+      settlementMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}settlement_minor'],
+      )!,
+      carryingValueMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}carrying_value_minor'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+    );
+  }
+
+  @override
+  $PurchaseReturnLinesTable createAlias(String alias) {
+    return $PurchaseReturnLinesTable(attachedDatabase, alias);
+  }
+}
+
+class PurchaseReturnLine extends DataClass
+    implements Insertable<PurchaseReturnLine> {
+  final int id;
+  final int documentId;
+  final int lineNumber;
+  final String returnLineId;
+  final String sourcePurchaseLineId;
+  final int productId;
+  final String unitCode;
+  final int conversionNumerator;
+  final int conversionDenominator;
+  final int quantityMilli;
+  final int bonusQuantityMilli;
+  final int baseQuantityMilli;
+  final int originalUnitPriceMinor;
+  final int originalDiscountMinor;
+  final int originalNetAmountMinor;
+  final int settlementMinor;
+  final int carryingValueMinor;
+  final String currencyCode;
+  const PurchaseReturnLine({
+    required this.id,
+    required this.documentId,
+    required this.lineNumber,
+    required this.returnLineId,
+    required this.sourcePurchaseLineId,
+    required this.productId,
+    required this.unitCode,
+    required this.conversionNumerator,
+    required this.conversionDenominator,
+    required this.quantityMilli,
+    required this.bonusQuantityMilli,
+    required this.baseQuantityMilli,
+    required this.originalUnitPriceMinor,
+    required this.originalDiscountMinor,
+    required this.originalNetAmountMinor,
+    required this.settlementMinor,
+    required this.carryingValueMinor,
+    required this.currencyCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['line_number'] = Variable<int>(lineNumber);
+    map['return_line_id'] = Variable<String>(returnLineId);
+    map['source_purchase_line_id'] = Variable<String>(sourcePurchaseLineId);
+    map['product_id'] = Variable<int>(productId);
+    map['unit_code'] = Variable<String>(unitCode);
+    map['conversion_numerator'] = Variable<int>(conversionNumerator);
+    map['conversion_denominator'] = Variable<int>(conversionDenominator);
+    map['quantity_milli'] = Variable<int>(quantityMilli);
+    map['bonus_quantity_milli'] = Variable<int>(bonusQuantityMilli);
+    map['base_quantity_milli'] = Variable<int>(baseQuantityMilli);
+    map['original_unit_price_minor'] = Variable<int>(originalUnitPriceMinor);
+    map['original_discount_minor'] = Variable<int>(originalDiscountMinor);
+    map['original_net_amount_minor'] = Variable<int>(originalNetAmountMinor);
+    map['settlement_minor'] = Variable<int>(settlementMinor);
+    map['carrying_value_minor'] = Variable<int>(carryingValueMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
+    return map;
+  }
+
+  PurchaseReturnLinesCompanion toCompanion(bool nullToAbsent) {
+    return PurchaseReturnLinesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      lineNumber: Value(lineNumber),
+      returnLineId: Value(returnLineId),
+      sourcePurchaseLineId: Value(sourcePurchaseLineId),
+      productId: Value(productId),
+      unitCode: Value(unitCode),
+      conversionNumerator: Value(conversionNumerator),
+      conversionDenominator: Value(conversionDenominator),
+      quantityMilli: Value(quantityMilli),
+      bonusQuantityMilli: Value(bonusQuantityMilli),
+      baseQuantityMilli: Value(baseQuantityMilli),
+      originalUnitPriceMinor: Value(originalUnitPriceMinor),
+      originalDiscountMinor: Value(originalDiscountMinor),
+      originalNetAmountMinor: Value(originalNetAmountMinor),
+      settlementMinor: Value(settlementMinor),
+      carryingValueMinor: Value(carryingValueMinor),
+      currencyCode: Value(currencyCode),
+    );
+  }
+
+  factory PurchaseReturnLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PurchaseReturnLine(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      lineNumber: serializer.fromJson<int>(json['lineNumber']),
+      returnLineId: serializer.fromJson<String>(json['returnLineId']),
+      sourcePurchaseLineId: serializer.fromJson<String>(
+        json['sourcePurchaseLineId'],
+      ),
+      productId: serializer.fromJson<int>(json['productId']),
+      unitCode: serializer.fromJson<String>(json['unitCode']),
+      conversionNumerator: serializer.fromJson<int>(
+        json['conversionNumerator'],
+      ),
+      conversionDenominator: serializer.fromJson<int>(
+        json['conversionDenominator'],
+      ),
+      quantityMilli: serializer.fromJson<int>(json['quantityMilli']),
+      bonusQuantityMilli: serializer.fromJson<int>(json['bonusQuantityMilli']),
+      baseQuantityMilli: serializer.fromJson<int>(json['baseQuantityMilli']),
+      originalUnitPriceMinor: serializer.fromJson<int>(
+        json['originalUnitPriceMinor'],
+      ),
+      originalDiscountMinor: serializer.fromJson<int>(
+        json['originalDiscountMinor'],
+      ),
+      originalNetAmountMinor: serializer.fromJson<int>(
+        json['originalNetAmountMinor'],
+      ),
+      settlementMinor: serializer.fromJson<int>(json['settlementMinor']),
+      carryingValueMinor: serializer.fromJson<int>(json['carryingValueMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'lineNumber': serializer.toJson<int>(lineNumber),
+      'returnLineId': serializer.toJson<String>(returnLineId),
+      'sourcePurchaseLineId': serializer.toJson<String>(sourcePurchaseLineId),
+      'productId': serializer.toJson<int>(productId),
+      'unitCode': serializer.toJson<String>(unitCode),
+      'conversionNumerator': serializer.toJson<int>(conversionNumerator),
+      'conversionDenominator': serializer.toJson<int>(conversionDenominator),
+      'quantityMilli': serializer.toJson<int>(quantityMilli),
+      'bonusQuantityMilli': serializer.toJson<int>(bonusQuantityMilli),
+      'baseQuantityMilli': serializer.toJson<int>(baseQuantityMilli),
+      'originalUnitPriceMinor': serializer.toJson<int>(originalUnitPriceMinor),
+      'originalDiscountMinor': serializer.toJson<int>(originalDiscountMinor),
+      'originalNetAmountMinor': serializer.toJson<int>(originalNetAmountMinor),
+      'settlementMinor': serializer.toJson<int>(settlementMinor),
+      'carryingValueMinor': serializer.toJson<int>(carryingValueMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+    };
+  }
+
+  PurchaseReturnLine copyWith({
+    int? id,
+    int? documentId,
+    int? lineNumber,
+    String? returnLineId,
+    String? sourcePurchaseLineId,
+    int? productId,
+    String? unitCode,
+    int? conversionNumerator,
+    int? conversionDenominator,
+    int? quantityMilli,
+    int? bonusQuantityMilli,
+    int? baseQuantityMilli,
+    int? originalUnitPriceMinor,
+    int? originalDiscountMinor,
+    int? originalNetAmountMinor,
+    int? settlementMinor,
+    int? carryingValueMinor,
+    String? currencyCode,
+  }) => PurchaseReturnLine(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    lineNumber: lineNumber ?? this.lineNumber,
+    returnLineId: returnLineId ?? this.returnLineId,
+    sourcePurchaseLineId: sourcePurchaseLineId ?? this.sourcePurchaseLineId,
+    productId: productId ?? this.productId,
+    unitCode: unitCode ?? this.unitCode,
+    conversionNumerator: conversionNumerator ?? this.conversionNumerator,
+    conversionDenominator: conversionDenominator ?? this.conversionDenominator,
+    quantityMilli: quantityMilli ?? this.quantityMilli,
+    bonusQuantityMilli: bonusQuantityMilli ?? this.bonusQuantityMilli,
+    baseQuantityMilli: baseQuantityMilli ?? this.baseQuantityMilli,
+    originalUnitPriceMinor:
+        originalUnitPriceMinor ?? this.originalUnitPriceMinor,
+    originalDiscountMinor: originalDiscountMinor ?? this.originalDiscountMinor,
+    originalNetAmountMinor:
+        originalNetAmountMinor ?? this.originalNetAmountMinor,
+    settlementMinor: settlementMinor ?? this.settlementMinor,
+    carryingValueMinor: carryingValueMinor ?? this.carryingValueMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
+  );
+  PurchaseReturnLine copyWithCompanion(PurchaseReturnLinesCompanion data) {
+    return PurchaseReturnLine(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      lineNumber: data.lineNumber.present
+          ? data.lineNumber.value
+          : this.lineNumber,
+      returnLineId: data.returnLineId.present
+          ? data.returnLineId.value
+          : this.returnLineId,
+      sourcePurchaseLineId: data.sourcePurchaseLineId.present
+          ? data.sourcePurchaseLineId.value
+          : this.sourcePurchaseLineId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
+      conversionNumerator: data.conversionNumerator.present
+          ? data.conversionNumerator.value
+          : this.conversionNumerator,
+      conversionDenominator: data.conversionDenominator.present
+          ? data.conversionDenominator.value
+          : this.conversionDenominator,
+      quantityMilli: data.quantityMilli.present
+          ? data.quantityMilli.value
+          : this.quantityMilli,
+      bonusQuantityMilli: data.bonusQuantityMilli.present
+          ? data.bonusQuantityMilli.value
+          : this.bonusQuantityMilli,
+      baseQuantityMilli: data.baseQuantityMilli.present
+          ? data.baseQuantityMilli.value
+          : this.baseQuantityMilli,
+      originalUnitPriceMinor: data.originalUnitPriceMinor.present
+          ? data.originalUnitPriceMinor.value
+          : this.originalUnitPriceMinor,
+      originalDiscountMinor: data.originalDiscountMinor.present
+          ? data.originalDiscountMinor.value
+          : this.originalDiscountMinor,
+      originalNetAmountMinor: data.originalNetAmountMinor.present
+          ? data.originalNetAmountMinor.value
+          : this.originalNetAmountMinor,
+      settlementMinor: data.settlementMinor.present
+          ? data.settlementMinor.value
+          : this.settlementMinor,
+      carryingValueMinor: data.carryingValueMinor.present
+          ? data.carryingValueMinor.value
+          : this.carryingValueMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseReturnLine(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('returnLineId: $returnLineId, ')
+          ..write('sourcePurchaseLineId: $sourcePurchaseLineId, ')
+          ..write('productId: $productId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('conversionNumerator: $conversionNumerator, ')
+          ..write('conversionDenominator: $conversionDenominator, ')
+          ..write('quantityMilli: $quantityMilli, ')
+          ..write('bonusQuantityMilli: $bonusQuantityMilli, ')
+          ..write('baseQuantityMilli: $baseQuantityMilli, ')
+          ..write('originalUnitPriceMinor: $originalUnitPriceMinor, ')
+          ..write('originalDiscountMinor: $originalDiscountMinor, ')
+          ..write('originalNetAmountMinor: $originalNetAmountMinor, ')
+          ..write('settlementMinor: $settlementMinor, ')
+          ..write('carryingValueMinor: $carryingValueMinor, ')
+          ..write('currencyCode: $currencyCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    lineNumber,
+    returnLineId,
+    sourcePurchaseLineId,
+    productId,
+    unitCode,
+    conversionNumerator,
+    conversionDenominator,
+    quantityMilli,
+    bonusQuantityMilli,
+    baseQuantityMilli,
+    originalUnitPriceMinor,
+    originalDiscountMinor,
+    originalNetAmountMinor,
+    settlementMinor,
+    carryingValueMinor,
+    currencyCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PurchaseReturnLine &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.lineNumber == this.lineNumber &&
+          other.returnLineId == this.returnLineId &&
+          other.sourcePurchaseLineId == this.sourcePurchaseLineId &&
+          other.productId == this.productId &&
+          other.unitCode == this.unitCode &&
+          other.conversionNumerator == this.conversionNumerator &&
+          other.conversionDenominator == this.conversionDenominator &&
+          other.quantityMilli == this.quantityMilli &&
+          other.bonusQuantityMilli == this.bonusQuantityMilli &&
+          other.baseQuantityMilli == this.baseQuantityMilli &&
+          other.originalUnitPriceMinor == this.originalUnitPriceMinor &&
+          other.originalDiscountMinor == this.originalDiscountMinor &&
+          other.originalNetAmountMinor == this.originalNetAmountMinor &&
+          other.settlementMinor == this.settlementMinor &&
+          other.carryingValueMinor == this.carryingValueMinor &&
+          other.currencyCode == this.currencyCode);
+}
+
+class PurchaseReturnLinesCompanion extends UpdateCompanion<PurchaseReturnLine> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> lineNumber;
+  final Value<String> returnLineId;
+  final Value<String> sourcePurchaseLineId;
+  final Value<int> productId;
+  final Value<String> unitCode;
+  final Value<int> conversionNumerator;
+  final Value<int> conversionDenominator;
+  final Value<int> quantityMilli;
+  final Value<int> bonusQuantityMilli;
+  final Value<int> baseQuantityMilli;
+  final Value<int> originalUnitPriceMinor;
+  final Value<int> originalDiscountMinor;
+  final Value<int> originalNetAmountMinor;
+  final Value<int> settlementMinor;
+  final Value<int> carryingValueMinor;
+  final Value<String> currencyCode;
+  const PurchaseReturnLinesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.returnLineId = const Value.absent(),
+    this.sourcePurchaseLineId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.unitCode = const Value.absent(),
+    this.conversionNumerator = const Value.absent(),
+    this.conversionDenominator = const Value.absent(),
+    this.quantityMilli = const Value.absent(),
+    this.bonusQuantityMilli = const Value.absent(),
+    this.baseQuantityMilli = const Value.absent(),
+    this.originalUnitPriceMinor = const Value.absent(),
+    this.originalDiscountMinor = const Value.absent(),
+    this.originalNetAmountMinor = const Value.absent(),
+    this.settlementMinor = const Value.absent(),
+    this.carryingValueMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+  });
+  PurchaseReturnLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int lineNumber,
+    required String returnLineId,
+    required String sourcePurchaseLineId,
+    required int productId,
+    required String unitCode,
+    required int conversionNumerator,
+    required int conversionDenominator,
+    required int quantityMilli,
+    required int bonusQuantityMilli,
+    required int baseQuantityMilli,
+    required int originalUnitPriceMinor,
+    required int originalDiscountMinor,
+    required int originalNetAmountMinor,
+    required int settlementMinor,
+    required int carryingValueMinor,
+    required String currencyCode,
+  }) : documentId = Value(documentId),
+       lineNumber = Value(lineNumber),
+       returnLineId = Value(returnLineId),
+       sourcePurchaseLineId = Value(sourcePurchaseLineId),
+       productId = Value(productId),
+       unitCode = Value(unitCode),
+       conversionNumerator = Value(conversionNumerator),
+       conversionDenominator = Value(conversionDenominator),
+       quantityMilli = Value(quantityMilli),
+       bonusQuantityMilli = Value(bonusQuantityMilli),
+       baseQuantityMilli = Value(baseQuantityMilli),
+       originalUnitPriceMinor = Value(originalUnitPriceMinor),
+       originalDiscountMinor = Value(originalDiscountMinor),
+       originalNetAmountMinor = Value(originalNetAmountMinor),
+       settlementMinor = Value(settlementMinor),
+       carryingValueMinor = Value(carryingValueMinor),
+       currencyCode = Value(currencyCode);
+  static Insertable<PurchaseReturnLine> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? lineNumber,
+    Expression<String>? returnLineId,
+    Expression<String>? sourcePurchaseLineId,
+    Expression<int>? productId,
+    Expression<String>? unitCode,
+    Expression<int>? conversionNumerator,
+    Expression<int>? conversionDenominator,
+    Expression<int>? quantityMilli,
+    Expression<int>? bonusQuantityMilli,
+    Expression<int>? baseQuantityMilli,
+    Expression<int>? originalUnitPriceMinor,
+    Expression<int>? originalDiscountMinor,
+    Expression<int>? originalNetAmountMinor,
+    Expression<int>? settlementMinor,
+    Expression<int>? carryingValueMinor,
+    Expression<String>? currencyCode,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (lineNumber != null) 'line_number': lineNumber,
+      if (returnLineId != null) 'return_line_id': returnLineId,
+      if (sourcePurchaseLineId != null)
+        'source_purchase_line_id': sourcePurchaseLineId,
+      if (productId != null) 'product_id': productId,
+      if (unitCode != null) 'unit_code': unitCode,
+      if (conversionNumerator != null)
+        'conversion_numerator': conversionNumerator,
+      if (conversionDenominator != null)
+        'conversion_denominator': conversionDenominator,
+      if (quantityMilli != null) 'quantity_milli': quantityMilli,
+      if (bonusQuantityMilli != null)
+        'bonus_quantity_milli': bonusQuantityMilli,
+      if (baseQuantityMilli != null) 'base_quantity_milli': baseQuantityMilli,
+      if (originalUnitPriceMinor != null)
+        'original_unit_price_minor': originalUnitPriceMinor,
+      if (originalDiscountMinor != null)
+        'original_discount_minor': originalDiscountMinor,
+      if (originalNetAmountMinor != null)
+        'original_net_amount_minor': originalNetAmountMinor,
+      if (settlementMinor != null) 'settlement_minor': settlementMinor,
+      if (carryingValueMinor != null)
+        'carrying_value_minor': carryingValueMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
+    });
+  }
+
+  PurchaseReturnLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? lineNumber,
+    Value<String>? returnLineId,
+    Value<String>? sourcePurchaseLineId,
+    Value<int>? productId,
+    Value<String>? unitCode,
+    Value<int>? conversionNumerator,
+    Value<int>? conversionDenominator,
+    Value<int>? quantityMilli,
+    Value<int>? bonusQuantityMilli,
+    Value<int>? baseQuantityMilli,
+    Value<int>? originalUnitPriceMinor,
+    Value<int>? originalDiscountMinor,
+    Value<int>? originalNetAmountMinor,
+    Value<int>? settlementMinor,
+    Value<int>? carryingValueMinor,
+    Value<String>? currencyCode,
+  }) {
+    return PurchaseReturnLinesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      lineNumber: lineNumber ?? this.lineNumber,
+      returnLineId: returnLineId ?? this.returnLineId,
+      sourcePurchaseLineId: sourcePurchaseLineId ?? this.sourcePurchaseLineId,
+      productId: productId ?? this.productId,
+      unitCode: unitCode ?? this.unitCode,
+      conversionNumerator: conversionNumerator ?? this.conversionNumerator,
+      conversionDenominator:
+          conversionDenominator ?? this.conversionDenominator,
+      quantityMilli: quantityMilli ?? this.quantityMilli,
+      bonusQuantityMilli: bonusQuantityMilli ?? this.bonusQuantityMilli,
+      baseQuantityMilli: baseQuantityMilli ?? this.baseQuantityMilli,
+      originalUnitPriceMinor:
+          originalUnitPriceMinor ?? this.originalUnitPriceMinor,
+      originalDiscountMinor:
+          originalDiscountMinor ?? this.originalDiscountMinor,
+      originalNetAmountMinor:
+          originalNetAmountMinor ?? this.originalNetAmountMinor,
+      settlementMinor: settlementMinor ?? this.settlementMinor,
+      carryingValueMinor: carryingValueMinor ?? this.carryingValueMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (lineNumber.present) {
+      map['line_number'] = Variable<int>(lineNumber.value);
+    }
+    if (returnLineId.present) {
+      map['return_line_id'] = Variable<String>(returnLineId.value);
+    }
+    if (sourcePurchaseLineId.present) {
+      map['source_purchase_line_id'] = Variable<String>(
+        sourcePurchaseLineId.value,
+      );
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (unitCode.present) {
+      map['unit_code'] = Variable<String>(unitCode.value);
+    }
+    if (conversionNumerator.present) {
+      map['conversion_numerator'] = Variable<int>(conversionNumerator.value);
+    }
+    if (conversionDenominator.present) {
+      map['conversion_denominator'] = Variable<int>(
+        conversionDenominator.value,
+      );
+    }
+    if (quantityMilli.present) {
+      map['quantity_milli'] = Variable<int>(quantityMilli.value);
+    }
+    if (bonusQuantityMilli.present) {
+      map['bonus_quantity_milli'] = Variable<int>(bonusQuantityMilli.value);
+    }
+    if (baseQuantityMilli.present) {
+      map['base_quantity_milli'] = Variable<int>(baseQuantityMilli.value);
+    }
+    if (originalUnitPriceMinor.present) {
+      map['original_unit_price_minor'] = Variable<int>(
+        originalUnitPriceMinor.value,
+      );
+    }
+    if (originalDiscountMinor.present) {
+      map['original_discount_minor'] = Variable<int>(
+        originalDiscountMinor.value,
+      );
+    }
+    if (originalNetAmountMinor.present) {
+      map['original_net_amount_minor'] = Variable<int>(
+        originalNetAmountMinor.value,
+      );
+    }
+    if (settlementMinor.present) {
+      map['settlement_minor'] = Variable<int>(settlementMinor.value);
+    }
+    if (carryingValueMinor.present) {
+      map['carrying_value_minor'] = Variable<int>(carryingValueMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseReturnLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('returnLineId: $returnLineId, ')
+          ..write('sourcePurchaseLineId: $sourcePurchaseLineId, ')
+          ..write('productId: $productId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('conversionNumerator: $conversionNumerator, ')
+          ..write('conversionDenominator: $conversionDenominator, ')
+          ..write('quantityMilli: $quantityMilli, ')
+          ..write('bonusQuantityMilli: $bonusQuantityMilli, ')
+          ..write('baseQuantityMilli: $baseQuantityMilli, ')
+          ..write('originalUnitPriceMinor: $originalUnitPriceMinor, ')
+          ..write('originalDiscountMinor: $originalDiscountMinor, ')
+          ..write('originalNetAmountMinor: $originalNetAmountMinor, ')
+          ..write('settlementMinor: $settlementMinor, ')
+          ..write('carryingValueMinor: $carryingValueMinor, ')
+          ..write('currencyCode: $currencyCode')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SaleReturnLinesTable extends SaleReturnLines
+    with TableInfo<$SaleReturnLinesTable, SaleReturnLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SaleReturnLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _lineNumberMeta = const VerificationMeta(
+    'lineNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lineNumber = GeneratedColumn<int>(
+    'line_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _returnLineIdMeta = const VerificationMeta(
+    'returnLineId',
+  );
+  @override
+  late final GeneratedColumn<String> returnLineId = GeneratedColumn<String>(
+    'return_line_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourceSaleLineIdMeta = const VerificationMeta(
+    'sourceSaleLineId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceSaleLineId = GeneratedColumn<String>(
+    'source_sale_line_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sale_lines (source_line_id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES catalog_products (id)',
+    ),
+  );
+  static const VerificationMeta _unitCodeMeta = const VerificationMeta(
+    'unitCode',
+  );
+  @override
+  late final GeneratedColumn<String> unitCode = GeneratedColumn<String>(
+    'unit_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversionNumeratorMeta =
+      const VerificationMeta('conversionNumerator');
+  @override
+  late final GeneratedColumn<int> conversionNumerator = GeneratedColumn<int>(
+    'conversion_numerator',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversionDenominatorMeta =
+      const VerificationMeta('conversionDenominator');
+  @override
+  late final GeneratedColumn<int> conversionDenominator = GeneratedColumn<int>(
+    'conversion_denominator',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMilliMeta = const VerificationMeta(
+    'quantityMilli',
+  );
+  @override
+  late final GeneratedColumn<int> quantityMilli = GeneratedColumn<int>(
+    'quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseQuantityMilliMeta = const VerificationMeta(
+    'baseQuantityMilli',
+  );
+  @override
+  late final GeneratedColumn<int> baseQuantityMilli = GeneratedColumn<int>(
+    'base_quantity_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalUnitPriceMinorMeta =
+      const VerificationMeta('originalUnitPriceMinor');
+  @override
+  late final GeneratedColumn<int> originalUnitPriceMinor = GeneratedColumn<int>(
+    'original_unit_price_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalDiscountMinorMeta =
+      const VerificationMeta('originalDiscountMinor');
+  @override
+  late final GeneratedColumn<int> originalDiscountMinor = GeneratedColumn<int>(
+    'original_discount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalNetAmountMinorMeta =
+      const VerificationMeta('originalNetAmountMinor');
+  @override
+  late final GeneratedColumn<int> originalNetAmountMinor = GeneratedColumn<int>(
+    'original_net_amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _settlementMinorMeta = const VerificationMeta(
+    'settlementMinor',
+  );
+  @override
+  late final GeneratedColumn<int> settlementMinor = GeneratedColumn<int>(
+    'settlement_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reversedCostMinorMeta = const VerificationMeta(
+    'reversedCostMinor',
+  );
+  @override
+  late final GeneratedColumn<int> reversedCostMinor = GeneratedColumn<int>(
+    'reversed_cost_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    lineNumber,
+    returnLineId,
+    sourceSaleLineId,
+    productId,
+    unitCode,
+    conversionNumerator,
+    conversionDenominator,
+    quantityMilli,
+    baseQuantityMilli,
+    originalUnitPriceMinor,
+    originalDiscountMinor,
+    originalNetAmountMinor,
+    settlementMinor,
+    reversedCostMinor,
+    currencyCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sale_return_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SaleReturnLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('line_number')) {
+      context.handle(
+        _lineNumberMeta,
+        lineNumber.isAcceptableOrUnknown(data['line_number']!, _lineNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNumberMeta);
+    }
+    if (data.containsKey('return_line_id')) {
+      context.handle(
+        _returnLineIdMeta,
+        returnLineId.isAcceptableOrUnknown(
+          data['return_line_id']!,
+          _returnLineIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_returnLineIdMeta);
+    }
+    if (data.containsKey('source_sale_line_id')) {
+      context.handle(
+        _sourceSaleLineIdMeta,
+        sourceSaleLineId.isAcceptableOrUnknown(
+          data['source_sale_line_id']!,
+          _sourceSaleLineIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceSaleLineIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('unit_code')) {
+      context.handle(
+        _unitCodeMeta,
+        unitCode.isAcceptableOrUnknown(data['unit_code']!, _unitCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCodeMeta);
+    }
+    if (data.containsKey('conversion_numerator')) {
+      context.handle(
+        _conversionNumeratorMeta,
+        conversionNumerator.isAcceptableOrUnknown(
+          data['conversion_numerator']!,
+          _conversionNumeratorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_conversionNumeratorMeta);
+    }
+    if (data.containsKey('conversion_denominator')) {
+      context.handle(
+        _conversionDenominatorMeta,
+        conversionDenominator.isAcceptableOrUnknown(
+          data['conversion_denominator']!,
+          _conversionDenominatorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_conversionDenominatorMeta);
+    }
+    if (data.containsKey('quantity_milli')) {
+      context.handle(
+        _quantityMilliMeta,
+        quantityMilli.isAcceptableOrUnknown(
+          data['quantity_milli']!,
+          _quantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMilliMeta);
+    }
+    if (data.containsKey('base_quantity_milli')) {
+      context.handle(
+        _baseQuantityMilliMeta,
+        baseQuantityMilli.isAcceptableOrUnknown(
+          data['base_quantity_milli']!,
+          _baseQuantityMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_baseQuantityMilliMeta);
+    }
+    if (data.containsKey('original_unit_price_minor')) {
+      context.handle(
+        _originalUnitPriceMinorMeta,
+        originalUnitPriceMinor.isAcceptableOrUnknown(
+          data['original_unit_price_minor']!,
+          _originalUnitPriceMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalUnitPriceMinorMeta);
+    }
+    if (data.containsKey('original_discount_minor')) {
+      context.handle(
+        _originalDiscountMinorMeta,
+        originalDiscountMinor.isAcceptableOrUnknown(
+          data['original_discount_minor']!,
+          _originalDiscountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalDiscountMinorMeta);
+    }
+    if (data.containsKey('original_net_amount_minor')) {
+      context.handle(
+        _originalNetAmountMinorMeta,
+        originalNetAmountMinor.isAcceptableOrUnknown(
+          data['original_net_amount_minor']!,
+          _originalNetAmountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalNetAmountMinorMeta);
+    }
+    if (data.containsKey('settlement_minor')) {
+      context.handle(
+        _settlementMinorMeta,
+        settlementMinor.isAcceptableOrUnknown(
+          data['settlement_minor']!,
+          _settlementMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_settlementMinorMeta);
+    }
+    if (data.containsKey('reversed_cost_minor')) {
+      context.handle(
+        _reversedCostMinorMeta,
+        reversedCostMinor.isAcceptableOrUnknown(
+          data['reversed_cost_minor']!,
+          _reversedCostMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reversedCostMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SaleReturnLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SaleReturnLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      lineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_number'],
+      )!,
+      returnLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}return_line_id'],
+      )!,
+      sourceSaleLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_sale_line_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      unitCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_code'],
+      )!,
+      conversionNumerator: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conversion_numerator'],
+      )!,
+      conversionDenominator: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conversion_denominator'],
+      )!,
+      quantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity_milli'],
+      )!,
+      baseQuantityMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_quantity_milli'],
+      )!,
+      originalUnitPriceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_unit_price_minor'],
+      )!,
+      originalDiscountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_discount_minor'],
+      )!,
+      originalNetAmountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_net_amount_minor'],
+      )!,
+      settlementMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}settlement_minor'],
+      )!,
+      reversedCostMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reversed_cost_minor'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+    );
+  }
+
+  @override
+  $SaleReturnLinesTable createAlias(String alias) {
+    return $SaleReturnLinesTable(attachedDatabase, alias);
+  }
+}
+
+class SaleReturnLine extends DataClass implements Insertable<SaleReturnLine> {
+  final int id;
+  final int documentId;
+  final int lineNumber;
+  final String returnLineId;
+  final String sourceSaleLineId;
+  final int productId;
+  final String unitCode;
+  final int conversionNumerator;
+  final int conversionDenominator;
+  final int quantityMilli;
+  final int baseQuantityMilli;
+  final int originalUnitPriceMinor;
+  final int originalDiscountMinor;
+  final int originalNetAmountMinor;
+  final int settlementMinor;
+  final int reversedCostMinor;
+  final String currencyCode;
+  const SaleReturnLine({
+    required this.id,
+    required this.documentId,
+    required this.lineNumber,
+    required this.returnLineId,
+    required this.sourceSaleLineId,
+    required this.productId,
+    required this.unitCode,
+    required this.conversionNumerator,
+    required this.conversionDenominator,
+    required this.quantityMilli,
+    required this.baseQuantityMilli,
+    required this.originalUnitPriceMinor,
+    required this.originalDiscountMinor,
+    required this.originalNetAmountMinor,
+    required this.settlementMinor,
+    required this.reversedCostMinor,
+    required this.currencyCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['line_number'] = Variable<int>(lineNumber);
+    map['return_line_id'] = Variable<String>(returnLineId);
+    map['source_sale_line_id'] = Variable<String>(sourceSaleLineId);
+    map['product_id'] = Variable<int>(productId);
+    map['unit_code'] = Variable<String>(unitCode);
+    map['conversion_numerator'] = Variable<int>(conversionNumerator);
+    map['conversion_denominator'] = Variable<int>(conversionDenominator);
+    map['quantity_milli'] = Variable<int>(quantityMilli);
+    map['base_quantity_milli'] = Variable<int>(baseQuantityMilli);
+    map['original_unit_price_minor'] = Variable<int>(originalUnitPriceMinor);
+    map['original_discount_minor'] = Variable<int>(originalDiscountMinor);
+    map['original_net_amount_minor'] = Variable<int>(originalNetAmountMinor);
+    map['settlement_minor'] = Variable<int>(settlementMinor);
+    map['reversed_cost_minor'] = Variable<int>(reversedCostMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
+    return map;
+  }
+
+  SaleReturnLinesCompanion toCompanion(bool nullToAbsent) {
+    return SaleReturnLinesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      lineNumber: Value(lineNumber),
+      returnLineId: Value(returnLineId),
+      sourceSaleLineId: Value(sourceSaleLineId),
+      productId: Value(productId),
+      unitCode: Value(unitCode),
+      conversionNumerator: Value(conversionNumerator),
+      conversionDenominator: Value(conversionDenominator),
+      quantityMilli: Value(quantityMilli),
+      baseQuantityMilli: Value(baseQuantityMilli),
+      originalUnitPriceMinor: Value(originalUnitPriceMinor),
+      originalDiscountMinor: Value(originalDiscountMinor),
+      originalNetAmountMinor: Value(originalNetAmountMinor),
+      settlementMinor: Value(settlementMinor),
+      reversedCostMinor: Value(reversedCostMinor),
+      currencyCode: Value(currencyCode),
+    );
+  }
+
+  factory SaleReturnLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SaleReturnLine(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      lineNumber: serializer.fromJson<int>(json['lineNumber']),
+      returnLineId: serializer.fromJson<String>(json['returnLineId']),
+      sourceSaleLineId: serializer.fromJson<String>(json['sourceSaleLineId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      unitCode: serializer.fromJson<String>(json['unitCode']),
+      conversionNumerator: serializer.fromJson<int>(
+        json['conversionNumerator'],
+      ),
+      conversionDenominator: serializer.fromJson<int>(
+        json['conversionDenominator'],
+      ),
+      quantityMilli: serializer.fromJson<int>(json['quantityMilli']),
+      baseQuantityMilli: serializer.fromJson<int>(json['baseQuantityMilli']),
+      originalUnitPriceMinor: serializer.fromJson<int>(
+        json['originalUnitPriceMinor'],
+      ),
+      originalDiscountMinor: serializer.fromJson<int>(
+        json['originalDiscountMinor'],
+      ),
+      originalNetAmountMinor: serializer.fromJson<int>(
+        json['originalNetAmountMinor'],
+      ),
+      settlementMinor: serializer.fromJson<int>(json['settlementMinor']),
+      reversedCostMinor: serializer.fromJson<int>(json['reversedCostMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'lineNumber': serializer.toJson<int>(lineNumber),
+      'returnLineId': serializer.toJson<String>(returnLineId),
+      'sourceSaleLineId': serializer.toJson<String>(sourceSaleLineId),
+      'productId': serializer.toJson<int>(productId),
+      'unitCode': serializer.toJson<String>(unitCode),
+      'conversionNumerator': serializer.toJson<int>(conversionNumerator),
+      'conversionDenominator': serializer.toJson<int>(conversionDenominator),
+      'quantityMilli': serializer.toJson<int>(quantityMilli),
+      'baseQuantityMilli': serializer.toJson<int>(baseQuantityMilli),
+      'originalUnitPriceMinor': serializer.toJson<int>(originalUnitPriceMinor),
+      'originalDiscountMinor': serializer.toJson<int>(originalDiscountMinor),
+      'originalNetAmountMinor': serializer.toJson<int>(originalNetAmountMinor),
+      'settlementMinor': serializer.toJson<int>(settlementMinor),
+      'reversedCostMinor': serializer.toJson<int>(reversedCostMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+    };
+  }
+
+  SaleReturnLine copyWith({
+    int? id,
+    int? documentId,
+    int? lineNumber,
+    String? returnLineId,
+    String? sourceSaleLineId,
+    int? productId,
+    String? unitCode,
+    int? conversionNumerator,
+    int? conversionDenominator,
+    int? quantityMilli,
+    int? baseQuantityMilli,
+    int? originalUnitPriceMinor,
+    int? originalDiscountMinor,
+    int? originalNetAmountMinor,
+    int? settlementMinor,
+    int? reversedCostMinor,
+    String? currencyCode,
+  }) => SaleReturnLine(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    lineNumber: lineNumber ?? this.lineNumber,
+    returnLineId: returnLineId ?? this.returnLineId,
+    sourceSaleLineId: sourceSaleLineId ?? this.sourceSaleLineId,
+    productId: productId ?? this.productId,
+    unitCode: unitCode ?? this.unitCode,
+    conversionNumerator: conversionNumerator ?? this.conversionNumerator,
+    conversionDenominator: conversionDenominator ?? this.conversionDenominator,
+    quantityMilli: quantityMilli ?? this.quantityMilli,
+    baseQuantityMilli: baseQuantityMilli ?? this.baseQuantityMilli,
+    originalUnitPriceMinor:
+        originalUnitPriceMinor ?? this.originalUnitPriceMinor,
+    originalDiscountMinor: originalDiscountMinor ?? this.originalDiscountMinor,
+    originalNetAmountMinor:
+        originalNetAmountMinor ?? this.originalNetAmountMinor,
+    settlementMinor: settlementMinor ?? this.settlementMinor,
+    reversedCostMinor: reversedCostMinor ?? this.reversedCostMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
+  );
+  SaleReturnLine copyWithCompanion(SaleReturnLinesCompanion data) {
+    return SaleReturnLine(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      lineNumber: data.lineNumber.present
+          ? data.lineNumber.value
+          : this.lineNumber,
+      returnLineId: data.returnLineId.present
+          ? data.returnLineId.value
+          : this.returnLineId,
+      sourceSaleLineId: data.sourceSaleLineId.present
+          ? data.sourceSaleLineId.value
+          : this.sourceSaleLineId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      unitCode: data.unitCode.present ? data.unitCode.value : this.unitCode,
+      conversionNumerator: data.conversionNumerator.present
+          ? data.conversionNumerator.value
+          : this.conversionNumerator,
+      conversionDenominator: data.conversionDenominator.present
+          ? data.conversionDenominator.value
+          : this.conversionDenominator,
+      quantityMilli: data.quantityMilli.present
+          ? data.quantityMilli.value
+          : this.quantityMilli,
+      baseQuantityMilli: data.baseQuantityMilli.present
+          ? data.baseQuantityMilli.value
+          : this.baseQuantityMilli,
+      originalUnitPriceMinor: data.originalUnitPriceMinor.present
+          ? data.originalUnitPriceMinor.value
+          : this.originalUnitPriceMinor,
+      originalDiscountMinor: data.originalDiscountMinor.present
+          ? data.originalDiscountMinor.value
+          : this.originalDiscountMinor,
+      originalNetAmountMinor: data.originalNetAmountMinor.present
+          ? data.originalNetAmountMinor.value
+          : this.originalNetAmountMinor,
+      settlementMinor: data.settlementMinor.present
+          ? data.settlementMinor.value
+          : this.settlementMinor,
+      reversedCostMinor: data.reversedCostMinor.present
+          ? data.reversedCostMinor.value
+          : this.reversedCostMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SaleReturnLine(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('returnLineId: $returnLineId, ')
+          ..write('sourceSaleLineId: $sourceSaleLineId, ')
+          ..write('productId: $productId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('conversionNumerator: $conversionNumerator, ')
+          ..write('conversionDenominator: $conversionDenominator, ')
+          ..write('quantityMilli: $quantityMilli, ')
+          ..write('baseQuantityMilli: $baseQuantityMilli, ')
+          ..write('originalUnitPriceMinor: $originalUnitPriceMinor, ')
+          ..write('originalDiscountMinor: $originalDiscountMinor, ')
+          ..write('originalNetAmountMinor: $originalNetAmountMinor, ')
+          ..write('settlementMinor: $settlementMinor, ')
+          ..write('reversedCostMinor: $reversedCostMinor, ')
+          ..write('currencyCode: $currencyCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    lineNumber,
+    returnLineId,
+    sourceSaleLineId,
+    productId,
+    unitCode,
+    conversionNumerator,
+    conversionDenominator,
+    quantityMilli,
+    baseQuantityMilli,
+    originalUnitPriceMinor,
+    originalDiscountMinor,
+    originalNetAmountMinor,
+    settlementMinor,
+    reversedCostMinor,
+    currencyCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SaleReturnLine &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.lineNumber == this.lineNumber &&
+          other.returnLineId == this.returnLineId &&
+          other.sourceSaleLineId == this.sourceSaleLineId &&
+          other.productId == this.productId &&
+          other.unitCode == this.unitCode &&
+          other.conversionNumerator == this.conversionNumerator &&
+          other.conversionDenominator == this.conversionDenominator &&
+          other.quantityMilli == this.quantityMilli &&
+          other.baseQuantityMilli == this.baseQuantityMilli &&
+          other.originalUnitPriceMinor == this.originalUnitPriceMinor &&
+          other.originalDiscountMinor == this.originalDiscountMinor &&
+          other.originalNetAmountMinor == this.originalNetAmountMinor &&
+          other.settlementMinor == this.settlementMinor &&
+          other.reversedCostMinor == this.reversedCostMinor &&
+          other.currencyCode == this.currencyCode);
+}
+
+class SaleReturnLinesCompanion extends UpdateCompanion<SaleReturnLine> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> lineNumber;
+  final Value<String> returnLineId;
+  final Value<String> sourceSaleLineId;
+  final Value<int> productId;
+  final Value<String> unitCode;
+  final Value<int> conversionNumerator;
+  final Value<int> conversionDenominator;
+  final Value<int> quantityMilli;
+  final Value<int> baseQuantityMilli;
+  final Value<int> originalUnitPriceMinor;
+  final Value<int> originalDiscountMinor;
+  final Value<int> originalNetAmountMinor;
+  final Value<int> settlementMinor;
+  final Value<int> reversedCostMinor;
+  final Value<String> currencyCode;
+  const SaleReturnLinesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.lineNumber = const Value.absent(),
+    this.returnLineId = const Value.absent(),
+    this.sourceSaleLineId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.unitCode = const Value.absent(),
+    this.conversionNumerator = const Value.absent(),
+    this.conversionDenominator = const Value.absent(),
+    this.quantityMilli = const Value.absent(),
+    this.baseQuantityMilli = const Value.absent(),
+    this.originalUnitPriceMinor = const Value.absent(),
+    this.originalDiscountMinor = const Value.absent(),
+    this.originalNetAmountMinor = const Value.absent(),
+    this.settlementMinor = const Value.absent(),
+    this.reversedCostMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+  });
+  SaleReturnLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int lineNumber,
+    required String returnLineId,
+    required String sourceSaleLineId,
+    required int productId,
+    required String unitCode,
+    required int conversionNumerator,
+    required int conversionDenominator,
+    required int quantityMilli,
+    required int baseQuantityMilli,
+    required int originalUnitPriceMinor,
+    required int originalDiscountMinor,
+    required int originalNetAmountMinor,
+    required int settlementMinor,
+    required int reversedCostMinor,
+    required String currencyCode,
+  }) : documentId = Value(documentId),
+       lineNumber = Value(lineNumber),
+       returnLineId = Value(returnLineId),
+       sourceSaleLineId = Value(sourceSaleLineId),
+       productId = Value(productId),
+       unitCode = Value(unitCode),
+       conversionNumerator = Value(conversionNumerator),
+       conversionDenominator = Value(conversionDenominator),
+       quantityMilli = Value(quantityMilli),
+       baseQuantityMilli = Value(baseQuantityMilli),
+       originalUnitPriceMinor = Value(originalUnitPriceMinor),
+       originalDiscountMinor = Value(originalDiscountMinor),
+       originalNetAmountMinor = Value(originalNetAmountMinor),
+       settlementMinor = Value(settlementMinor),
+       reversedCostMinor = Value(reversedCostMinor),
+       currencyCode = Value(currencyCode);
+  static Insertable<SaleReturnLine> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? lineNumber,
+    Expression<String>? returnLineId,
+    Expression<String>? sourceSaleLineId,
+    Expression<int>? productId,
+    Expression<String>? unitCode,
+    Expression<int>? conversionNumerator,
+    Expression<int>? conversionDenominator,
+    Expression<int>? quantityMilli,
+    Expression<int>? baseQuantityMilli,
+    Expression<int>? originalUnitPriceMinor,
+    Expression<int>? originalDiscountMinor,
+    Expression<int>? originalNetAmountMinor,
+    Expression<int>? settlementMinor,
+    Expression<int>? reversedCostMinor,
+    Expression<String>? currencyCode,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (lineNumber != null) 'line_number': lineNumber,
+      if (returnLineId != null) 'return_line_id': returnLineId,
+      if (sourceSaleLineId != null) 'source_sale_line_id': sourceSaleLineId,
+      if (productId != null) 'product_id': productId,
+      if (unitCode != null) 'unit_code': unitCode,
+      if (conversionNumerator != null)
+        'conversion_numerator': conversionNumerator,
+      if (conversionDenominator != null)
+        'conversion_denominator': conversionDenominator,
+      if (quantityMilli != null) 'quantity_milli': quantityMilli,
+      if (baseQuantityMilli != null) 'base_quantity_milli': baseQuantityMilli,
+      if (originalUnitPriceMinor != null)
+        'original_unit_price_minor': originalUnitPriceMinor,
+      if (originalDiscountMinor != null)
+        'original_discount_minor': originalDiscountMinor,
+      if (originalNetAmountMinor != null)
+        'original_net_amount_minor': originalNetAmountMinor,
+      if (settlementMinor != null) 'settlement_minor': settlementMinor,
+      if (reversedCostMinor != null) 'reversed_cost_minor': reversedCostMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
+    });
+  }
+
+  SaleReturnLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? lineNumber,
+    Value<String>? returnLineId,
+    Value<String>? sourceSaleLineId,
+    Value<int>? productId,
+    Value<String>? unitCode,
+    Value<int>? conversionNumerator,
+    Value<int>? conversionDenominator,
+    Value<int>? quantityMilli,
+    Value<int>? baseQuantityMilli,
+    Value<int>? originalUnitPriceMinor,
+    Value<int>? originalDiscountMinor,
+    Value<int>? originalNetAmountMinor,
+    Value<int>? settlementMinor,
+    Value<int>? reversedCostMinor,
+    Value<String>? currencyCode,
+  }) {
+    return SaleReturnLinesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      lineNumber: lineNumber ?? this.lineNumber,
+      returnLineId: returnLineId ?? this.returnLineId,
+      sourceSaleLineId: sourceSaleLineId ?? this.sourceSaleLineId,
+      productId: productId ?? this.productId,
+      unitCode: unitCode ?? this.unitCode,
+      conversionNumerator: conversionNumerator ?? this.conversionNumerator,
+      conversionDenominator:
+          conversionDenominator ?? this.conversionDenominator,
+      quantityMilli: quantityMilli ?? this.quantityMilli,
+      baseQuantityMilli: baseQuantityMilli ?? this.baseQuantityMilli,
+      originalUnitPriceMinor:
+          originalUnitPriceMinor ?? this.originalUnitPriceMinor,
+      originalDiscountMinor:
+          originalDiscountMinor ?? this.originalDiscountMinor,
+      originalNetAmountMinor:
+          originalNetAmountMinor ?? this.originalNetAmountMinor,
+      settlementMinor: settlementMinor ?? this.settlementMinor,
+      reversedCostMinor: reversedCostMinor ?? this.reversedCostMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (lineNumber.present) {
+      map['line_number'] = Variable<int>(lineNumber.value);
+    }
+    if (returnLineId.present) {
+      map['return_line_id'] = Variable<String>(returnLineId.value);
+    }
+    if (sourceSaleLineId.present) {
+      map['source_sale_line_id'] = Variable<String>(sourceSaleLineId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (unitCode.present) {
+      map['unit_code'] = Variable<String>(unitCode.value);
+    }
+    if (conversionNumerator.present) {
+      map['conversion_numerator'] = Variable<int>(conversionNumerator.value);
+    }
+    if (conversionDenominator.present) {
+      map['conversion_denominator'] = Variable<int>(
+        conversionDenominator.value,
+      );
+    }
+    if (quantityMilli.present) {
+      map['quantity_milli'] = Variable<int>(quantityMilli.value);
+    }
+    if (baseQuantityMilli.present) {
+      map['base_quantity_milli'] = Variable<int>(baseQuantityMilli.value);
+    }
+    if (originalUnitPriceMinor.present) {
+      map['original_unit_price_minor'] = Variable<int>(
+        originalUnitPriceMinor.value,
+      );
+    }
+    if (originalDiscountMinor.present) {
+      map['original_discount_minor'] = Variable<int>(
+        originalDiscountMinor.value,
+      );
+    }
+    if (originalNetAmountMinor.present) {
+      map['original_net_amount_minor'] = Variable<int>(
+        originalNetAmountMinor.value,
+      );
+    }
+    if (settlementMinor.present) {
+      map['settlement_minor'] = Variable<int>(settlementMinor.value);
+    }
+    if (reversedCostMinor.present) {
+      map['reversed_cost_minor'] = Variable<int>(reversedCostMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SaleReturnLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('lineNumber: $lineNumber, ')
+          ..write('returnLineId: $returnLineId, ')
+          ..write('sourceSaleLineId: $sourceSaleLineId, ')
+          ..write('productId: $productId, ')
+          ..write('unitCode: $unitCode, ')
+          ..write('conversionNumerator: $conversionNumerator, ')
+          ..write('conversionDenominator: $conversionDenominator, ')
+          ..write('quantityMilli: $quantityMilli, ')
+          ..write('baseQuantityMilli: $baseQuantityMilli, ')
+          ..write('originalUnitPriceMinor: $originalUnitPriceMinor, ')
+          ..write('originalDiscountMinor: $originalDiscountMinor, ')
+          ..write('originalNetAmountMinor: $originalNetAmountMinor, ')
+          ..write('settlementMinor: $settlementMinor, ')
+          ..write('reversedCostMinor: $reversedCostMinor, ')
+          ..write('currencyCode: $currencyCode')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $InventoryMovementsTable extends InventoryMovements
     with TableInfo<$InventoryMovementsTable, InventoryMovement> {
   @override
@@ -10652,6 +12775,33 @@ class $InventoryMovementsTable extends InventoryMovements
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES sale_lines (id)',
+    ),
+  );
+  static const VerificationMeta _purchaseReturnLineIdMeta =
+      const VerificationMeta('purchaseReturnLineId');
+  @override
+  late final GeneratedColumn<int> purchaseReturnLineId = GeneratedColumn<int>(
+    'purchase_return_line_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES purchase_return_lines (id)',
+    ),
+  );
+  static const VerificationMeta _saleReturnLineIdMeta = const VerificationMeta(
+    'saleReturnLineId',
+  );
+  @override
+  late final GeneratedColumn<int> saleReturnLineId = GeneratedColumn<int>(
+    'sale_return_line_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sale_return_lines (id)',
     ),
   );
   static const VerificationMeta _sourceLineIdMeta = const VerificationMeta(
@@ -10732,6 +12882,8 @@ class $InventoryMovementsTable extends InventoryMovements
     documentId,
     purchaseLineId,
     saleLineId,
+    purchaseReturnLineId,
+    saleReturnLineId,
     sourceLineId,
     productId,
     locationId,
@@ -10777,6 +12929,24 @@ class $InventoryMovementsTable extends InventoryMovements
         saleLineId.isAcceptableOrUnknown(
           data['sale_line_id']!,
           _saleLineIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('purchase_return_line_id')) {
+      context.handle(
+        _purchaseReturnLineIdMeta,
+        purchaseReturnLineId.isAcceptableOrUnknown(
+          data['purchase_return_line_id']!,
+          _purchaseReturnLineIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sale_return_line_id')) {
+      context.handle(
+        _saleReturnLineIdMeta,
+        saleReturnLineId.isAcceptableOrUnknown(
+          data['sale_return_line_id']!,
+          _saleReturnLineIdMeta,
         ),
       );
     }
@@ -10863,6 +13033,14 @@ class $InventoryMovementsTable extends InventoryMovements
         DriftSqlType.int,
         data['${effectivePrefix}sale_line_id'],
       ),
+      purchaseReturnLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_return_line_id'],
+      ),
+      saleReturnLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sale_return_line_id'],
+      ),
       sourceLineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_line_id'],
@@ -10902,6 +13080,8 @@ class InventoryMovement extends DataClass
   final int documentId;
   final int? purchaseLineId;
   final int? saleLineId;
+  final int? purchaseReturnLineId;
+  final int? saleReturnLineId;
   final String? sourceLineId;
   final int productId;
   final int locationId;
@@ -10913,6 +13093,8 @@ class InventoryMovement extends DataClass
     required this.documentId,
     this.purchaseLineId,
     this.saleLineId,
+    this.purchaseReturnLineId,
+    this.saleReturnLineId,
     this.sourceLineId,
     required this.productId,
     required this.locationId,
@@ -10930,6 +13112,12 @@ class InventoryMovement extends DataClass
     }
     if (!nullToAbsent || saleLineId != null) {
       map['sale_line_id'] = Variable<int>(saleLineId);
+    }
+    if (!nullToAbsent || purchaseReturnLineId != null) {
+      map['purchase_return_line_id'] = Variable<int>(purchaseReturnLineId);
+    }
+    if (!nullToAbsent || saleReturnLineId != null) {
+      map['sale_return_line_id'] = Variable<int>(saleReturnLineId);
     }
     if (!nullToAbsent || sourceLineId != null) {
       map['source_line_id'] = Variable<String>(sourceLineId);
@@ -10952,6 +13140,12 @@ class InventoryMovement extends DataClass
       saleLineId: saleLineId == null && nullToAbsent
           ? const Value.absent()
           : Value(saleLineId),
+      purchaseReturnLineId: purchaseReturnLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseReturnLineId),
+      saleReturnLineId: saleReturnLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saleReturnLineId),
       sourceLineId: sourceLineId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceLineId),
@@ -10973,6 +13167,10 @@ class InventoryMovement extends DataClass
       documentId: serializer.fromJson<int>(json['documentId']),
       purchaseLineId: serializer.fromJson<int?>(json['purchaseLineId']),
       saleLineId: serializer.fromJson<int?>(json['saleLineId']),
+      purchaseReturnLineId: serializer.fromJson<int?>(
+        json['purchaseReturnLineId'],
+      ),
+      saleReturnLineId: serializer.fromJson<int?>(json['saleReturnLineId']),
       sourceLineId: serializer.fromJson<String?>(json['sourceLineId']),
       productId: serializer.fromJson<int>(json['productId']),
       locationId: serializer.fromJson<int>(json['locationId']),
@@ -10991,6 +13189,8 @@ class InventoryMovement extends DataClass
       'documentId': serializer.toJson<int>(documentId),
       'purchaseLineId': serializer.toJson<int?>(purchaseLineId),
       'saleLineId': serializer.toJson<int?>(saleLineId),
+      'purchaseReturnLineId': serializer.toJson<int?>(purchaseReturnLineId),
+      'saleReturnLineId': serializer.toJson<int?>(saleReturnLineId),
       'sourceLineId': serializer.toJson<String?>(sourceLineId),
       'productId': serializer.toJson<int>(productId),
       'locationId': serializer.toJson<int>(locationId),
@@ -11007,6 +13207,8 @@ class InventoryMovement extends DataClass
     int? documentId,
     Value<int?> purchaseLineId = const Value.absent(),
     Value<int?> saleLineId = const Value.absent(),
+    Value<int?> purchaseReturnLineId = const Value.absent(),
+    Value<int?> saleReturnLineId = const Value.absent(),
     Value<String?> sourceLineId = const Value.absent(),
     int? productId,
     int? locationId,
@@ -11020,6 +13222,12 @@ class InventoryMovement extends DataClass
         ? purchaseLineId.value
         : this.purchaseLineId,
     saleLineId: saleLineId.present ? saleLineId.value : this.saleLineId,
+    purchaseReturnLineId: purchaseReturnLineId.present
+        ? purchaseReturnLineId.value
+        : this.purchaseReturnLineId,
+    saleReturnLineId: saleReturnLineId.present
+        ? saleReturnLineId.value
+        : this.saleReturnLineId,
     sourceLineId: sourceLineId.present ? sourceLineId.value : this.sourceLineId,
     productId: productId ?? this.productId,
     locationId: locationId ?? this.locationId,
@@ -11040,6 +13248,12 @@ class InventoryMovement extends DataClass
       saleLineId: data.saleLineId.present
           ? data.saleLineId.value
           : this.saleLineId,
+      purchaseReturnLineId: data.purchaseReturnLineId.present
+          ? data.purchaseReturnLineId.value
+          : this.purchaseReturnLineId,
+      saleReturnLineId: data.saleReturnLineId.present
+          ? data.saleReturnLineId.value
+          : this.saleReturnLineId,
       sourceLineId: data.sourceLineId.present
           ? data.sourceLineId.value
           : this.sourceLineId,
@@ -11066,6 +13280,8 @@ class InventoryMovement extends DataClass
           ..write('documentId: $documentId, ')
           ..write('purchaseLineId: $purchaseLineId, ')
           ..write('saleLineId: $saleLineId, ')
+          ..write('purchaseReturnLineId: $purchaseReturnLineId, ')
+          ..write('saleReturnLineId: $saleReturnLineId, ')
           ..write('sourceLineId: $sourceLineId, ')
           ..write('productId: $productId, ')
           ..write('locationId: $locationId, ')
@@ -11082,6 +13298,8 @@ class InventoryMovement extends DataClass
     documentId,
     purchaseLineId,
     saleLineId,
+    purchaseReturnLineId,
+    saleReturnLineId,
     sourceLineId,
     productId,
     locationId,
@@ -11097,6 +13315,8 @@ class InventoryMovement extends DataClass
           other.documentId == this.documentId &&
           other.purchaseLineId == this.purchaseLineId &&
           other.saleLineId == this.saleLineId &&
+          other.purchaseReturnLineId == this.purchaseReturnLineId &&
+          other.saleReturnLineId == this.saleReturnLineId &&
           other.sourceLineId == this.sourceLineId &&
           other.productId == this.productId &&
           other.locationId == this.locationId &&
@@ -11110,6 +13330,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
   final Value<int> documentId;
   final Value<int?> purchaseLineId;
   final Value<int?> saleLineId;
+  final Value<int?> purchaseReturnLineId;
+  final Value<int?> saleReturnLineId;
   final Value<String?> sourceLineId;
   final Value<int> productId;
   final Value<int> locationId;
@@ -11121,6 +13343,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     this.documentId = const Value.absent(),
     this.purchaseLineId = const Value.absent(),
     this.saleLineId = const Value.absent(),
+    this.purchaseReturnLineId = const Value.absent(),
+    this.saleReturnLineId = const Value.absent(),
     this.sourceLineId = const Value.absent(),
     this.productId = const Value.absent(),
     this.locationId = const Value.absent(),
@@ -11133,6 +13357,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     required int documentId,
     this.purchaseLineId = const Value.absent(),
     this.saleLineId = const Value.absent(),
+    this.purchaseReturnLineId = const Value.absent(),
+    this.saleReturnLineId = const Value.absent(),
     this.sourceLineId = const Value.absent(),
     required int productId,
     required int locationId,
@@ -11150,6 +13376,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     Expression<int>? documentId,
     Expression<int>? purchaseLineId,
     Expression<int>? saleLineId,
+    Expression<int>? purchaseReturnLineId,
+    Expression<int>? saleReturnLineId,
     Expression<String>? sourceLineId,
     Expression<int>? productId,
     Expression<int>? locationId,
@@ -11162,6 +13390,9 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
       if (documentId != null) 'document_id': documentId,
       if (purchaseLineId != null) 'purchase_line_id': purchaseLineId,
       if (saleLineId != null) 'sale_line_id': saleLineId,
+      if (purchaseReturnLineId != null)
+        'purchase_return_line_id': purchaseReturnLineId,
+      if (saleReturnLineId != null) 'sale_return_line_id': saleReturnLineId,
       if (sourceLineId != null) 'source_line_id': sourceLineId,
       if (productId != null) 'product_id': productId,
       if (locationId != null) 'location_id': locationId,
@@ -11178,6 +13409,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     Value<int>? documentId,
     Value<int?>? purchaseLineId,
     Value<int?>? saleLineId,
+    Value<int?>? purchaseReturnLineId,
+    Value<int?>? saleReturnLineId,
     Value<String?>? sourceLineId,
     Value<int>? productId,
     Value<int>? locationId,
@@ -11190,6 +13423,8 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
       documentId: documentId ?? this.documentId,
       purchaseLineId: purchaseLineId ?? this.purchaseLineId,
       saleLineId: saleLineId ?? this.saleLineId,
+      purchaseReturnLineId: purchaseReturnLineId ?? this.purchaseReturnLineId,
+      saleReturnLineId: saleReturnLineId ?? this.saleReturnLineId,
       sourceLineId: sourceLineId ?? this.sourceLineId,
       productId: productId ?? this.productId,
       locationId: locationId ?? this.locationId,
@@ -11214,6 +13449,14 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
     }
     if (saleLineId.present) {
       map['sale_line_id'] = Variable<int>(saleLineId.value);
+    }
+    if (purchaseReturnLineId.present) {
+      map['purchase_return_line_id'] = Variable<int>(
+        purchaseReturnLineId.value,
+      );
+    }
+    if (saleReturnLineId.present) {
+      map['sale_return_line_id'] = Variable<int>(saleReturnLineId.value);
     }
     if (sourceLineId.present) {
       map['source_line_id'] = Variable<String>(sourceLineId.value);
@@ -11245,12 +13488,336 @@ class InventoryMovementsCompanion extends UpdateCompanion<InventoryMovement> {
           ..write('documentId: $documentId, ')
           ..write('purchaseLineId: $purchaseLineId, ')
           ..write('saleLineId: $saleLineId, ')
+          ..write('purchaseReturnLineId: $purchaseReturnLineId, ')
+          ..write('saleReturnLineId: $saleReturnLineId, ')
           ..write('sourceLineId: $sourceLineId, ')
           ..write('productId: $productId, ')
           ..write('locationId: $locationId, ')
           ..write('quantityDeltaMilli: $quantityDeltaMilli, ')
           ..write('carryingValueDeltaMinor: $carryingValueDeltaMinor, ')
           ..write('createdAtEpoch: $createdAtEpoch')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DocumentLinksTable extends DocumentLinks
+    with TableInfo<$DocumentLinksTable, DocumentLink> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentLinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceDocumentIdMeta = const VerificationMeta(
+    'sourceDocumentId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceDocumentId = GeneratedColumn<int>(
+    'source_document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _relatedDocumentIdMeta = const VerificationMeta(
+    'relatedDocumentId',
+  );
+  @override
+  late final GeneratedColumn<int> relatedDocumentId = GeneratedColumn<int>(
+    'related_document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES financial_documents (id)',
+    ),
+  );
+  static const VerificationMeta _linkKindMeta = const VerificationMeta(
+    'linkKind',
+  );
+  @override
+  late final GeneratedColumn<String> linkKind = GeneratedColumn<String>(
+    'link_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sourceDocumentId,
+    relatedDocumentId,
+    linkKind,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'document_links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DocumentLink> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_document_id')) {
+      context.handle(
+        _sourceDocumentIdMeta,
+        sourceDocumentId.isAcceptableOrUnknown(
+          data['source_document_id']!,
+          _sourceDocumentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDocumentIdMeta);
+    }
+    if (data.containsKey('related_document_id')) {
+      context.handle(
+        _relatedDocumentIdMeta,
+        relatedDocumentId.isAcceptableOrUnknown(
+          data['related_document_id']!,
+          _relatedDocumentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_relatedDocumentIdMeta);
+    }
+    if (data.containsKey('link_kind')) {
+      context.handle(
+        _linkKindMeta,
+        linkKind.isAcceptableOrUnknown(data['link_kind']!, _linkKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_linkKindMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentLink map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentLink(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_document_id'],
+      )!,
+      relatedDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}related_document_id'],
+      )!,
+      linkKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link_kind'],
+      )!,
+    );
+  }
+
+  @override
+  $DocumentLinksTable createAlias(String alias) {
+    return $DocumentLinksTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentLink extends DataClass implements Insertable<DocumentLink> {
+  final int id;
+  final int sourceDocumentId;
+  final int relatedDocumentId;
+  final String linkKind;
+  const DocumentLink({
+    required this.id,
+    required this.sourceDocumentId,
+    required this.relatedDocumentId,
+    required this.linkKind,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source_document_id'] = Variable<int>(sourceDocumentId);
+    map['related_document_id'] = Variable<int>(relatedDocumentId);
+    map['link_kind'] = Variable<String>(linkKind);
+    return map;
+  }
+
+  DocumentLinksCompanion toCompanion(bool nullToAbsent) {
+    return DocumentLinksCompanion(
+      id: Value(id),
+      sourceDocumentId: Value(sourceDocumentId),
+      relatedDocumentId: Value(relatedDocumentId),
+      linkKind: Value(linkKind),
+    );
+  }
+
+  factory DocumentLink.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentLink(
+      id: serializer.fromJson<int>(json['id']),
+      sourceDocumentId: serializer.fromJson<int>(json['sourceDocumentId']),
+      relatedDocumentId: serializer.fromJson<int>(json['relatedDocumentId']),
+      linkKind: serializer.fromJson<String>(json['linkKind']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceDocumentId': serializer.toJson<int>(sourceDocumentId),
+      'relatedDocumentId': serializer.toJson<int>(relatedDocumentId),
+      'linkKind': serializer.toJson<String>(linkKind),
+    };
+  }
+
+  DocumentLink copyWith({
+    int? id,
+    int? sourceDocumentId,
+    int? relatedDocumentId,
+    String? linkKind,
+  }) => DocumentLink(
+    id: id ?? this.id,
+    sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
+    relatedDocumentId: relatedDocumentId ?? this.relatedDocumentId,
+    linkKind: linkKind ?? this.linkKind,
+  );
+  DocumentLink copyWithCompanion(DocumentLinksCompanion data) {
+    return DocumentLink(
+      id: data.id.present ? data.id.value : this.id,
+      sourceDocumentId: data.sourceDocumentId.present
+          ? data.sourceDocumentId.value
+          : this.sourceDocumentId,
+      relatedDocumentId: data.relatedDocumentId.present
+          ? data.relatedDocumentId.value
+          : this.relatedDocumentId,
+      linkKind: data.linkKind.present ? data.linkKind.value : this.linkKind,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentLink(')
+          ..write('id: $id, ')
+          ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('relatedDocumentId: $relatedDocumentId, ')
+          ..write('linkKind: $linkKind')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, sourceDocumentId, relatedDocumentId, linkKind);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentLink &&
+          other.id == this.id &&
+          other.sourceDocumentId == this.sourceDocumentId &&
+          other.relatedDocumentId == this.relatedDocumentId &&
+          other.linkKind == this.linkKind);
+}
+
+class DocumentLinksCompanion extends UpdateCompanion<DocumentLink> {
+  final Value<int> id;
+  final Value<int> sourceDocumentId;
+  final Value<int> relatedDocumentId;
+  final Value<String> linkKind;
+  const DocumentLinksCompanion({
+    this.id = const Value.absent(),
+    this.sourceDocumentId = const Value.absent(),
+    this.relatedDocumentId = const Value.absent(),
+    this.linkKind = const Value.absent(),
+  });
+  DocumentLinksCompanion.insert({
+    this.id = const Value.absent(),
+    required int sourceDocumentId,
+    required int relatedDocumentId,
+    required String linkKind,
+  }) : sourceDocumentId = Value(sourceDocumentId),
+       relatedDocumentId = Value(relatedDocumentId),
+       linkKind = Value(linkKind);
+  static Insertable<DocumentLink> custom({
+    Expression<int>? id,
+    Expression<int>? sourceDocumentId,
+    Expression<int>? relatedDocumentId,
+    Expression<String>? linkKind,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceDocumentId != null) 'source_document_id': sourceDocumentId,
+      if (relatedDocumentId != null) 'related_document_id': relatedDocumentId,
+      if (linkKind != null) 'link_kind': linkKind,
+    });
+  }
+
+  DocumentLinksCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sourceDocumentId,
+    Value<int>? relatedDocumentId,
+    Value<String>? linkKind,
+  }) {
+    return DocumentLinksCompanion(
+      id: id ?? this.id,
+      sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
+      relatedDocumentId: relatedDocumentId ?? this.relatedDocumentId,
+      linkKind: linkKind ?? this.linkKind,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceDocumentId.present) {
+      map['source_document_id'] = Variable<int>(sourceDocumentId.value);
+    }
+    if (relatedDocumentId.present) {
+      map['related_document_id'] = Variable<int>(relatedDocumentId.value);
+    }
+    if (linkKind.present) {
+      map['link_kind'] = Variable<String>(linkKind.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentLinksCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('relatedDocumentId: $relatedDocumentId, ')
+          ..write('linkKind: $linkKind')
           ..write(')'))
         .toString();
   }
@@ -13917,8 +16484,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FinancialDocumentsTable(this);
   late final $PurchaseLinesTable purchaseLines = $PurchaseLinesTable(this);
   late final $SaleLinesTable saleLines = $SaleLinesTable(this);
+  late final $PurchaseReturnLinesTable purchaseReturnLines =
+      $PurchaseReturnLinesTable(this);
+  late final $SaleReturnLinesTable saleReturnLines = $SaleReturnLinesTable(
+    this,
+  );
   late final $InventoryMovementsTable inventoryMovements =
       $InventoryMovementsTable(this);
+  late final $DocumentLinksTable documentLinks = $DocumentLinksTable(this);
   late final $SupplierEntriesTable supplierEntries = $SupplierEntriesTable(
     this,
   );
@@ -13977,6 +16550,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_inventory_movements_product_location',
     'CREATE INDEX idx_inventory_movements_product_location ON inventory_movements (product_id, location_id, id)',
   );
+  late final Index idxPurchaseReturnLinesSource = Index(
+    'idx_purchase_return_lines_source',
+    'CREATE INDEX idx_purchase_return_lines_source ON purchase_return_lines (source_purchase_line_id, id)',
+  );
+  late final Index idxSaleReturnLinesSource = Index(
+    'idx_sale_return_lines_source',
+    'CREATE INDEX idx_sale_return_lines_source ON sale_return_lines (source_sale_line_id, id)',
+  );
+  late final Index idxDocumentLinksSource = Index(
+    'idx_document_links_source',
+    'CREATE INDEX idx_document_links_source ON document_links (source_document_id, link_kind, id)',
+  );
   late final Index idxSupplierEntriesPartyHistory = Index(
     'idx_supplier_entries_party_history',
     'CREATE INDEX idx_supplier_entries_party_history ON supplier_entries (party_id, id)',
@@ -14014,7 +16599,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     financialDocuments,
     purchaseLines,
     saleLines,
+    purchaseReturnLines,
+    saleReturnLines,
     inventoryMovements,
+    documentLinks,
     supplierEntries,
     cashEntries,
     cashBalances,
@@ -14033,6 +16621,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxFinancialDocumentsCustomerHistory,
     idxPurchaseLinesProduct,
     idxInventoryMovementsProductLocation,
+    idxPurchaseReturnLinesSource,
+    idxSaleReturnLinesSource,
+    idxDocumentLinksSource,
     idxSupplierEntriesPartyHistory,
     idxCashEntriesCashboxHistory,
     idxSaleLinesProduct,
@@ -14211,6 +16802,50 @@ final class $$CatalogProductsTableReferences
     ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_saleLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $PurchaseReturnLinesTable,
+    List<PurchaseReturnLine>
+  >
+  _purchaseReturnLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.purchaseReturnLines,
+        aliasName: 'catalog_products__id__purchase_return_lines__product_id',
+      );
+
+  $$PurchaseReturnLinesTableProcessedTableManager get purchaseReturnLinesRefs {
+    final manager = $$PurchaseReturnLinesTableTableManager(
+      $_db,
+      $_db.purchaseReturnLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _purchaseReturnLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SaleReturnLinesTable, List<SaleReturnLine>>
+  _saleReturnLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.saleReturnLines,
+    aliasName: 'catalog_products__id__sale_return_lines__product_id',
+  );
+
+  $$SaleReturnLinesTableProcessedTableManager get saleReturnLinesRefs {
+    final manager = $$SaleReturnLinesTableTableManager(
+      $_db,
+      $_db.saleReturnLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _saleReturnLinesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -14462,6 +17097,56 @@ class $$CatalogProductsTableFilterComposer
           }) => $$SaleLinesTableFilterComposer(
             $db: $db,
             $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> purchaseReturnLinesRefs(
+    Expression<bool> Function($$PurchaseReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$PurchaseReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.purchaseReturnLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> saleReturnLinesRefs(
+    Expression<bool> Function($$SaleReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$SaleReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14778,6 +17463,57 @@ class $$CatalogProductsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> purchaseReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$PurchaseReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$PurchaseReturnLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.purchaseReturnLines,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchaseReturnLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.purchaseReturnLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> saleReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$SaleReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$SaleReturnLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> inventoryMovementsRefs<T extends Object>(
     Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
   ) {
@@ -14826,6 +17562,8 @@ class $$CatalogProductsTableTableManager
             bool priceListEntriesRefs,
             bool purchaseLinesRefs,
             bool saleLinesRefs,
+            bool purchaseReturnLinesRefs,
+            bool saleReturnLinesRefs,
             bool inventoryMovementsRefs,
           })
         > {
@@ -14903,6 +17641,8 @@ class $$CatalogProductsTableTableManager
                 priceListEntriesRefs = false,
                 purchaseLinesRefs = false,
                 saleLinesRefs = false,
+                purchaseReturnLinesRefs = false,
+                saleReturnLinesRefs = false,
                 inventoryMovementsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -14916,6 +17656,8 @@ class $$CatalogProductsTableTableManager
                     if (priceListEntriesRefs) db.priceListEntries,
                     if (purchaseLinesRefs) db.purchaseLines,
                     if (saleLinesRefs) db.saleLines,
+                    if (purchaseReturnLinesRefs) db.purchaseReturnLines,
+                    if (saleReturnLinesRefs) db.saleReturnLines,
                     if (inventoryMovementsRefs) db.inventoryMovements,
                   ],
                   addJoins: null,
@@ -15061,6 +17803,46 @@ class $$CatalogProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (purchaseReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogProduct,
+                          $CatalogProductsTable,
+                          PurchaseReturnLine,
+                          $PurchaseReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CatalogProductsTableReferences
+                              ._purchaseReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).purchaseReturnLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
+                      if (saleReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CatalogProduct,
+                          $CatalogProductsTable,
+                          SaleReturnLine,
+                          $SaleReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CatalogProductsTableReferences
+                              ._saleReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CatalogProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).saleReturnLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                       if (inventoryMovementsRefs)
                         await $_getPrefetchedDataByColumns<
                           CatalogProduct,
@@ -15109,6 +17891,8 @@ typedef $$CatalogProductsTableProcessedTableManager =
         bool priceListEntriesRefs,
         bool purchaseLinesRefs,
         bool saleLinesRefs,
+        bool purchaseReturnLinesRefs,
+        bool saleReturnLinesRefs,
         bool inventoryMovementsRefs,
       })
     >;
@@ -21414,6 +24198,51 @@ final class $$FinancialDocumentsTableReferences
     );
   }
 
+  static MultiTypedResultKey<
+    $PurchaseReturnLinesTable,
+    List<PurchaseReturnLine>
+  >
+  _purchaseReturnLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.purchaseReturnLines,
+        aliasName:
+            'financial_documents__id__purchase_return_lines__document_id',
+      );
+
+  $$PurchaseReturnLinesTableProcessedTableManager get purchaseReturnLinesRefs {
+    final manager = $$PurchaseReturnLinesTableTableManager(
+      $_db,
+      $_db.purchaseReturnLines,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _purchaseReturnLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SaleReturnLinesTable, List<SaleReturnLine>>
+  _saleReturnLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.saleReturnLines,
+    aliasName: 'financial_documents__id__sale_return_lines__document_id',
+  );
+
+  $$SaleReturnLinesTableProcessedTableManager get saleReturnLinesRefs {
+    final manager = $$SaleReturnLinesTableTableManager(
+      $_db,
+      $_db.saleReturnLines,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _saleReturnLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
   _inventoryMovementsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
@@ -21730,6 +24559,56 @@ class $$FinancialDocumentsTableFilterComposer
           }) => $$SaleLinesTableFilterComposer(
             $db: $db,
             $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> purchaseReturnLinesRefs(
+    Expression<bool> Function($$PurchaseReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$PurchaseReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.purchaseReturnLines,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> saleReturnLinesRefs(
+    Expression<bool> Function($$SaleReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$SaleReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -22267,6 +25146,57 @@ class $$FinancialDocumentsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> purchaseReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$PurchaseReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$PurchaseReturnLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.purchaseReturnLines,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchaseReturnLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.purchaseReturnLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> saleReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$SaleReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$SaleReturnLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> inventoryMovementsRefs<T extends Object>(
     Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
   ) {
@@ -22414,6 +25344,8 @@ class $$FinancialDocumentsTableTableManager
             bool locationId,
             bool purchaseLinesRefs,
             bool saleLinesRefs,
+            bool purchaseReturnLinesRefs,
+            bool saleReturnLinesRefs,
             bool inventoryMovementsRefs,
             bool supplierEntriesRefs,
             bool cashEntriesRefs,
@@ -22539,6 +25471,8 @@ class $$FinancialDocumentsTableTableManager
                 locationId = false,
                 purchaseLinesRefs = false,
                 saleLinesRefs = false,
+                purchaseReturnLinesRefs = false,
+                saleReturnLinesRefs = false,
                 inventoryMovementsRefs = false,
                 supplierEntriesRefs = false,
                 cashEntriesRefs = false,
@@ -22550,6 +25484,8 @@ class $$FinancialDocumentsTableTableManager
                   explicitlyWatchedTables: [
                     if (purchaseLinesRefs) db.purchaseLines,
                     if (saleLinesRefs) db.saleLines,
+                    if (purchaseReturnLinesRefs) db.purchaseReturnLines,
+                    if (saleReturnLinesRefs) db.saleReturnLines,
                     if (inventoryMovementsRefs) db.inventoryMovements,
                     if (supplierEntriesRefs) db.supplierEntries,
                     if (cashEntriesRefs) db.cashEntries,
@@ -22661,6 +25597,46 @@ class $$FinancialDocumentsTableTableManager
                                 table,
                                 p0,
                               ).saleLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
+                      if (purchaseReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          PurchaseReturnLine,
+                          $PurchaseReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._purchaseReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).purchaseReturnLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
+                      if (saleReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FinancialDocument,
+                          $FinancialDocumentsTable,
+                          SaleReturnLine,
+                          $SaleReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinancialDocumentsTableReferences
+                              ._saleReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinancialDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).saleReturnLinesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'document_id',
                           typedResults: items,
@@ -22792,6 +25768,8 @@ typedef $$FinancialDocumentsTableProcessedTableManager =
         bool locationId,
         bool purchaseLinesRefs,
         bool saleLinesRefs,
+        bool purchaseReturnLinesRefs,
+        bool saleReturnLinesRefs,
         bool inventoryMovementsRefs,
         bool supplierEntriesRefs,
         bool cashEntriesRefs,
@@ -22879,6 +25857,35 @@ final class $$PurchaseLinesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $PurchaseReturnLinesTable,
+    List<PurchaseReturnLine>
+  >
+  _purchaseReturnLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.purchaseReturnLines,
+        aliasName: 'purchase_lines__source_line_id__purchase_return_lines__source_purchase_line_id',
+      );
+
+  $$PurchaseReturnLinesTableProcessedTableManager get purchaseReturnLinesRefs {
+    final manager =
+        $$PurchaseReturnLinesTableTableManager(
+          $_db,
+          $_db.purchaseReturnLines,
+        ).filter(
+          (f) => f.sourcePurchaseLineId.sourceLineId.sqlEquals(
+            $_itemColumn<String>('source_line_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _purchaseReturnLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -23027,6 +26034,31 @@ class $$PurchaseLinesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> purchaseReturnLinesRefs(
+    Expression<bool> Function($$PurchaseReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$PurchaseReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceLineId,
+      referencedTable: $db.purchaseReturnLines,
+      getReferencedColumn: (t) => t.sourcePurchaseLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> inventoryMovementsRefs(
@@ -23303,6 +26335,32 @@ class $$PurchaseLinesTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> purchaseReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$PurchaseReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$PurchaseReturnLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sourceLineId,
+          referencedTable: $db.purchaseReturnLines,
+          getReferencedColumn: (t) => t.sourcePurchaseLineId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchaseReturnLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.purchaseReturnLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> inventoryMovementsRefs<T extends Object>(
     Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
   ) {
@@ -23346,6 +26404,7 @@ class $$PurchaseLinesTableTableManager
           PrefetchHooks Function({
             bool documentId,
             bool productId,
+            bool purchaseReturnLinesRefs,
             bool inventoryMovementsRefs,
           })
         > {
@@ -23444,11 +26503,13 @@ class $$PurchaseLinesTableTableManager
               ({
                 documentId = false,
                 productId = false,
+                purchaseReturnLinesRefs = false,
                 inventoryMovementsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (purchaseReturnLinesRefs) db.purchaseReturnLines,
                     if (inventoryMovementsRefs) db.inventoryMovements,
                   ],
                   addJoins:
@@ -23494,6 +26555,26 @@ class $$PurchaseLinesTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (purchaseReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PurchaseLine,
+                          $PurchaseLinesTable,
+                          PurchaseReturnLine,
+                          $PurchaseReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PurchaseLinesTableReferences
+                              ._purchaseReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PurchaseLinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).purchaseReturnLinesRefs,
+                          currentColumn: 'source_line_id',
+                          referencedColumn: 'source_purchase_line_id',
+                          typedResults: items,
+                        ),
                       if (inventoryMovementsRefs)
                         await $_getPrefetchedDataByColumns<
                           PurchaseLine,
@@ -23537,6 +26618,7 @@ typedef $$PurchaseLinesTableProcessedTableManager =
       PrefetchHooks Function({
         bool documentId,
         bool productId,
+        bool purchaseReturnLinesRefs,
         bool inventoryMovementsRefs,
       })
     >;
@@ -23639,6 +26721,29 @@ final class $$SaleLinesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$SaleReturnLinesTable, List<SaleReturnLine>>
+  _saleReturnLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.saleReturnLines,
+    aliasName:
+        'sale_lines__source_line_id__sale_return_lines__source_sale_line_id',
+  );
+
+  $$SaleReturnLinesTableProcessedTableManager get saleReturnLinesRefs {
+    final manager =
+        $$SaleReturnLinesTableTableManager($_db, $_db.saleReturnLines).filter(
+          (f) => f.sourceSaleLineId.sourceLineId.sqlEquals(
+            $_itemColumn<String>('source_line_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _saleReturnLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -23825,6 +26930,31 @@ class $$SaleLinesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> saleReturnLinesRefs(
+    Expression<bool> Function($$SaleReturnLinesTableFilterComposer f) f,
+  ) {
+    final $$SaleReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceLineId,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.sourceSaleLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> inventoryMovementsRefs(
@@ -24177,6 +27307,31 @@ class $$SaleLinesTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> saleReturnLinesRefs<T extends Object>(
+    Expression<T> Function($$SaleReturnLinesTableAnnotationComposer a) f,
+  ) {
+    final $$SaleReturnLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceLineId,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.sourceSaleLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> inventoryMovementsRefs<T extends Object>(
     Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
   ) {
@@ -24221,6 +27376,7 @@ class $$SaleLinesTableTableManager
             bool documentId,
             bool productId,
             bool priceListId,
+            bool saleReturnLinesRefs,
             bool inventoryMovementsRefs,
           })
         > {
@@ -24336,11 +27492,13 @@ class $$SaleLinesTableTableManager
                 documentId = false,
                 productId = false,
                 priceListId = false,
+                saleReturnLinesRefs = false,
                 inventoryMovementsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (saleReturnLinesRefs) db.saleReturnLines,
                     if (inventoryMovementsRefs) db.inventoryMovements,
                   ],
                   addJoins:
@@ -24397,6 +27555,26 @@ class $$SaleLinesTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (saleReturnLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SaleLine,
+                          $SaleLinesTable,
+                          SaleReturnLine,
+                          $SaleReturnLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SaleLinesTableReferences
+                              ._saleReturnLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SaleLinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).saleReturnLinesRefs,
+                          currentColumn: 'source_line_id',
+                          referencedColumn: 'source_sale_line_id',
+                          typedResults: items,
+                        ),
                       if (inventoryMovementsRefs)
                         await $_getPrefetchedDataByColumns<
                           SaleLine,
@@ -24441,6 +27619,1757 @@ typedef $$SaleLinesTableProcessedTableManager =
         bool documentId,
         bool productId,
         bool priceListId,
+        bool saleReturnLinesRefs,
+        bool inventoryMovementsRefs,
+      })
+    >;
+typedef $$PurchaseReturnLinesTableCreateCompanionBuilder =
+    PurchaseReturnLinesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int lineNumber,
+      required String returnLineId,
+      required String sourcePurchaseLineId,
+      required int productId,
+      required String unitCode,
+      required int conversionNumerator,
+      required int conversionDenominator,
+      required int quantityMilli,
+      required int bonusQuantityMilli,
+      required int baseQuantityMilli,
+      required int originalUnitPriceMinor,
+      required int originalDiscountMinor,
+      required int originalNetAmountMinor,
+      required int settlementMinor,
+      required int carryingValueMinor,
+      required String currencyCode,
+    });
+typedef $$PurchaseReturnLinesTableUpdateCompanionBuilder =
+    PurchaseReturnLinesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> lineNumber,
+      Value<String> returnLineId,
+      Value<String> sourcePurchaseLineId,
+      Value<int> productId,
+      Value<String> unitCode,
+      Value<int> conversionNumerator,
+      Value<int> conversionDenominator,
+      Value<int> quantityMilli,
+      Value<int> bonusQuantityMilli,
+      Value<int> baseQuantityMilli,
+      Value<int> originalUnitPriceMinor,
+      Value<int> originalDiscountMinor,
+      Value<int> originalNetAmountMinor,
+      Value<int> settlementMinor,
+      Value<int> carryingValueMinor,
+      Value<String> currencyCode,
+    });
+
+final class $$PurchaseReturnLinesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PurchaseReturnLinesTable,
+          PurchaseReturnLine
+        > {
+  $$PurchaseReturnLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'purchase_return_lines__document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PurchaseLinesTable _sourcePurchaseLineIdTable(_$AppDatabase db) =>
+      db.purchaseLines.createAlias(
+        'purchase_return_lines__source_purchase_line_id__purchase_lines__source_line_id',
+      );
+
+  $$PurchaseLinesTableProcessedTableManager get sourcePurchaseLineId {
+    final $_column = $_itemColumn<String>('source_purchase_line_id')!;
+
+    final manager = $$PurchaseLinesTableTableManager(
+      $_db,
+      $_db.purchaseLines,
+    ).filter((f) => f.sourceLineId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _sourcePurchaseLineIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogProductsTable _productIdTable(_$AppDatabase db) => db
+      .catalogProducts
+      .createAlias('purchase_return_lines__product_id__catalog_products__id');
+
+  $$CatalogProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$CatalogProductsTableTableManager(
+      $_db,
+      $_db.catalogProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName: 'purchase_return_lines__id__inventory_movements__purchase_return_line_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager =
+        $$InventoryMovementsTableTableManager(
+          $_db,
+          $_db.inventoryMovements,
+        ).filter(
+          (f) => f.purchaseReturnLineId.id.sqlEquals($_itemColumn<int>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PurchaseReturnLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $PurchaseReturnLinesTable> {
+  $$PurchaseReturnLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bonusQuantityMilli => $composableBuilder(
+    column: $table.bonusQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get carryingValueMinor => $composableBuilder(
+    column: $table.carryingValueMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseLinesTableFilterComposer get sourcePurchaseLineId {
+    final $$PurchaseLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePurchaseLineId,
+      referencedTable: $db.purchaseLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableFilterComposer get productId {
+    final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.purchaseReturnLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PurchaseReturnLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PurchaseReturnLinesTable> {
+  $$PurchaseReturnLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bonusQuantityMilli => $composableBuilder(
+    column: $table.bonusQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get carryingValueMinor => $composableBuilder(
+    column: $table.carryingValueMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseLinesTableOrderingComposer get sourcePurchaseLineId {
+    final $$PurchaseLinesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePurchaseLineId,
+      referencedTable: $db.purchaseLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseLinesTableOrderingComposer(
+            $db: $db,
+            $table: $db.purchaseLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableOrderingComposer get productId {
+    final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PurchaseReturnLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PurchaseReturnLinesTable> {
+  $$PurchaseReturnLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitCode =>
+      $composableBuilder(column: $table.unitCode, builder: (column) => column);
+
+  GeneratedColumn<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bonusQuantityMilli => $composableBuilder(
+    column: $table.bonusQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get carryingValueMinor => $composableBuilder(
+    column: $table.carryingValueMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$PurchaseLinesTableAnnotationComposer get sourcePurchaseLineId {
+    final $$PurchaseLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePurchaseLineId,
+      referencedTable: $db.purchaseLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.purchaseLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableAnnotationComposer get productId {
+    final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.purchaseReturnLineId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$PurchaseReturnLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PurchaseReturnLinesTable,
+          PurchaseReturnLine,
+          $$PurchaseReturnLinesTableFilterComposer,
+          $$PurchaseReturnLinesTableOrderingComposer,
+          $$PurchaseReturnLinesTableAnnotationComposer,
+          $$PurchaseReturnLinesTableCreateCompanionBuilder,
+          $$PurchaseReturnLinesTableUpdateCompanionBuilder,
+          (PurchaseReturnLine, $$PurchaseReturnLinesTableReferences),
+          PurchaseReturnLine,
+          PrefetchHooks Function({
+            bool documentId,
+            bool sourcePurchaseLineId,
+            bool productId,
+            bool inventoryMovementsRefs,
+          })
+        > {
+  $$PurchaseReturnLinesTableTableManager(
+    _$AppDatabase db,
+    $PurchaseReturnLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PurchaseReturnLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PurchaseReturnLinesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PurchaseReturnLinesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> lineNumber = const Value.absent(),
+                Value<String> returnLineId = const Value.absent(),
+                Value<String> sourcePurchaseLineId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> unitCode = const Value.absent(),
+                Value<int> conversionNumerator = const Value.absent(),
+                Value<int> conversionDenominator = const Value.absent(),
+                Value<int> quantityMilli = const Value.absent(),
+                Value<int> bonusQuantityMilli = const Value.absent(),
+                Value<int> baseQuantityMilli = const Value.absent(),
+                Value<int> originalUnitPriceMinor = const Value.absent(),
+                Value<int> originalDiscountMinor = const Value.absent(),
+                Value<int> originalNetAmountMinor = const Value.absent(),
+                Value<int> settlementMinor = const Value.absent(),
+                Value<int> carryingValueMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+              }) => PurchaseReturnLinesCompanion(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                returnLineId: returnLineId,
+                sourcePurchaseLineId: sourcePurchaseLineId,
+                productId: productId,
+                unitCode: unitCode,
+                conversionNumerator: conversionNumerator,
+                conversionDenominator: conversionDenominator,
+                quantityMilli: quantityMilli,
+                bonusQuantityMilli: bonusQuantityMilli,
+                baseQuantityMilli: baseQuantityMilli,
+                originalUnitPriceMinor: originalUnitPriceMinor,
+                originalDiscountMinor: originalDiscountMinor,
+                originalNetAmountMinor: originalNetAmountMinor,
+                settlementMinor: settlementMinor,
+                carryingValueMinor: carryingValueMinor,
+                currencyCode: currencyCode,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int lineNumber,
+                required String returnLineId,
+                required String sourcePurchaseLineId,
+                required int productId,
+                required String unitCode,
+                required int conversionNumerator,
+                required int conversionDenominator,
+                required int quantityMilli,
+                required int bonusQuantityMilli,
+                required int baseQuantityMilli,
+                required int originalUnitPriceMinor,
+                required int originalDiscountMinor,
+                required int originalNetAmountMinor,
+                required int settlementMinor,
+                required int carryingValueMinor,
+                required String currencyCode,
+              }) => PurchaseReturnLinesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                returnLineId: returnLineId,
+                sourcePurchaseLineId: sourcePurchaseLineId,
+                productId: productId,
+                unitCode: unitCode,
+                conversionNumerator: conversionNumerator,
+                conversionDenominator: conversionDenominator,
+                quantityMilli: quantityMilli,
+                bonusQuantityMilli: bonusQuantityMilli,
+                baseQuantityMilli: baseQuantityMilli,
+                originalUnitPriceMinor: originalUnitPriceMinor,
+                originalDiscountMinor: originalDiscountMinor,
+                originalNetAmountMinor: originalNetAmountMinor,
+                settlementMinor: settlementMinor,
+                carryingValueMinor: carryingValueMinor,
+                currencyCode: currencyCode,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PurchaseReturnLinesTable, PurchaseReturnLine>(
+                    table,
+                  ),
+                  $$PurchaseReturnLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                sourcePurchaseLineId = false,
+                productId = false,
+                inventoryMovementsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (inventoryMovementsRefs) db.inventoryMovements,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._documentIdTable(db),
+                            referencedColumn:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._documentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (sourcePurchaseLineId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourcePurchaseLineId,
+                            referencedTable:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._sourcePurchaseLineIdTable(db),
+                            referencedColumn:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._sourcePurchaseLineIdTable(db)
+                                    .sourceLineId,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._productIdTable(db),
+                            referencedColumn:
+                                $$PurchaseReturnLinesTableReferences
+                                    ._productIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PurchaseReturnLine,
+                          $PurchaseReturnLinesTable,
+                          InventoryMovement,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PurchaseReturnLinesTableReferences
+                              ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PurchaseReturnLinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'purchase_return_line_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PurchaseReturnLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PurchaseReturnLinesTable,
+      PurchaseReturnLine,
+      $$PurchaseReturnLinesTableFilterComposer,
+      $$PurchaseReturnLinesTableOrderingComposer,
+      $$PurchaseReturnLinesTableAnnotationComposer,
+      $$PurchaseReturnLinesTableCreateCompanionBuilder,
+      $$PurchaseReturnLinesTableUpdateCompanionBuilder,
+      (PurchaseReturnLine, $$PurchaseReturnLinesTableReferences),
+      PurchaseReturnLine,
+      PrefetchHooks Function({
+        bool documentId,
+        bool sourcePurchaseLineId,
+        bool productId,
+        bool inventoryMovementsRefs,
+      })
+    >;
+typedef $$SaleReturnLinesTableCreateCompanionBuilder =
+    SaleReturnLinesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int lineNumber,
+      required String returnLineId,
+      required String sourceSaleLineId,
+      required int productId,
+      required String unitCode,
+      required int conversionNumerator,
+      required int conversionDenominator,
+      required int quantityMilli,
+      required int baseQuantityMilli,
+      required int originalUnitPriceMinor,
+      required int originalDiscountMinor,
+      required int originalNetAmountMinor,
+      required int settlementMinor,
+      required int reversedCostMinor,
+      required String currencyCode,
+    });
+typedef $$SaleReturnLinesTableUpdateCompanionBuilder =
+    SaleReturnLinesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> lineNumber,
+      Value<String> returnLineId,
+      Value<String> sourceSaleLineId,
+      Value<int> productId,
+      Value<String> unitCode,
+      Value<int> conversionNumerator,
+      Value<int> conversionDenominator,
+      Value<int> quantityMilli,
+      Value<int> baseQuantityMilli,
+      Value<int> originalUnitPriceMinor,
+      Value<int> originalDiscountMinor,
+      Value<int> originalNetAmountMinor,
+      Value<int> settlementMinor,
+      Value<int> reversedCostMinor,
+      Value<String> currencyCode,
+    });
+
+final class $$SaleReturnLinesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $SaleReturnLinesTable, SaleReturnLine> {
+  $$SaleReturnLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _documentIdTable(_$AppDatabase db) => db
+      .financialDocuments
+      .createAlias('sale_return_lines__document_id__financial_documents__id');
+
+  $$FinancialDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SaleLinesTable _sourceSaleLineIdTable(_$AppDatabase db) =>
+      db.saleLines.createAlias(
+        'sale_return_lines__source_sale_line_id__sale_lines__source_line_id',
+      );
+
+  $$SaleLinesTableProcessedTableManager get sourceSaleLineId {
+    final $_column = $_itemColumn<String>('source_sale_line_id')!;
+
+    final manager = $$SaleLinesTableTableManager(
+      $_db,
+      $_db.saleLines,
+    ).filter((f) => f.sourceLineId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceSaleLineIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CatalogProductsTable _productIdTable(_$AppDatabase db) => db
+      .catalogProducts
+      .createAlias('sale_return_lines__product_id__catalog_products__id');
+
+  $$CatalogProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$CatalogProductsTableTableManager(
+      $_db,
+      $_db.catalogProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$InventoryMovementsTable, List<InventoryMovement>>
+  _inventoryMovementsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventoryMovements,
+        aliasName:
+            'sale_return_lines__id__inventory_movements__sale_return_line_id',
+      );
+
+  $$InventoryMovementsTableProcessedTableManager get inventoryMovementsRefs {
+    final manager = $$InventoryMovementsTableTableManager(
+      $_db,
+      $_db.inventoryMovements,
+    ).filter((f) => f.saleReturnLineId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventoryMovementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SaleReturnLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $SaleReturnLinesTable> {
+  $$SaleReturnLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reversedCostMinor => $composableBuilder(
+    column: $table.reversedCostMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get documentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SaleLinesTableFilterComposer get sourceSaleLineId {
+    final $$SaleLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceSaleLineId,
+      referencedTable: $db.saleLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableFilterComposer get productId {
+    final $$CatalogProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> inventoryMovementsRefs(
+    Expression<bool> Function($$InventoryMovementsTableFilterComposer f) f,
+  ) {
+    final $$InventoryMovementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventoryMovements,
+      getReferencedColumn: (t) => t.saleReturnLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventoryMovementsTableFilterComposer(
+            $db: $db,
+            $table: $db.inventoryMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SaleReturnLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SaleReturnLinesTable> {
+  $$SaleReturnLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitCode => $composableBuilder(
+    column: $table.unitCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reversedCostMinor => $composableBuilder(
+    column: $table.reversedCostMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get documentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SaleLinesTableOrderingComposer get sourceSaleLineId {
+    final $$SaleLinesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceSaleLineId,
+      referencedTable: $db.saleLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleLinesTableOrderingComposer(
+            $db: $db,
+            $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableOrderingComposer get productId {
+    final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SaleReturnLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SaleReturnLinesTable> {
+  $$SaleReturnLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNumber => $composableBuilder(
+    column: $table.lineNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get returnLineId => $composableBuilder(
+    column: $table.returnLineId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitCode =>
+      $composableBuilder(column: $table.unitCode, builder: (column) => column);
+
+  GeneratedColumn<int> get conversionNumerator => $composableBuilder(
+    column: $table.conversionNumerator,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get conversionDenominator => $composableBuilder(
+    column: $table.conversionDenominator,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quantityMilli => $composableBuilder(
+    column: $table.quantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseQuantityMilli => $composableBuilder(
+    column: $table.baseQuantityMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalUnitPriceMinor => $composableBuilder(
+    column: $table.originalUnitPriceMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalDiscountMinor => $composableBuilder(
+    column: $table.originalDiscountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get originalNetAmountMinor => $composableBuilder(
+    column: $table.originalNetAmountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get settlementMinor => $composableBuilder(
+    column: $table.settlementMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reversedCostMinor => $composableBuilder(
+    column: $table.reversedCostMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
+
+  $$FinancialDocumentsTableAnnotationComposer get documentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.documentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$SaleLinesTableAnnotationComposer get sourceSaleLineId {
+    final $$SaleLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceSaleLineId,
+      referencedTable: $db.saleLines,
+      getReferencedColumn: (t) => t.sourceLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CatalogProductsTableAnnotationComposer get productId {
+    final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.catalogProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatalogProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> inventoryMovementsRefs<T extends Object>(
+    Expression<T> Function($$InventoryMovementsTableAnnotationComposer a) f,
+  ) {
+    final $$InventoryMovementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventoryMovements,
+          getReferencedColumn: (t) => t.saleReturnLineId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventoryMovementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventoryMovements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$SaleReturnLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SaleReturnLinesTable,
+          SaleReturnLine,
+          $$SaleReturnLinesTableFilterComposer,
+          $$SaleReturnLinesTableOrderingComposer,
+          $$SaleReturnLinesTableAnnotationComposer,
+          $$SaleReturnLinesTableCreateCompanionBuilder,
+          $$SaleReturnLinesTableUpdateCompanionBuilder,
+          (SaleReturnLine, $$SaleReturnLinesTableReferences),
+          SaleReturnLine,
+          PrefetchHooks Function({
+            bool documentId,
+            bool sourceSaleLineId,
+            bool productId,
+            bool inventoryMovementsRefs,
+          })
+        > {
+  $$SaleReturnLinesTableTableManager(
+    _$AppDatabase db,
+    $SaleReturnLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SaleReturnLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SaleReturnLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SaleReturnLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> lineNumber = const Value.absent(),
+                Value<String> returnLineId = const Value.absent(),
+                Value<String> sourceSaleLineId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> unitCode = const Value.absent(),
+                Value<int> conversionNumerator = const Value.absent(),
+                Value<int> conversionDenominator = const Value.absent(),
+                Value<int> quantityMilli = const Value.absent(),
+                Value<int> baseQuantityMilli = const Value.absent(),
+                Value<int> originalUnitPriceMinor = const Value.absent(),
+                Value<int> originalDiscountMinor = const Value.absent(),
+                Value<int> originalNetAmountMinor = const Value.absent(),
+                Value<int> settlementMinor = const Value.absent(),
+                Value<int> reversedCostMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+              }) => SaleReturnLinesCompanion(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                returnLineId: returnLineId,
+                sourceSaleLineId: sourceSaleLineId,
+                productId: productId,
+                unitCode: unitCode,
+                conversionNumerator: conversionNumerator,
+                conversionDenominator: conversionDenominator,
+                quantityMilli: quantityMilli,
+                baseQuantityMilli: baseQuantityMilli,
+                originalUnitPriceMinor: originalUnitPriceMinor,
+                originalDiscountMinor: originalDiscountMinor,
+                originalNetAmountMinor: originalNetAmountMinor,
+                settlementMinor: settlementMinor,
+                reversedCostMinor: reversedCostMinor,
+                currencyCode: currencyCode,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int lineNumber,
+                required String returnLineId,
+                required String sourceSaleLineId,
+                required int productId,
+                required String unitCode,
+                required int conversionNumerator,
+                required int conversionDenominator,
+                required int quantityMilli,
+                required int baseQuantityMilli,
+                required int originalUnitPriceMinor,
+                required int originalDiscountMinor,
+                required int originalNetAmountMinor,
+                required int settlementMinor,
+                required int reversedCostMinor,
+                required String currencyCode,
+              }) => SaleReturnLinesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                lineNumber: lineNumber,
+                returnLineId: returnLineId,
+                sourceSaleLineId: sourceSaleLineId,
+                productId: productId,
+                unitCode: unitCode,
+                conversionNumerator: conversionNumerator,
+                conversionDenominator: conversionDenominator,
+                quantityMilli: quantityMilli,
+                baseQuantityMilli: baseQuantityMilli,
+                originalUnitPriceMinor: originalUnitPriceMinor,
+                originalDiscountMinor: originalDiscountMinor,
+                originalNetAmountMinor: originalNetAmountMinor,
+                settlementMinor: settlementMinor,
+                reversedCostMinor: reversedCostMinor,
+                currencyCode: currencyCode,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SaleReturnLinesTable, SaleReturnLine>(table),
+                  $$SaleReturnLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                sourceSaleLineId = false,
+                productId = false,
+                inventoryMovementsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (inventoryMovementsRefs) db.inventoryMovements,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$SaleReturnLinesTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$SaleReturnLinesTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (sourceSaleLineId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceSaleLineId,
+                            referencedTable: $$SaleReturnLinesTableReferences
+                                ._sourceSaleLineIdTable(db),
+                            referencedColumn: $$SaleReturnLinesTableReferences
+                                ._sourceSaleLineIdTable(db)
+                                .sourceLineId,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$SaleReturnLinesTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$SaleReturnLinesTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (inventoryMovementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SaleReturnLine,
+                          $SaleReturnLinesTable,
+                          InventoryMovement,
+                          $InventoryMovementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SaleReturnLinesTableReferences
+                              ._inventoryMovementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SaleReturnLinesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventoryMovementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sale_return_line_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SaleReturnLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SaleReturnLinesTable,
+      SaleReturnLine,
+      $$SaleReturnLinesTableFilterComposer,
+      $$SaleReturnLinesTableOrderingComposer,
+      $$SaleReturnLinesTableAnnotationComposer,
+      $$SaleReturnLinesTableCreateCompanionBuilder,
+      $$SaleReturnLinesTableUpdateCompanionBuilder,
+      (SaleReturnLine, $$SaleReturnLinesTableReferences),
+      SaleReturnLine,
+      PrefetchHooks Function({
+        bool documentId,
+        bool sourceSaleLineId,
+        bool productId,
         bool inventoryMovementsRefs,
       })
     >;
@@ -24450,6 +29379,8 @@ typedef $$InventoryMovementsTableCreateCompanionBuilder =
       required int documentId,
       Value<int?> purchaseLineId,
       Value<int?> saleLineId,
+      Value<int?> purchaseReturnLineId,
+      Value<int?> saleReturnLineId,
       Value<String?> sourceLineId,
       required int productId,
       required int locationId,
@@ -24463,6 +29394,8 @@ typedef $$InventoryMovementsTableUpdateCompanionBuilder =
       Value<int> documentId,
       Value<int?> purchaseLineId,
       Value<int?> saleLineId,
+      Value<int?> purchaseReturnLineId,
+      Value<int?> saleReturnLineId,
       Value<String?> sourceLineId,
       Value<int> productId,
       Value<int> locationId,
@@ -24531,6 +29464,47 @@ final class $$InventoryMovementsTableReferences
       $_db.saleLines,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_saleLineIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PurchaseReturnLinesTable _purchaseReturnLineIdTable(
+    _$AppDatabase db,
+  ) => db.purchaseReturnLines.createAlias(
+    'inventory_movements__purchase_return_line_id__purchase_return_lines__id',
+  );
+
+  $$PurchaseReturnLinesTableProcessedTableManager? get purchaseReturnLineId {
+    final $_column = $_itemColumn<int>('purchase_return_line_id');
+    if ($_column == null) return null;
+    final manager = $$PurchaseReturnLinesTableTableManager(
+      $_db,
+      $_db.purchaseReturnLines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _purchaseReturnLineIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SaleReturnLinesTable _saleReturnLineIdTable(_$AppDatabase db) =>
+      db.saleReturnLines.createAlias(
+        'inventory_movements__sale_return_line_id__sale_return_lines__id',
+      );
+
+  $$SaleReturnLinesTableProcessedTableManager? get saleReturnLineId {
+    final $_column = $_itemColumn<int>('sale_return_line_id');
+    if ($_column == null) return null;
+    final manager = $$SaleReturnLinesTableTableManager(
+      $_db,
+      $_db.saleReturnLines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_saleReturnLineIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -24669,6 +29643,52 @@ class $$InventoryMovementsTableFilterComposer
           }) => $$SaleLinesTableFilterComposer(
             $db: $db,
             $table: $db.saleLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseReturnLinesTableFilterComposer get purchaseReturnLineId {
+    final $$PurchaseReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseReturnLineId,
+      referencedTable: $db.purchaseReturnLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SaleReturnLinesTableFilterComposer get saleReturnLineId {
+    final $$SaleReturnLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.saleReturnLineId,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -24829,6 +29849,53 @@ class $$InventoryMovementsTableOrderingComposer
     return composer;
   }
 
+  $$PurchaseReturnLinesTableOrderingComposer get purchaseReturnLineId {
+    final $$PurchaseReturnLinesTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.purchaseReturnLineId,
+          referencedTable: $db.purchaseReturnLines,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchaseReturnLinesTableOrderingComposer(
+                $db: $db,
+                $table: $db.purchaseReturnLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$SaleReturnLinesTableOrderingComposer get saleReturnLineId {
+    final $$SaleReturnLinesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.saleReturnLineId,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableOrderingComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$CatalogProductsTableOrderingComposer get productId {
     final $$CatalogProductsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -24979,6 +30046,53 @@ class $$InventoryMovementsTableAnnotationComposer
     return composer;
   }
 
+  $$PurchaseReturnLinesTableAnnotationComposer get purchaseReturnLineId {
+    final $$PurchaseReturnLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.purchaseReturnLineId,
+          referencedTable: $db.purchaseReturnLines,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PurchaseReturnLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.purchaseReturnLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$SaleReturnLinesTableAnnotationComposer get saleReturnLineId {
+    final $$SaleReturnLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.saleReturnLineId,
+      referencedTable: $db.saleReturnLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SaleReturnLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.saleReturnLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$CatalogProductsTableAnnotationComposer get productId {
     final $$CatalogProductsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -25044,6 +30158,8 @@ class $$InventoryMovementsTableTableManager
             bool documentId,
             bool purchaseLineId,
             bool saleLineId,
+            bool purchaseReturnLineId,
+            bool saleReturnLineId,
             bool productId,
             bool locationId,
           })
@@ -25070,6 +30186,8 @@ class $$InventoryMovementsTableTableManager
                 Value<int> documentId = const Value.absent(),
                 Value<int?> purchaseLineId = const Value.absent(),
                 Value<int?> saleLineId = const Value.absent(),
+                Value<int?> purchaseReturnLineId = const Value.absent(),
+                Value<int?> saleReturnLineId = const Value.absent(),
                 Value<String?> sourceLineId = const Value.absent(),
                 Value<int> productId = const Value.absent(),
                 Value<int> locationId = const Value.absent(),
@@ -25081,6 +30199,8 @@ class $$InventoryMovementsTableTableManager
                 documentId: documentId,
                 purchaseLineId: purchaseLineId,
                 saleLineId: saleLineId,
+                purchaseReturnLineId: purchaseReturnLineId,
+                saleReturnLineId: saleReturnLineId,
                 sourceLineId: sourceLineId,
                 productId: productId,
                 locationId: locationId,
@@ -25094,6 +30214,8 @@ class $$InventoryMovementsTableTableManager
                 required int documentId,
                 Value<int?> purchaseLineId = const Value.absent(),
                 Value<int?> saleLineId = const Value.absent(),
+                Value<int?> purchaseReturnLineId = const Value.absent(),
+                Value<int?> saleReturnLineId = const Value.absent(),
                 Value<String?> sourceLineId = const Value.absent(),
                 required int productId,
                 required int locationId,
@@ -25105,6 +30227,8 @@ class $$InventoryMovementsTableTableManager
                 documentId: documentId,
                 purchaseLineId: purchaseLineId,
                 saleLineId: saleLineId,
+                purchaseReturnLineId: purchaseReturnLineId,
+                saleReturnLineId: saleReturnLineId,
                 sourceLineId: sourceLineId,
                 productId: productId,
                 locationId: locationId,
@@ -25127,6 +30251,8 @@ class $$InventoryMovementsTableTableManager
                 documentId = false,
                 purchaseLineId = false,
                 saleLineId = false,
+                purchaseReturnLineId = false,
+                saleReturnLineId = false,
                 productId = false,
                 locationId = false,
               }) {
@@ -25185,6 +30311,30 @@ class $$InventoryMovementsTableTableManager
                                     .id,
                           ) as T;
                         }
+                        if (purchaseReturnLineId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.purchaseReturnLineId,
+                            referencedTable: $$InventoryMovementsTableReferences
+                                ._purchaseReturnLineIdTable(db),
+                            referencedColumn:
+                                $$InventoryMovementsTableReferences
+                                    ._purchaseReturnLineIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (saleReturnLineId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.saleReturnLineId,
+                            referencedTable: $$InventoryMovementsTableReferences
+                                ._saleReturnLineIdTable(db),
+                            referencedColumn:
+                                $$InventoryMovementsTableReferences
+                                    ._saleReturnLineIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
                         if (productId) {
                           state = state.withJoin(
                             currentTable: table,
@@ -25237,9 +30387,399 @@ typedef $$InventoryMovementsTableProcessedTableManager =
         bool documentId,
         bool purchaseLineId,
         bool saleLineId,
+        bool purchaseReturnLineId,
+        bool saleReturnLineId,
         bool productId,
         bool locationId,
       })
+    >;
+typedef $$DocumentLinksTableCreateCompanionBuilder =
+    DocumentLinksCompanion Function({
+      Value<int> id,
+      required int sourceDocumentId,
+      required int relatedDocumentId,
+      required String linkKind,
+    });
+typedef $$DocumentLinksTableUpdateCompanionBuilder =
+    DocumentLinksCompanion Function({
+      Value<int> id,
+      Value<int> sourceDocumentId,
+      Value<int> relatedDocumentId,
+      Value<String> linkKind,
+    });
+
+final class $$DocumentLinksTableReferences
+    extends BaseReferences<_$AppDatabase, $DocumentLinksTable, DocumentLink> {
+  $$DocumentLinksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinancialDocumentsTable _sourceDocumentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'document_links__source_document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get sourceDocumentId {
+    final $_column = $_itemColumn<int>('source_document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceDocumentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinancialDocumentsTable _relatedDocumentIdTable(_$AppDatabase db) =>
+      db.financialDocuments.createAlias(
+        'document_links__related_document_id__financial_documents__id',
+      );
+
+  $$FinancialDocumentsTableProcessedTableManager get relatedDocumentId {
+    final $_column = $_itemColumn<int>('related_document_id')!;
+
+    final manager = $$FinancialDocumentsTableTableManager(
+      $_db,
+      $_db.financialDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_relatedDocumentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DocumentLinksTableFilterComposer
+    extends Composer<_$AppDatabase, $DocumentLinksTable> {
+  $$DocumentLinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linkKind => $composableBuilder(
+    column: $table.linkKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinancialDocumentsTableFilterComposer get sourceDocumentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableFilterComposer get relatedDocumentId {
+    final $$FinancialDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.relatedDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentLinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $DocumentLinksTable> {
+  $$DocumentLinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get linkKind => $composableBuilder(
+    column: $table.linkKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinancialDocumentsTableOrderingComposer get sourceDocumentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableOrderingComposer get relatedDocumentId {
+    final $$FinancialDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.relatedDocumentId,
+      referencedTable: $db.financialDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancialDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financialDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentLinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DocumentLinksTable> {
+  $$DocumentLinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get linkKind =>
+      $composableBuilder(column: $table.linkKind, builder: (column) => column);
+
+  $$FinancialDocumentsTableAnnotationComposer get sourceDocumentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sourceDocumentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$FinancialDocumentsTableAnnotationComposer get relatedDocumentId {
+    final $$FinancialDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.relatedDocumentId,
+          referencedTable: $db.financialDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinancialDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financialDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$DocumentLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DocumentLinksTable,
+          DocumentLink,
+          $$DocumentLinksTableFilterComposer,
+          $$DocumentLinksTableOrderingComposer,
+          $$DocumentLinksTableAnnotationComposer,
+          $$DocumentLinksTableCreateCompanionBuilder,
+          $$DocumentLinksTableUpdateCompanionBuilder,
+          (DocumentLink, $$DocumentLinksTableReferences),
+          DocumentLink,
+          PrefetchHooks Function({
+            bool sourceDocumentId,
+            bool relatedDocumentId,
+          })
+        > {
+  $$DocumentLinksTableTableManager(_$AppDatabase db, $DocumentLinksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentLinksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentLinksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentLinksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sourceDocumentId = const Value.absent(),
+                Value<int> relatedDocumentId = const Value.absent(),
+                Value<String> linkKind = const Value.absent(),
+              }) => DocumentLinksCompanion(
+                id: id,
+                sourceDocumentId: sourceDocumentId,
+                relatedDocumentId: relatedDocumentId,
+                linkKind: linkKind,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sourceDocumentId,
+                required int relatedDocumentId,
+                required String linkKind,
+              }) => DocumentLinksCompanion.insert(
+                id: id,
+                sourceDocumentId: sourceDocumentId,
+                relatedDocumentId: relatedDocumentId,
+                linkKind: linkKind,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentLinksTable, DocumentLink>(table),
+                  $$DocumentLinksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({sourceDocumentId = false, relatedDocumentId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sourceDocumentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceDocumentId,
+                            referencedTable: $$DocumentLinksTableReferences
+                                ._sourceDocumentIdTable(db),
+                            referencedColumn: $$DocumentLinksTableReferences
+                                ._sourceDocumentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (relatedDocumentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.relatedDocumentId,
+                            referencedTable: $$DocumentLinksTableReferences
+                                ._relatedDocumentIdTable(db),
+                            referencedColumn: $$DocumentLinksTableReferences
+                                ._relatedDocumentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$DocumentLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DocumentLinksTable,
+      DocumentLink,
+      $$DocumentLinksTableFilterComposer,
+      $$DocumentLinksTableOrderingComposer,
+      $$DocumentLinksTableAnnotationComposer,
+      $$DocumentLinksTableCreateCompanionBuilder,
+      $$DocumentLinksTableUpdateCompanionBuilder,
+      (DocumentLink, $$DocumentLinksTableReferences),
+      DocumentLink,
+      PrefetchHooks Function({bool sourceDocumentId, bool relatedDocumentId})
     >;
 typedef $$SupplierEntriesTableCreateCompanionBuilder =
     SupplierEntriesCompanion Function({
@@ -27589,8 +33129,14 @@ class $AppDatabaseManager {
       $$PurchaseLinesTableTableManager(_db, _db.purchaseLines);
   $$SaleLinesTableTableManager get saleLines =>
       $$SaleLinesTableTableManager(_db, _db.saleLines);
+  $$PurchaseReturnLinesTableTableManager get purchaseReturnLines =>
+      $$PurchaseReturnLinesTableTableManager(_db, _db.purchaseReturnLines);
+  $$SaleReturnLinesTableTableManager get saleReturnLines =>
+      $$SaleReturnLinesTableTableManager(_db, _db.saleReturnLines);
   $$InventoryMovementsTableTableManager get inventoryMovements =>
       $$InventoryMovementsTableTableManager(_db, _db.inventoryMovements);
+  $$DocumentLinksTableTableManager get documentLinks =>
+      $$DocumentLinksTableTableManager(_db, _db.documentLinks);
   $$SupplierEntriesTableTableManager get supplierEntries =>
       $$SupplierEntriesTableTableManager(_db, _db.supplierEntries);
   $$CashEntriesTableTableManager get cashEntries =>

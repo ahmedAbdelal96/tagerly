@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.4 sales and customer collection slice completed; later financial slices remain sequenced and gated.
+**Status:** Phase 3.5 source-linked returns and safe-correction boundary completed; later financial slices remain sequenced and gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -52,6 +52,18 @@ account-level customer collections and bounded picker/history/statement reads.
 Returns, later rebates, opening-balance offsets, expenses, full reports,
 corrections and release acceptance remain gated.
 
+## 1.5 Phase 3.5 completion boundary
+
+Phase 3.5 implements backend-only multi-line purchase and sales returns with
+repeated products, full/partial quantities, automatic source prices and
+discounts, return-all read candidates, exact conversions, source links,
+atomic cash/party/stock/journal projections and idempotent retries. Supplier
+bonus goods remain ordinary purchase free/bonus quantities. Safe equal-value
+supplier returns use exact MWA carrying release; customer returns reverse the
+immutable sale COGS snapshot. Supplier value variance, damaged goods,
+ambiguous source selection and unsafe corrections fail closed. No UI screen or
+future phase work is included.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -64,7 +76,7 @@ corrections and release acceptance remain gated.
 | 5. Sale → customer/cash/COGS | **Implemented in Phase 3.4 backend:** price list, discount, override, cash/credit/partial, exact MWA and customer credit | Q-05 and approved Q-08 subset; Q-09 tax remains outside V1 | Sale command/read repository, stock check, cost allocation, duplicate tap, saved read model, statement and totals tests |
 | 6. Collections and supplier payments | **Customer collections implemented in Phase 3.4 backend;** supplier payments remain in Phase 3.3; account-level settlement | Q-02 ordinary settlement, approved Q-08; Q-11 opening offsets remain gated | Exact before/after balance, overpayment credit, retry, cash projection and journal tests |
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
-| 8. Returns | Supplier return and customer return variants with source links and eligibility | Q-03, Q-05, Q-08 and damaged goods treatment | Reuse line picker/summary, source document detail, correction links; excess return, cost/refund variance and stale state tests |
+| 8. Returns | **Implemented in Phase 3.5 backend safe subset:** multi-line source-linked supplier/customer returns, full/partial/repeated lines, original facts, exact costs, settlement and bounded source reads | Q-03 variance and damaged-goods treatment remain gated; Q-05 and safe Q-08 subset apply | Return contracts/read repository, source aggregation indexes, rollback/idempotency/migration/encrypted benchmark tests |
 | 9. Counts and reconciliation | Immutable stock/cash count snapshots, review list, explicit adjustment command | Q-06; no silent adjustment | Reuse count rows/status/confirm feedback; blank-vs-zero, stale snapshot, correction and no-double-loss tests |
 | 10. Rebates, expenses and reports | Later supplier rebate, trader expenses, monthly item/financial reports | Q-04, Q-07, Q-09, Q-11; report definitions approved | Reuse date filters/paged rows/status; canonical-vs-projection reconciliation, long-range background reports |
 | 11. Correction, backup and licensing | Linked reversal/replacement, rebuilds, encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
@@ -80,7 +92,10 @@ The recommended first implementation milestone is **purchase → sale → custom
 4. collect a customer balance;
 5. inspect stock, customer/supplier balances and operation history.
 
-It must include no returns, shortage adjustment, later rebates, tax fields, licensing UI or final export until their gates are resolved. It must use real SQLite and the transaction/projection path, not fabricated showcase data.
+Returns are now available only through the Phase 3.5 safe source-linked backend
+boundary; shortage adjustment, later rebates, tax fields, licensing UI and
+final export remain gated. It must use real SQLite and the transaction/projection
+path, not fabricated showcase data.
 
 ## 4. Slice review checklist
 

@@ -1,6 +1,6 @@
 # Tagerly accounting and inventory engine
 
-**Status:** Phase 3.4 purchase, sale, customer collection and exact MWA posting implemented; returns, rebates, full reports and release policies remain phase-gated.
+**Status:** Phase 3.5 purchase, sale, collection, exact MWA and safe source-linked return posting implemented; supplier variance, damaged-goods corrections, rebates, full reports and release policies remain gated.
 **Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
@@ -12,7 +12,7 @@ Q-01 is settled: purchased goods are the trader's inventory. Q-05 is now
 perpetual moving weighted average for V1. The production commands implement
 purchase, ordinary supplier settlement, explicit cash funding, sale, customer
 collection and identified-customer credit usage. Later rebates (Q-04), return
-valuation (Q-03), shortage liability (Q-06), taxes (Q-09), party opening
+valuation variance (Q-03), shortage liability (Q-06), taxes (Q-09), party opening
 offsets (Q-11) and corrections remain explicit gates.
 
 ## 2. Exact arithmetic and posting convention
@@ -61,13 +61,13 @@ The chart is internal and automatically generated from user operations. Normal s
 | Sale | Dr Cash for paid part; Dr Customer receivable for unpaid part; Cr Sales for net revenue; Dr COGS / Cr Inventory for posted cost | Decrease stock; increase cash/receivable; update revenue/COGS | Q-05, Q-08 |
 | Customer collection | Dr Cash / Cr Customer receivable, or approved advance/credit account | Cash and party balance change once | Q-08 |
 | Supplier payment | Dr Supplier payable / Cr Cash | Cash decreases and payable decreases once | Q-02, Q-08 |
-| Purchase return | Dr Supplier payable or Cash for accepted credit/refund; Cr Inventory for carrying value; explicit variance if values differ | Reduce stock; update supplier/cash; preserve source link | Q-03, Q-05 |
-| Customer return, resalable | Dr Sales return/contra-revenue; Cr Cash or Customer receivable for refund/credit; Dr Inventory / Cr COGS using original posted cost | Stock and customer/cash change; original sale remains | Q-05, Q-08, damaged-goods policy |
+| Purchase return | Dr Supplier payable/advance or Cash for accepted credit/refund; Cr Inventory for exact MWA carrying value; reject nonzero variance | Reduce stock; update supplier/cash; preserve source line/document link | Q-03 safe equal-value subset, Q-05 |
+| Customer return, resalable | Dr Sales return; Cr Cash or customer receivable/credit; Dr Inventory / Cr COGS using original posted cost | Stock and customer/cash change; original sale remains immutable | Q-05, Q-08 safe subset; damaged-goods policy gated |
 | Later supplier rebate | Separate Dr Supplier payable/Cash or rebate receivable; Cr approved rebate account, with separate inventory/COGS allocation if selected | Settlement and cost projections update atomically | Q-04 |
 | Expense | Dr approved expense account / Cr Cash or payable | Cash and P&L update | Q-07, Q-08 |
 | Count snapshot | No journal | Store immutable expected/actual snapshot only | Q-06 not needed to save snapshot |
 | Approved count adjustment | Dr/Cr approved loss, gain or responsible party account / opposite Inventory or Cash | Stock/cash/party and P&L update | Q-06 |
-| Correction/reversal | Reverse original posting and add replacement in one transaction, linked to source | Rebuild/invalidate affected projections | Q-05/Q-06/backdating policy |
+| Correction/reversal | Preserve original; Phase 3.5 rejects unsafe/backdated/dependent corrections before writes | No projection mutation until correction policy and dependency checks are approved | Q-05/Q-06/backdating policy |
 
 ## 4. Costing policy — Q-05 selected for V1
 

@@ -273,7 +273,7 @@ final class SalesReadRepository {
     int? fromEffectiveAtEpoch,
     int? toEffectiveAtEpoch,
   }) async {
-    final conditions = <String>["d.document_type = 'sale'"];
+    final conditions = <String>["d.document_type IN ('sale', 'sale_return')"];
     final variables = <Variable<Object>>[];
     if (fromEffectiveAtEpoch != null) {
       conditions.add('d.effective_at_epoch >= ?');
@@ -286,23 +286,35 @@ final class SalesReadRepository {
     final row = await db
         .customSelect(
           '''
-      SELECT COALESCE(SUM(d.net_total_minor), 0) AS sales,
-             COALESCE(SUM(c.amount), 0) AS collected,
-             COALESCE(SUM(l.cost), 0) AS cost
+      SELECT COALESCE(SUM(CASE WHEN d.document_type = 'sale'
+                              THEN d.net_total_minor ELSE -d.net_total_minor END), 0) AS sales,
+             COALESCE(SUM(CASE WHEN d.document_type = 'sale'
+                              THEN COALESCE(c.amount, 0) ELSE COALESCE(c.amount, 0) END), 0) AS collected,
+             COALESCE(SUM(CASE WHEN d.document_type = 'sale'
+                              THEN COALESCE(l.cost, 0) ELSE -COALESCE(r.cost, 0) END), 0) AS cost
       FROM financial_documents d
       LEFT JOIN (
         SELECT document_id, SUM(delta_minor) AS amount
-        FROM cash_entries WHERE entry_kind = 'sale_receipt'
+        FROM cash_entries WHERE entry_kind IN ('sale_receipt', 'customer_return_cash_refund')
         GROUP BY document_id
       ) c ON c.document_id = d.id
       LEFT JOIN (
         SELECT document_id, SUM(cost_of_goods_sold_minor) AS cost
         FROM sale_lines GROUP BY document_id
       ) l ON l.document_id = d.id
+      LEFT JOIN (
+        SELECT document_id, SUM(reversed_cost_minor) AS cost
+        FROM sale_return_lines GROUP BY document_id
+      ) r ON r.document_id = d.id
       WHERE ${conditions.join(' AND ')};
       ''',
           variables: variables,
-          readsFrom: {db.financialDocuments, db.cashEntries, db.saleLines},
+          readsFrom: {
+            db.financialDocuments,
+            db.cashEntries,
+            db.saleLines,
+            db.saleReturnLines,
+          },
         )
         .getSingle();
     final sales = row.data['sales'] as int;

@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** Phase 3.4 sales/collection with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
+**Status:** Phase 3.5 returns with host-side encrypted relational query-plan and transaction evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -131,6 +131,17 @@ history index, sale-line/product index and selected-column sale picker,
 statement and totals reads. The focused encrypted benchmark and query-plan
 results are recorded in `docs/PHASE_3_4_SALES_COLLECTIONS_REPORT.md`; Android
 release performance and TLS remain external blockers.
+
+Phase 3.5 adds source-line return indexes, bounded source-document keyset
+reads, aggregate prior-return lookups and return-aware inventory/journal
+constraints. The encrypted host benchmark on 24 products and 38 return saves
+measured purchase-return P50/P95/max **4.882/8.070/8.070 ms**, sale-return
+P50/P95/max **5.261/6.452/6.452 ms**, and source-detail P50/P95/max
+**0.638/3.622/3.622 ms**. The prior-return plan used
+`idx_purchase_return_lines_source`; database/WAL sizes were **389,120 / 4,235,392
+bytes** before checkpoint and **393,216 / 0 bytes** after. This is encrypted
+Windows evidence only; Android encryption, TLS and release-device performance
+remain blockers.
 
 ## 8. Performance regression gates
 

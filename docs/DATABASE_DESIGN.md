@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.4 sales and customer collection implemented on schema v4 with host/integration evidence; backup/restore, Android acceptance and later financial slices remain gated.
+**Status:** Phase 3.5 source-linked returns implemented on schema v5 with host/integration evidence; supplier variance/correction policy, backup/restore and Android acceptance remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,13 +13,13 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 through Phase 3.4 implementation boundary
+## 1.1 Phase 3.1 through Phase 3.5 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
 `lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
-3.2 had no live purchase/sale command. Phase 3.3 now adds the approved
-purchase-first production slice while keeping sale and later correction paths
-out of scope:
+3.2 had no live purchase/sale command. Phases 3.3–3.5 now add the approved
+purchase, sale/collection and safe source-linked return slices while keeping
+unsafe corrections and unresolved variance policies out of scope:
 
 - `catalog_products` and `product_units` hold product identity and exact unit
   conversion data. Product search uses the normalized-name/id index while the
@@ -55,12 +55,12 @@ facts; Q-05 is selected and used for the production sale/COGS slice.
 The schema uses local integer primary keys for compact joins, explicit source
 line and operation keys, foreign keys enabled at open, and Drift `CHECK`
 constraints for non-negative values, positive received quantities and valid
-unit conversion. Schema version 4 has incremental migrations from the Phase
+unit conversion. Schema version 5 has incremental migrations from the Phase
 3.1/v1 shape, including operation receipts, historical conversion columns,
 search keys and the production posting tables. `AppDatabase.encryptedFile` validates sqlite3mc, rejects wrong or
 missing keys and configures WAL/FULL; Android key provisioning and packaging
   remain separate release gates. Production purchase, supplier payment and
-  explicit cash funding, sale and customer collection now use schema v4 and
+  explicit cash funding, sale, customer collection and safe returns now use schema v5 and
   the same transaction boundary.
 
 Schema v4 adds customer sale columns, `sale_lines`, `customer_entries`, signed
@@ -68,8 +68,10 @@ outbound inventory movements and customer journal roles. Schema v3 adds
 `financial_documents`, `purchase_lines`,
 `inventory_movements`, `supplier_entries`, `cash_entries`, `cash_balances`,
 `journal_entries` and `journal_lines`, plus the operation receipt's result
-document link. Purchase lines are unique by both document/line number and
-source line ID; repeated products therefore remain distinct events. The
+document link. Schema v5 adds `purchase_return_lines`, `sale_return_lines`,
+`document_links`, return-aware inventory movements and the `sales_returns`
+journal role. Purchase and return lines are unique by both document/line
+number and source line ID; repeated products therefore remain distinct events. The
 canonical rows and projections are written atomically and never cascade-delete
 posted history.
 
@@ -121,13 +123,15 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | `operation_receipts` | Idempotency registry: `operation_id`, canonical payload hash/version, result document ID, status, created/finished time | PK `operation_id`; unique result document; hash conflict is a hard error | Append once; status can move pending→committed/failed by recovery contract |
 | `financial_documents` | One posted purchase, supplier payment, cash funding, sale or customer collection with operation, party/location, business date, posting order, currency and exact totals | PK; unique operation/external ID; supplier/customer/location FKs; history and party-history indexes; conditional total checks | Posted fields immutable |
 | `purchase_lines` | Historical purchase snapshot with source line, entered unit/conversion, paid and bonus quantity, base quantity, entered price, gross/discount/net amounts | PK; unique `(document_id,line_number)` and `source_line_id`; product/unit FKs and amount checks | Posted rows immutable |
+| `purchase_return_lines` / `sale_return_lines` | Immutable source-linked return facts with original unit price/discount/net, entered conversion, remaining allocation, settlement and carrying/COGS value | PK; unique `(document_id,line_number)` and return ID; indexed source line; source-line FKs | Posted rows immutable |
+| `document_links` | Source-to-return/correction relation used by history and future safe corrections | Unique `(source_document_id,related_document_id,link_kind)`; source/link index | Append-only |
 | `audit_links` | Explicit relation for correction, return source, count resolution, rebate reference and rebuild reason | PK; unique relation where one-to-one; FKs to documents/counts | Append-only |
 
 ### Canonical movements and financial postings
 
 | Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
 |---|---|---|---|
-| `inventory_movements` | Immutable quantity/cost movement per line: `id`, document/line, product/location, `quantity_delta_milli`, `cost_delta_minor`, movement kind, source movement/layer, posted time | PK; FK document/line/product/location; index `(product_id,location_id,business_date,id)`; unique `(document_line_id,movement_kind)` | Append-only |
+| `inventory_movements` | Immutable quantity/cost movement per purchase, sale, purchase-return or sale-return line: `id`, document/line, product/location, `quantity_delta_milli`, `carrying_value_delta_minor` | PK; exactly one of four line FKs; index `(product_id,location_id,id)`; unique source-line event ID | Append-only |
 | `supplier_entries` | Canonical supplier payable/advance delta for the implemented purchase/payment slice | PK; document/party FKs; index `(party_id,id)` | Append-only |
 | `cash_entries` | Canonical cash movement: `id`, document, cashbox/location, `delta_minor`, reason | PK; FK; index `(cashbox_id,business_date,id)` | Append-only |
 | `accounts` | Small internal chart: `id`, activity, code, name key, account class, active | PK; unique `(activity,code)`; seeded, no manual journal UI | Definitions mutable only through migration/config policy |
@@ -189,6 +193,10 @@ The app owns one database lifetime through Riverpod composition. Startup opens t
 Schema v4 migration is incremental from v3 (and v1 through the existing v2/v3
 steps), preserves price facts, rebuilds only the constrained financial and
 movement tables to add customer/sale roles, and adds the sale/customer tables.
+Schema v5 rebuilds the constrained document, movement and journal tables to add
+return document types and roles, then creates source-linked purchase/sale
+return lines and document links. Existing canonical rows are copied before
+foreign keys are restored; the migration adds no return effects to history.
 The
 production encrypted-file factory still fails closed and must be verified on
 Android before live customer data. No destructive reset, backup shortcut or

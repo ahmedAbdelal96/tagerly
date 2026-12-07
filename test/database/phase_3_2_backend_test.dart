@@ -337,7 +337,7 @@ void main() {
       final migrated = AppDatabase(NativeDatabase(file));
       final health = await migrated.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 4);
+      expect(health.schemaVersion, 5);
       expect(
         (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!
             .latestActualPurchasePrice!
