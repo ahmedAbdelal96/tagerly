@@ -34,6 +34,14 @@ These rules apply to all future work in this repository. This file is persistent
 - Keep editors focused and one-handed: direct quantity entry, visible defaults, optional fields collapsed, keyboard-safe sticky save, draft preservation, no routine confirmation and no fake success. Status always has text and an icon, never color alone. Test 320/360/412 logical pixels and up to 200% text scale.
 - Do not make a universal mega-form with sale/purchase/return flags. Share identical behavior; keep legitimate business differences explicit in the owning feature.
 
+## Product simplicity acceptance criterion
+
+- Tagerly is for ordinary traders and field sales representatives, not professional accountants. Product simplicity is mandatory acceptance criteria for every feature, not an optional visual preference.
+- Prioritize minimum taps, minimum typing, automatic calculations, sensible defaults, clear natural Egyptian Arabic and independent use without training or external explanation.
+- Keep advanced accounting, valuation, costing and financial movement details internal. Presentation-facing contracts expose only practical, task-oriented values; never require a user to understand accounting terminology or choose a value the system already knows or can calculate.
+- Show one practical latest valid commercial purchase price where a purchase price is needed. Calculate inventory valuation, weighted-average/FIFO policy, historical COGS and financial movements automatically under the approved internal rules.
+- Common operations stay straightforward. Advanced options appear only when necessary for a real exception or corrective workflow. This criterion must be reviewed alongside financial correctness, accessibility and performance.
+
 ## Financial and data invariants
 
 - Store money as integer minor units. Store quantities and unit costs using an explicit fixed-point/exact representation with checked bounds and documented rounding/allocation. Never use `double` as financial truth.
@@ -59,6 +67,8 @@ These rules apply to all future work in this repository. This file is persistent
 ## Review checklist
 
 For every screen, command or PR, identify the BR/UF/S IDs, reuse opportunities, open decisions, import direction, transaction boundary, retry behavior, visible-data query scope, small-screen/RTL/large-text states, and tests actually run. Update the relevant documentation and status when an assumption or measured result changes.
+
+For every feature and presentation-facing contract, verify the Product Simplicity acceptance criterion: minimum taps/typing, automatic known values, sensible defaults, natural Egyptian Arabic, practical values only and no training-dependent accounting terminology.
 
 ## Project skills and task discipline
 

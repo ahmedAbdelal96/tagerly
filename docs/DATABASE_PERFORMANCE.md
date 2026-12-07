@@ -1,6 +1,6 @@
 # Tagerly database performance and acceptance plan
 
-**Status:** engineering plan with Phase 3.1 host-side relational query evidence; no mobile performance claim is made.
+**Status:** engineering plan with Phase 3.2 host-side relational query evidence; no mobile performance claim is made.
 **Baseline evidence:** `docs/FOUNDATION_VALIDATION_REPORT.md` reports Windows-only encrypted CLI benchmark results.
 **Targets:** proposed BR/architecture P95 goals until measured on agreed release/profile Android hardware.
 
@@ -67,18 +67,20 @@ Targets from the existing architecture/BR material, not achieved facts:
 
 Protocol: agreed low-end 2 GB target (if support is approved) plus a mid-range Android device; release/profile APK; airplane mode; encrypted DB; warm and cold runs; 30+ samples per operation after warmup; report median/P95/max, failures, peak RSS, frame timings, CPU, DB/WAL size and free space. Repeat at 1/5/10/15-year fixtures and after a restore/migration. Keep actuals separate from targets.
 
-## 7. Existing evidence and blockers
+## 7. Phase 3.2 evidence and blockers
 
 The earlier disposable flat-table foundation benchmark completed encrypted
-10k/100k/1m-row runs on Windows. It is not repeated here. Phase 3.1 adds a
-separate relational benchmark using the backend table/index shape:
+10k/100k/1m-row runs on Windows. It is not repeated here. Phase 3.2 adds a
+separate relational benchmark using the operation-receipt and multi-line
+backend table/index shape:
 `tool/relational_database_benchmark.dart --rows=10000` and
 `--rows=100000`.
 
 | Dataset | Exact relational rows | Insert + projection | Product picker P95 | Search P95 | History first P95 | History deep P95 | Party history P95 | Product movement P95 | DB/WAL before checkpoint | Host RSS |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 10k documents | 10,000 documents; 50,000 lines/events; 1,000 products; 100 parties; 1,000 stock balances; 100 party balances | 895.112 ms | 0.062 ms | 0.045 ms | 0.051 ms | 0.259 ms | 0.091 ms | 0.088 ms | 11,124,736 / 11,354,752 bytes | 255,356,928 bytes |
-| 100k documents | 100,000 documents; 500,000 lines/events; 10,000 products; 1,000 parties; 10,000 stock balances; 1,000 party balances | 12,657.720 ms | 0.024 ms | 0.045 ms | 0.209 ms | 6.027 ms | 0.034 ms | 0.116 ms | 120,717,312 / 121,589,472 bytes | 256,385,024 bytes |
+| 10k documents | 10,000 documents; 50,000 lines/events; 1,000 products; 100 parties; 1,000 stock balances; 100 party balances | 784.906 ms | 0.033 ms | 0.038 ms | 0.063 ms | 0.058 ms | 0.045 ms | 0.158 ms | 11,382,784 / 11,651,392 bytes | 257,069,056 bytes |
+| 100k documents | 100,000 documents; 500,000 lines/events; 10,000 products; 1,000 parties; 10,000 stock balances; 10,000 party balances | 13,962.050 ms | 0.015 ms | 0.044 ms | 0.086 ms | 0.053 ms | 0.037 ms | 0.108 ms | 123,711,488 / 124,638,272 bytes | 256,630,784 bytes |
+| 1m documents | 1,000,000 documents; 5,000,000 lines/events; 100,000 products; 10,000 parties; 100,000 stock balances; 10,000 party balances | 259,171.403 ms | 0.044 ms | 0.167 ms | 0.100 ms | 0.070 ms | 0.106 ms | 0.120 ms | 1,298,276,352 / 1,306,081,232 bytes | 18,305,024 bytes |
 
 All query timings use 30 warm iterations after five warmups and report the
 median/P95/max in the JSON emitted by the tool. The host was Windows; the
@@ -89,14 +91,17 @@ encryption benchmark evidence.
 
 Measured plans used the intended indexes: normalized product search used
 `idx_catalog_products_search`; document first/deep keyset pages used
-`idx_document_history_order`; party history used
+`idx_document_history_order`. The deep predicate is the SQLite row-value
+comparison `(effective_at_epoch, posting_sequence, id) < (?, ?, ?)` and its
+plan reported an indexed `SEARCH` range; the first page reported a bounded
+index `SCAN`, not a table scan. Party history used
 `idx_document_party_history`; product movement history used
 `idx_purchase_price_product_order`; monthly summary used
 `idx_document_summary_date_status`; balance reads used primary keys. The
 current-price lookup used the product and one-row latest projection primary
 keys. No full table scan appeared in these listed plans.
 
-The proposed 1m-document relational fixture was not run in this phase. The
+The 1m-document relational fixture completed on the same Windows host. The
 10-year business stress fixture (547,500 sale documents and 2,737,500 lines,
 plus purchases, returns, payments, ledger and projections) remains a future
 measurement. These host measurements do not establish Android startup,
@@ -104,6 +109,12 @@ ABI/encryption packaging, memory budget, UI frame timing, or the BR P95 targets.
 Those checks remain blocked by the documented Gradle TLS trust-chain issue and
 absence of an attached Android device/emulator; see
 `docs/FOUNDATION_VALIDATION_REPORT.md` and `docs/DEVELOPMENT_SETUP.md`.
+
+The actual relational encryption test is separate from these raw benchmark
+timings: `AppDatabase.encryptedFile` passed Windows disposable-file checks for
+sqlite3mc cipher state, WAL, `synchronous=FULL`, foreign keys, persistence and
+wrong-key/plaintext rejection. The benchmark's `PRAGMA cipher_version` was
+`unavailable`, so its query timings are not reported as encrypted timings.
 
 ## 8. Performance regression gates
 

@@ -6,6 +6,16 @@
 /// used for existing indexed rows.
 abstract final class SearchKey {
   static String normalize(String value) {
-    return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    return value
+        .trim()
+        .toLowerCase()
+        // Keep the mapping intentionally small and stable. Any future change
+        // must be versioned with a data migration because this key is indexed.
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ة', 'ه')
+        .replaceAll(RegExp(r'\s+'), ' ');
   }
 }

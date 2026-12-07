@@ -21,6 +21,17 @@ evidence. This is a foundation slice, not live financial posting. The next
 implementation step is still gated by Q-05 for sale costing and by the other
 decision rows for their affected operations.
 
+## 1.2 Phase 3.2 backend core completion boundary
+
+Phase 3.2 completed the independent backend work authorized before Q-05 and
+the other open financial decisions: operation-level idempotency receipts,
+multi-line purchase-price facts, exact unit conversion snapshots, latest-price
+fallback/reversal behavior, master-data repositories/read contracts, bounded
+catalog/history pagination, schema-v2 migration and host-side relational
+query-plan evidence. The price adapter remains foundation evidence; it is not
+a production purchase command. Android encryption packaging, secure-key
+provisioning, backup/restore and live posting remain separate gates.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |

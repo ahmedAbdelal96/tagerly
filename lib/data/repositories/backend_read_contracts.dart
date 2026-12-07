@@ -7,6 +7,10 @@ final class LatestActualPurchasePrice {
     required this.sourceLineId,
     required this.unitCode,
     required this.currencyCode,
+    required this.conversionNumerator,
+    required this.conversionDenominator,
+    required this.baseUnitPriceNumeratorMinor,
+    required this.baseUnitPriceDenominator,
     required this.actualUnitPriceMinor,
     required this.lineNetAmountMinor,
     required this.receivedQuantityMilli,
@@ -18,12 +22,90 @@ final class LatestActualPurchasePrice {
   final String sourceLineId;
   final String unitCode;
   final String currencyCode;
+  final int conversionNumerator;
+  final int conversionDenominator;
+  final int baseUnitPriceNumeratorMinor;
+  final int baseUnitPriceDenominator;
   final int actualUnitPriceMinor;
   final int lineNetAmountMinor;
   final int receivedQuantityMilli;
   final int businessDate;
   final int effectiveAtEpoch;
   final int postingSequence;
+}
+
+/// Cursor for deterministic product catalog search.
+final class ProductSearchCursor {
+  const ProductSearchCursor({required this.normalizedName, required this.id});
+
+  final String normalizedName;
+  final int id;
+}
+
+final class ProductSearchPage {
+  const ProductSearchPage({
+    required this.items,
+    required this.nextCursor,
+    required this.hasMore,
+  });
+
+  final List<ProductPriceSnapshot> items;
+  final ProductSearchCursor? nextCursor;
+  final bool hasMore;
+}
+
+/// Cursor for deterministic party catalog search.
+final class PartySearchCursor {
+  const PartySearchCursor({required this.normalizedName, required this.id});
+
+  final String normalizedName;
+  final int id;
+}
+
+final class PartySummary {
+  const PartySummary({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.kind,
+    required this.phone,
+    required this.active,
+  });
+
+  final int id;
+  final String code;
+  final String name;
+  final String kind;
+  final String? phone;
+  final bool active;
+}
+
+final class PartySearchPage {
+  const PartySearchPage({
+    required this.items,
+    required this.nextCursor,
+    required this.hasMore,
+  });
+
+  final List<PartySummary> items;
+  final PartySearchCursor? nextCursor;
+  final bool hasMore;
+}
+
+final class StockLocationSummary {
+  const StockLocationSummary({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.isDefault,
+    required this.active,
+  });
+
+  final int id;
+  final String code;
+  final String name;
+  final bool isDefault;
+  final bool active;
 }
 
 final class ProductPriceSnapshot {

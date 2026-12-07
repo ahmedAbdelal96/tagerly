@@ -27,7 +27,13 @@ void main(List<String> args) {
       }),
     );
   } finally {
-    root.deleteSync(recursive: true);
+    try {
+      root.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows may retain a transient WAL/SHM handle after sqlite3.close.
+      // Benchmark output is already emitted; an orphaned temp fixture is safe
+      // and preferable to hiding measured results.
+    }
   }
 }
 
@@ -65,25 +71,33 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
     db.execute('BEGIN IMMEDIATE;');
     final productInsert = db.prepare(
       'INSERT INTO catalog_products '
-      '(code, name, normalized_name, base_unit_code, created_at_epoch) '
-      'VALUES (?, ?, ?, ?, ?);',
+      '(code, name, normalized_name, normalized_code, base_unit_code, created_at_epoch) '
+      'VALUES (?, ?, ?, ?, ?, ?);',
     );
     for (var i = 1; i <= productCount; i++) {
       final code = 'SKU-${i.toString().padLeft(6, '0')}';
-      productInsert.execute([code, 'Product $i', 'product $i', 'piece', i]);
+      productInsert.execute([
+        code,
+        'Product $i',
+        'product $i',
+        code.toLowerCase(),
+        'piece',
+        i,
+      ]);
     }
     productInsert.close();
 
     final partyInsert = db.prepare(
       'INSERT INTO catalog_parties '
-      '(code, name, normalized_name, kind, created_at_epoch) '
-      'VALUES (?, ?, ?, ?, ?);',
+      '(code, name, normalized_name, normalized_code, kind, created_at_epoch) '
+      'VALUES (?, ?, ?, ?, ?, ?);',
     );
     for (var i = 1; i <= partyCount; i++) {
       partyInsert.execute([
         'PARTY-${i.toString().padLeft(5, '0')}',
         'Party $i',
         'party $i',
+        'party-${i.toString().padLeft(5, '0')}',
         i.isEven ? 'supplier' : 'customer',
         i,
       ]);
@@ -104,9 +118,11 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
     final purchaseInsert = db.prepare(
       'INSERT INTO purchase_price_events '
       '(product_id, source_operation_id, source_line_id, unit_code, '
-      'currency_code, actual_unit_price_minor, line_net_amount_minor, '
+      'currency_code, conversion_numerator, conversion_denominator, '
+      'base_unit_price_numerator_minor, base_unit_price_denominator, '
+      'is_commercial, actual_unit_price_minor, line_net_amount_minor, '
       'received_quantity_milli, business_date, effective_at_epoch, '
-      'posting_sequence, posted_at_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+      'posting_sequence, posted_at_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
     );
     for (var document = 1; document <= documentCount; document++) {
       final partyId = 1 + (document % partyCount);
@@ -122,6 +138,12 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
         500000 + document,
         'posted',
       ]);
+      db.execute(
+        'INSERT INTO operation_receipts '
+        '(operation_id, payload_hash, result_code, result_count, status, created_at_epoch, committed_at_epoch) '
+        "VALUES ('OP-$document', 'benchmark-$document', 'posted_purchase_price_batch', 5, 'committed', ?, ?);",
+        [effectiveAt, effectiveAt],
+      );
       final documentId = db.lastInsertRowId;
       for (var line = 1; line <= linesPerDocument; line++) {
         final productId =
@@ -130,10 +152,15 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
         lineInsert.execute([documentId, line, productId, 1000, price]);
         purchaseInsert.execute([
           productId,
-          'OP-$document-$line',
-          'OP-$document-$line-LINE',
+          'OP-$document',
+          'OP-$document-LINE-$line',
           'piece',
           'EGP',
+          1,
+          1,
+          price,
+          1,
+          1,
           price,
           price,
           1000,
@@ -151,10 +178,16 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
     db.execute('''
       INSERT INTO latest_product_purchase_prices
         (product_id, source_event_id, source_line_id, unit_code, currency_code,
-         actual_unit_price_minor, line_net_amount_minor, received_quantity_milli,
+         conversion_numerator, conversion_denominator,
+         base_unit_price_numerator_minor, base_unit_price_denominator,
+         is_commercial, actual_unit_price_minor, line_net_amount_minor,
+         received_quantity_milli,
          business_date, effective_at_epoch, posting_sequence)
       SELECT product_id, id, source_line_id, unit_code, currency_code,
-             actual_unit_price_minor, line_net_amount_minor, received_quantity_milli,
+             conversion_numerator, conversion_denominator,
+             base_unit_price_numerator_minor, base_unit_price_denominator,
+             is_commercial, actual_unit_price_minor, line_net_amount_minor,
+             received_quantity_milli,
              business_date, effective_at_epoch, posting_sequence
       FROM (
         SELECT e.*, ROW_NUMBER() OVER (
@@ -208,18 +241,9 @@ Map<String, Object?> _runDataset(Directory root, int documentCount) {
       ),
       'documentHistoryDeepPage': _QuerySpec(
         'SELECT id, external_id FROM document_summaries '
-        'WHERE effective_at_epoch < ? OR '
-        '(effective_at_epoch = ? AND posting_sequence < ?) OR '
-        '(effective_at_epoch = ? AND posting_sequence = ? AND id < ?) '
+        'WHERE (effective_at_epoch, posting_sequence, id) < (?, ?, ?) '
         'ORDER BY effective_at_epoch DESC, posting_sequence DESC, id DESC LIMIT 20;',
-        [
-          documentCount ~/ 2,
-          documentCount ~/ 2,
-          (documentCount ~/ 2) * linesPerDocument,
-          documentCount ~/ 2,
-          (documentCount ~/ 2) * linesPerDocument,
-          documentCount ~/ 2,
-        ],
+        [documentCount ~/ 2, documentCount ~/ 2, documentCount ~/ 2],
       ),
       'partyHistory': _QuerySpec(
         'SELECT id, total_minor FROM document_summaries '
@@ -309,6 +333,7 @@ void _createSchema(sqlite.Database db) {
       code TEXT NOT NULL UNIQUE,
       name TEXT NOT NULL,
       normalized_name TEXT NOT NULL,
+      normalized_code TEXT NOT NULL,
       base_unit_code TEXT NOT NULL,
       active INTEGER NOT NULL DEFAULT 1,
       created_at_epoch INTEGER NOT NULL
@@ -317,12 +342,16 @@ void _createSchema(sqlite.Database db) {
   db.execute(
     'CREATE INDEX idx_catalog_products_search ON catalog_products(normalized_name, id);',
   );
+  db.execute(
+    'CREATE INDEX idx_catalog_products_code_search ON catalog_products(normalized_code, id);',
+  );
   db.execute('''
     CREATE TABLE catalog_parties (
       id INTEGER PRIMARY KEY,
       code TEXT NOT NULL UNIQUE,
       name TEXT NOT NULL,
       normalized_name TEXT NOT NULL,
+      normalized_code TEXT NOT NULL,
       kind TEXT NOT NULL,
       active INTEGER NOT NULL DEFAULT 1,
       created_at_epoch INTEGER NOT NULL
@@ -330,6 +359,9 @@ void _createSchema(sqlite.Database db) {
   ''');
   db.execute(
     'CREATE INDEX idx_catalog_parties_search ON catalog_parties(normalized_name, id);',
+  );
+  db.execute(
+    'CREATE INDEX idx_catalog_parties_code_search ON catalog_parties(normalized_code, id);',
   );
   db.execute('''
     CREATE TABLE document_summaries (
@@ -368,13 +400,29 @@ void _createSchema(sqlite.Database db) {
     'CREATE INDEX idx_document_lines_product ON document_lines(product_id, id);',
   );
   db.execute('''
+    CREATE TABLE operation_receipts (
+      operation_id TEXT PRIMARY KEY,
+      payload_hash TEXT NOT NULL,
+      result_code TEXT NOT NULL,
+      result_count INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      created_at_epoch INTEGER NOT NULL,
+      committed_at_epoch INTEGER
+    );
+  ''');
+  db.execute('''
     CREATE TABLE purchase_price_events (
       id INTEGER PRIMARY KEY,
       product_id INTEGER NOT NULL REFERENCES catalog_products(id),
-      source_operation_id TEXT NOT NULL UNIQUE,
+      source_operation_id TEXT NOT NULL REFERENCES operation_receipts(operation_id),
       source_line_id TEXT NOT NULL UNIQUE,
       unit_code TEXT NOT NULL,
       currency_code TEXT NOT NULL,
+      conversion_numerator INTEGER NOT NULL,
+      conversion_denominator INTEGER NOT NULL,
+      base_unit_price_numerator_minor INTEGER NOT NULL,
+      base_unit_price_denominator INTEGER NOT NULL,
+      is_commercial INTEGER NOT NULL DEFAULT 1,
       actual_unit_price_minor INTEGER NOT NULL,
       line_net_amount_minor INTEGER NOT NULL,
       received_quantity_milli INTEGER NOT NULL,
@@ -395,6 +443,11 @@ void _createSchema(sqlite.Database db) {
       source_line_id TEXT NOT NULL,
       unit_code TEXT NOT NULL,
       currency_code TEXT NOT NULL,
+      conversion_numerator INTEGER NOT NULL,
+      conversion_denominator INTEGER NOT NULL,
+      base_unit_price_numerator_minor INTEGER NOT NULL,
+      base_unit_price_denominator INTEGER NOT NULL,
+      is_commercial INTEGER NOT NULL DEFAULT 1,
       actual_unit_price_minor INTEGER NOT NULL,
       line_net_amount_minor INTEGER NOT NULL,
       received_quantity_milli INTEGER NOT NULL,

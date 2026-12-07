@@ -4,14 +4,14 @@ import '../../core/errors/app_error.dart';
 import '../../core/formatting/search_key.dart';
 import '../database/app_database.dart';
 import 'backend_read_contracts.dart';
+import 'backend_write_contracts.dart';
 
-/// Backend repository for non-UI master-data and read-model access.
-///
-/// It does not post a purchase or sale. The price-event writer is a narrow
-/// projection adapter that a future approved purchase command must call inside
-/// its own transaction, together with stock, document and ledger writes.
+/// Backend repository for master data and policy-independent read/projection
+/// access. It intentionally does not expose a live purchase or sale command.
 final class BackendReadRepository {
   BackendReadRepository(this.db);
+
+  static const _maxSqliteInteger = 9223372036854775807;
 
   final AppDatabase db;
 
@@ -22,8 +22,10 @@ final class BackendReadRepository {
     int? defaultPurchasePriceMinor,
     int nowEpoch = 0,
   }) async {
-    final normalizedCode = code.trim();
+    final normalizedCode = SearchKey.normalize(code);
+    final displayCode = code.trim();
     final normalizedName = SearchKey.normalize(name);
+    final displayName = name.trim();
     final unit = baseUnitCode.trim();
     if (normalizedCode.isEmpty || normalizedName.isEmpty || unit.isEmpty) {
       throw const ValidationFailure('product_identity_required');
@@ -37,9 +39,10 @@ final class BackendReadRepository {
           .into(db.catalogProducts)
           .insert(
             CatalogProductsCompanion.insert(
-              code: normalizedCode,
-              name: name.trim(),
+              code: displayCode,
+              name: displayName,
               normalizedName: normalizedName,
+              normalizedCode: Value(normalizedCode),
               baseUnitCode: unit,
               defaultPurchasePriceMinor: Value(defaultPurchasePriceMinor),
               createdAtEpoch: nowEpoch,
@@ -60,6 +63,242 @@ final class BackendReadRepository {
     });
   }
 
+  Future<void> addProductUnit({
+    required int productId,
+    required String unitCode,
+    required int conversionNumerator,
+    required int conversionDenominator,
+  }) async {
+    final unit = unitCode.trim();
+    if (unit.isEmpty ||
+        conversionNumerator <= 0 ||
+        conversionDenominator <= 0) {
+      throw const ValidationFailure('unit_conversion_invalid');
+    }
+    if (conversionNumerator > _maxSqliteInteger ||
+        conversionDenominator > _maxSqliteInteger) {
+      throw const ValidationFailure('unit_conversion_overflow');
+    }
+    final product = await (db.select(
+      db.catalogProducts,
+    )..where((t) => t.id.equals(productId))).getSingleOrNull();
+    if (product == null) throw const ValidationFailure('product_not_found');
+    if (unit == product.baseUnitCode) {
+      throw const ValidationFailure('base_unit_already_exists');
+    }
+    await db
+        .into(db.productUnits)
+        .insert(
+          ProductUnitsCompanion.insert(
+            productId: productId,
+            unitCode: unit,
+            conversionNumerator: conversionNumerator,
+            conversionDenominator: conversionDenominator,
+          ),
+        );
+  }
+
+  Future<void> setProductUnitActive({
+    required int productId,
+    required String unitCode,
+    required bool active,
+  }) async {
+    final product = await (db.select(
+      db.catalogProducts,
+    )..where((t) => t.id.equals(productId))).getSingleOrNull();
+    if (product == null) throw const ValidationFailure('product_not_found');
+    if (!active && product.baseUnitCode == unitCode.trim()) {
+      throw const ValidationFailure('base_unit_cannot_deactivate');
+    }
+    final changed =
+        await (db.update(db.productUnits)..where(
+              (t) =>
+                  t.productId.equals(productId) & t.unitCode.equals(unitCode),
+            ))
+            .write(ProductUnitsCompanion(active: Value(active)));
+    if (changed == 0) throw const ValidationFailure('unit_not_found');
+  }
+
+  Future<void> setProductActive(int productId, bool active) async {
+    final changed =
+        await (db.update(db.catalogProducts)
+              ..where((t) => t.id.equals(productId)))
+            .write(CatalogProductsCompanion(active: Value(active)));
+    if (changed == 0) throw const ValidationFailure('product_not_found');
+  }
+
+  Future<int> createParty({
+    required String code,
+    required String name,
+    required String kind,
+    String? phone,
+    String? address,
+    int nowEpoch = 0,
+  }) async {
+    final displayCode = code.trim();
+    final displayName = name.trim();
+    final normalizedCode = SearchKey.normalize(displayCode);
+    final normalizedName = SearchKey.normalize(displayName);
+    final normalizedKind = kind.trim().toLowerCase();
+    if (normalizedCode.isEmpty || normalizedName.isEmpty) {
+      throw const ValidationFailure('party_identity_required');
+    }
+    if (!{'customer', 'supplier', 'both'}.contains(normalizedKind)) {
+      throw const ValidationFailure('party_kind_invalid');
+    }
+    return db
+        .into(db.catalogParties)
+        .insert(
+          CatalogPartiesCompanion.insert(
+            code: displayCode,
+            name: displayName,
+            normalizedName: normalizedName,
+            normalizedCode: Value(normalizedCode),
+            kind: normalizedKind,
+            phone: Value(_optionalTrim(phone)),
+            address: Value(_optionalTrim(address)),
+            createdAtEpoch: nowEpoch,
+          ),
+        );
+  }
+
+  Future<void> setPartyActive(int partyId, bool active) async {
+    final changed =
+        await (db.update(db.catalogParties)..where((t) => t.id.equals(partyId)))
+            .write(CatalogPartiesCompanion(active: Value(active)));
+    if (changed == 0) throw const ValidationFailure('party_not_found');
+  }
+
+  Future<int> createStockLocation({
+    required String code,
+    required String name,
+    bool isDefault = false,
+  }) async {
+    final displayCode = code.trim();
+    final displayName = name.trim();
+    if (displayCode.isEmpty || displayName.isEmpty) {
+      throw const ValidationFailure('location_identity_required');
+    }
+    return db.transaction(() async {
+      if (isDefault) {
+        await (db.update(
+          db.catalogStockLocations,
+        )).write(const CatalogStockLocationsCompanion(isDefault: Value(false)));
+      }
+      return db
+          .into(db.catalogStockLocations)
+          .insert(
+            CatalogStockLocationsCompanion.insert(
+              code: displayCode,
+              name: displayName,
+              isDefault: Value(isDefault),
+            ),
+          );
+    });
+  }
+
+  Future<StockLocationSummary?> fetchDefaultStockLocation() async {
+    final row =
+        await (db.select(db.catalogStockLocations)
+              ..where((t) => t.isDefault.equals(true) & t.active.equals(true))
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return StockLocationSummary(
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      isDefault: row.isDefault,
+      active: row.active,
+    );
+  }
+
+  Future<void> setStockLocationActive(int locationId, bool active) async {
+    final row = await (db.select(
+      db.catalogStockLocations,
+    )..where((t) => t.id.equals(locationId))).getSingleOrNull();
+    if (row == null) throw const ValidationFailure('location_not_found');
+    if (!active && row.isDefault) {
+      throw const ValidationFailure('default_location_cannot_deactivate');
+    }
+    await (db.update(db.catalogStockLocations)
+          ..where((t) => t.id.equals(locationId)))
+        .write(CatalogStockLocationsCompanion(active: Value(active)));
+  }
+
+  Future<int> createPriceList({
+    required String code,
+    required String name,
+    required String kind,
+    required String currencyCode,
+    int nowEpoch = 0,
+  }) async {
+    final displayCode = code.trim();
+    final displayName = name.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (displayCode.isEmpty || displayName.isEmpty || currency.isEmpty) {
+      throw const ValidationFailure('price_list_identity_required');
+    }
+    return db
+        .into(db.priceLists)
+        .insert(
+          PriceListsCompanion.insert(
+            code: displayCode,
+            name: displayName,
+            kind: kind.trim(),
+            currencyCode: currency,
+            createdAtEpoch: nowEpoch,
+          ),
+        );
+  }
+
+  Future<void> setPriceListEntry({
+    required int priceListId,
+    required int productId,
+    required String unitCode,
+    required int priceMinor,
+    int nowEpoch = 0,
+  }) async {
+    final unit = unitCode.trim();
+    if (priceMinor < 0 || unit.isEmpty) {
+      throw const ValidationFailure('price_list_value_invalid');
+    }
+    final priceList =
+        await (db.select(db.priceLists)
+              ..where((t) => t.id.equals(priceListId) & t.active.equals(true)))
+            .getSingleOrNull();
+    if (priceList == null) {
+      throw const ValidationFailure('price_list_not_found');
+    }
+    final productUnit =
+        await (db.select(db.productUnits)..where(
+              (t) =>
+                  t.productId.equals(productId) &
+                  t.unitCode.equals(unit) &
+                  t.active.equals(true),
+            ))
+            .getSingleOrNull();
+    if (productUnit == null) throw const ValidationFailure('unit_not_found');
+    await db
+        .into(db.priceListEntries)
+        .insertOnConflictUpdate(
+          PriceListEntriesCompanion.insert(
+            priceListId: priceListId,
+            productId: productId,
+            unitCode: unit,
+            priceMinor: priceMinor,
+            createdAtEpoch: nowEpoch,
+          ),
+        );
+  }
+
+  Future<void> setPriceListActive(int priceListId, bool active) async {
+    final changed =
+        await (db.update(db.priceLists)..where((t) => t.id.equals(priceListId)))
+            .write(PriceListsCompanion(active: Value(active)));
+    if (changed == 0) throw const ValidationFailure('price_list_not_found');
+  }
+
   Future<ProductPriceSnapshot?> fetchProductPriceSnapshot(int productId) async {
     final rows = await db
         .customSelect(
@@ -67,6 +306,9 @@ final class BackendReadRepository {
       SELECT p.id, p.code, p.name, p.base_unit_code,
              p.default_purchase_price_minor,
              l.source_line_id, l.unit_code, l.currency_code,
+             l.conversion_numerator, l.conversion_denominator,
+             l.base_unit_price_numerator_minor,
+             l.base_unit_price_denominator,
              l.actual_unit_price_minor, l.line_net_amount_minor,
              l.received_quantity_milli, l.business_date,
              l.effective_at_epoch, l.posting_sequence
@@ -80,37 +322,43 @@ final class BackendReadRepository {
         )
         .get();
     if (rows.isEmpty) return null;
-    final row = rows.single.data;
-    final sourceLineId = row['source_line_id'] as String?;
-    return ProductPriceSnapshot(
-      productId: row['id'] as int,
-      code: row['code'] as String,
-      name: row['name'] as String,
-      baseUnitCode: row['base_unit_code'] as String,
-      defaultPurchasePriceMinor: row['default_purchase_price_minor'] as int?,
-      latestActualPurchasePrice: sourceLineId == null
-          ? null
-          : LatestActualPurchasePrice(
-              sourceLineId: sourceLineId,
-              unitCode: row['unit_code'] as String,
-              currencyCode: row['currency_code'] as String,
-              actualUnitPriceMinor: row['actual_unit_price_minor'] as int,
-              lineNetAmountMinor: row['line_net_amount_minor'] as int,
-              receivedQuantityMilli: row['received_quantity_milli'] as int,
-              businessDate: row['business_date'] as int,
-              effectiveAtEpoch: row['effective_at_epoch'] as int,
-              postingSequence: row['posting_sequence'] as int,
-            ),
-    );
+    return _productSnapshotFromRow(rows.single);
   }
 
+  /// Quick picker compatibility API: returns only the first bounded page.
   Future<List<ProductPriceSnapshot>> searchProducts({
     String query = '',
+    int limit = 20,
+  }) async {
+    return (await searchProductsPage(query: query, limit: limit)).items;
+  }
+
+  Future<ProductSearchPage> searchProductsPage({
+    String query = '',
+    ProductSearchCursor? cursor,
     int limit = 20,
   }) async {
     _validateLimit(limit);
     final prefix = SearchKey.normalize(query);
     final upper = '$prefix\uFFFF';
+    final variables = <Variable<Object>>[
+      Variable.withString(prefix),
+      Variable.withString(upper),
+      Variable.withString(prefix),
+      Variable.withString(upper),
+    ];
+    final cursorWhere = cursor == null
+        ? ''
+        : 'WHERE c.normalized_name > ? OR '
+              '(c.normalized_name = ? AND c.id > ?)';
+    if (cursor != null) {
+      variables.addAll([
+        Variable.withString(cursor.normalizedName),
+        Variable.withString(cursor.normalizedName),
+        Variable.withInt(cursor.id),
+      ]);
+    }
+    variables.add(Variable.withInt(limit + 1));
     final rows = await db
         .customSelect(
           '''
@@ -123,30 +371,118 @@ final class BackendReadRepository {
         SELECT id, code, name, normalized_name, base_unit_code,
                default_purchase_price_minor
         FROM catalog_products
-        WHERE active = 1 AND code >= ? AND code < ?
+        WHERE active = 1 AND normalized_code >= ? AND normalized_code < ?
       )
-      SELECT c.id, c.code, c.name, c.base_unit_code,
+      SELECT c.id, c.code, c.name, c.normalized_name, c.base_unit_code,
              c.default_purchase_price_minor,
              l.source_line_id, l.unit_code, l.currency_code,
+             l.conversion_numerator, l.conversion_denominator,
+             l.base_unit_price_numerator_minor,
+             l.base_unit_price_denominator,
              l.actual_unit_price_minor, l.line_net_amount_minor,
              l.received_quantity_milli, l.business_date,
              l.effective_at_epoch, l.posting_sequence
       FROM candidates c
       LEFT JOIN latest_product_purchase_prices l ON l.product_id = c.id
+      $cursorWhere
       ORDER BY c.normalized_name ASC, c.id ASC
       LIMIT ?;
       ''',
-          variables: [
-            Variable.withString(prefix),
-            Variable.withString(upper),
-            Variable.withString(prefix),
-            Variable.withString(upper),
-            Variable.withInt(limit),
-          ],
+          variables: variables,
           readsFrom: {db.catalogProducts, db.latestProductPurchasePrices},
         )
         .get();
-    return rows.map(_productSnapshotFromRow).toList(growable: false);
+    final hasMore = rows.length > limit;
+    final pageRows = hasMore ? rows.take(limit).toList() : rows;
+    final items = pageRows.map(_productSnapshotFromRow).toList(growable: false);
+    ProductSearchCursor? nextCursor;
+    if (hasMore && pageRows.isNotEmpty) {
+      final data = pageRows.last.data;
+      nextCursor = ProductSearchCursor(
+        normalizedName: data['normalized_name'] as String,
+        id: data['id'] as int,
+      );
+    }
+    return ProductSearchPage(
+      items: items,
+      nextCursor: nextCursor,
+      hasMore: hasMore,
+    );
+  }
+
+  Future<PartySearchPage> searchPartiesPage({
+    String query = '',
+    PartySearchCursor? cursor,
+    int limit = 20,
+  }) async {
+    _validateLimit(limit);
+    final prefix = SearchKey.normalize(query);
+    final upper = '$prefix\uFFFF';
+    final variables = <Variable<Object>>[
+      Variable.withString(prefix),
+      Variable.withString(upper),
+      Variable.withString(prefix),
+      Variable.withString(upper),
+    ];
+    final cursorWhere = cursor == null
+        ? ''
+        : 'WHERE c.normalized_name > ? OR '
+              '(c.normalized_name = ? AND c.id > ?)';
+    if (cursor != null) {
+      variables.addAll([
+        Variable.withString(cursor.normalizedName),
+        Variable.withString(cursor.normalizedName),
+        Variable.withInt(cursor.id),
+      ]);
+    }
+    variables.add(Variable.withInt(limit + 1));
+    final rows = await db
+        .customSelect(
+          '''
+      WITH candidates AS (
+        SELECT id, code, name, normalized_name, kind, phone, active
+        FROM catalog_parties
+        WHERE active = 1 AND normalized_name >= ? AND normalized_name < ?
+        UNION
+        SELECT id, code, name, normalized_name, kind, phone, active
+        FROM catalog_parties
+        WHERE active = 1 AND normalized_code >= ? AND normalized_code < ?
+      )
+      SELECT c.id, c.code, c.name, c.normalized_name, c.kind, c.phone, c.active
+      FROM candidates c
+      $cursorWhere
+      ORDER BY c.normalized_name ASC, c.id ASC
+      LIMIT ?;
+      ''',
+          variables: variables,
+          readsFrom: {db.catalogParties},
+        )
+        .get();
+    final hasMore = rows.length > limit;
+    final pageRows = hasMore ? rows.take(limit).toList() : rows;
+    final items = pageRows
+        .map(
+          (row) => PartySummary(
+            id: row.data['id'] as int,
+            code: row.data['code'] as String,
+            name: row.data['name'] as String,
+            kind: row.data['kind'] as String,
+            phone: row.data['phone'] as String?,
+            active: (row.data['active'] as int) == 1,
+          ),
+        )
+        .toList(growable: false);
+    final last = pageRows.isEmpty ? null : pageRows.last.data;
+    return PartySearchPage(
+      items: items,
+      hasMore: hasMore,
+      nextCursor: hasMore && last != null
+          ? PartySearchCursor(
+              normalizedName: last['normalized_name'] as String,
+              id: last['id'] as int,
+            )
+          : null,
+    );
   }
 
   Future<StockBalanceSnapshot?> fetchStockBalance({
@@ -186,25 +522,28 @@ final class BackendReadRepository {
 
   Future<DocumentHistoryPage> fetchDocumentHistory({
     DocumentHistoryCursor? cursor,
+    String? documentType,
+    int? partyId,
     int limit = 20,
   }) async {
     _validateLimit(limit);
+    final conditions = <String>[];
     final variables = <Variable<Object>>[];
-    final where = StringBuffer();
     if (cursor != null) {
-      where.write(
-        'WHERE effective_at_epoch < ? OR '
-        '(effective_at_epoch = ? AND posting_sequence < ?) OR '
-        '(effective_at_epoch = ? AND posting_sequence = ? AND id < ?)',
-      );
+      conditions.add('(effective_at_epoch, posting_sequence, id) < (?, ?, ?)');
       variables.addAll([
-        Variable.withInt(cursor.effectiveAtEpoch),
-        Variable.withInt(cursor.effectiveAtEpoch),
-        Variable.withInt(cursor.postingSequence),
         Variable.withInt(cursor.effectiveAtEpoch),
         Variable.withInt(cursor.postingSequence),
         Variable.withInt(cursor.id),
       ]);
+    }
+    if (documentType != null) {
+      conditions.add('document_type = ?');
+      variables.add(Variable.withString(documentType));
+    }
+    if (partyId != null) {
+      conditions.add('party_id = ?');
+      variables.add(Variable.withInt(partyId));
     }
     variables.add(Variable.withInt(limit + 1));
     final rows = await db
@@ -214,7 +553,7 @@ final class BackendReadRepository {
              effective_at_epoch, posting_sequence, party_id,
              total_minor, status
       FROM document_summaries
-      ${where.toString()}
+      ${conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}'}
       ORDER BY effective_at_epoch DESC, posting_sequence DESC, id DESC
       LIMIT ?;
       ''',
@@ -254,11 +593,142 @@ final class BackendReadRepository {
     );
   }
 
-  /// Writes only a posted-price fact and projection.
-  ///
-  /// A future approved purchase command must call the equivalent operation on
-  /// its existing transaction, together with all purchase/stock/ledger writes.
-  /// This method is not a purchase-posting API and is kept for backend proof.
+  /// Writes multiple posted price facts under one operation receipt.
+  /// This is an adapter for backend proof and later command integration, not a
+  /// public purchase-posting workflow.
+  Future<PostedPurchasePriceResult> recordPostedPurchasePriceBatch({
+    required String operationId,
+    required String payloadHash,
+    required List<PostedPurchasePriceLine> lines,
+    int createdAtEpoch = 0,
+  }) async {
+    final normalizedOperationId = operationId.trim();
+    if (normalizedOperationId.isEmpty || payloadHash.isEmpty || lines.isEmpty) {
+      throw const ValidationFailure('operation_identity_required');
+    }
+    final sourceLines = lines.map((line) => line.sourceLineId.trim()).toList();
+    if (sourceLines.any((line) => line.isEmpty) ||
+        sourceLines.toSet().length != sourceLines.length) {
+      throw const ValidationFailure('purchase_price_source_line_invalid');
+    }
+
+    return db.transaction(() async {
+      final existing =
+          await (db.select(db.operationReceipts)
+                ..where((t) => t.operationId.equals(normalizedOperationId)))
+              .getSingleOrNull();
+      if (existing != null) {
+        if (existing.payloadHash != payloadHash) {
+          throw IdempotencyConflictFailure(normalizedOperationId);
+        }
+        final existingEvents =
+            await (db.select(db.purchasePriceEvents)
+                  ..where(
+                    (t) => t.sourceOperationId.equals(normalizedOperationId),
+                  )
+                  ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+                .get();
+        return PostedPurchasePriceResult(
+          operationId: normalizedOperationId,
+          eventIds: existingEvents
+              .map((event) => event.id)
+              .toList(growable: false),
+          wasExisting: true,
+        );
+      }
+
+      final productIds = lines.map((line) => line.productId).toSet().toList();
+      final placeholders = List.filled(productIds.length, '?').join(', ');
+      final unitRows = await db
+          .customSelect(
+            '''
+        SELECT u.product_id, u.unit_code, u.conversion_numerator,
+               u.conversion_denominator
+        FROM product_units u
+        JOIN catalog_products p ON p.id = u.product_id
+        WHERE u.active = 1 AND p.active = 1 AND u.product_id IN ($placeholders);
+        ''',
+            variables: productIds.map(Variable.withInt).toList(),
+            readsFrom: {db.productUnits, db.catalogProducts},
+          )
+          .get();
+      final unitMap = <String, (int, int)>{};
+      for (final row in unitRows) {
+        unitMap['${row.data['product_id']}:${row.data['unit_code']}'] = (
+          row.data['conversion_numerator'] as int,
+          row.data['conversion_denominator'] as int,
+        );
+      }
+
+      await db
+          .into(db.operationReceipts)
+          .insert(
+            OperationReceiptsCompanion.insert(
+              operationId: normalizedOperationId,
+              payloadHash: payloadHash,
+              resultCode: 'posted_purchase_price_batch',
+              resultCount: lines.length,
+              status: 'pending',
+              createdAtEpoch: createdAtEpoch,
+            ),
+          );
+
+      final eventIds = <int>[];
+      for (final line in lines) {
+        _validatePostedPriceLine(line);
+        final conversion = unitMap['${line.productId}:${line.unitCode.trim()}'];
+        if (conversion == null) throw const ValidationFailure('unit_not_found');
+        final basePrice = _baseUnitPrice(
+          line.actualUnitPriceMinor,
+          conversion.$1,
+          conversion.$2,
+        );
+        final eventId = await db
+            .into(db.purchasePriceEvents)
+            .insert(
+              PurchasePriceEventsCompanion.insert(
+                productId: line.productId,
+                sourceOperationId: normalizedOperationId,
+                sourceLineId: line.sourceLineId.trim(),
+                unitCode: line.unitCode.trim(),
+                currencyCode: line.currencyCode.trim().toUpperCase(),
+                conversionNumerator: Value(conversion.$1),
+                conversionDenominator: Value(conversion.$2),
+                baseUnitPriceNumeratorMinor: Value(basePrice.numeratorMinor),
+                baseUnitPriceDenominator: Value(basePrice.denominator),
+                actualUnitPriceMinor: line.actualUnitPriceMinor,
+                lineNetAmountMinor: line.lineNetAmountMinor,
+                receivedQuantityMilli: line.receivedQuantityMilli,
+                businessDate: line.businessDate,
+                effectiveAtEpoch: line.effectiveAtEpoch,
+                postingSequence: line.postingSequence,
+                postedAtEpoch: line.postedAtEpoch,
+                isCommercial: Value(line.isCommercial),
+              ),
+            );
+        eventIds.add(eventId);
+      }
+      for (final productId in lines.map((line) => line.productId).toSet()) {
+        await _refreshLatestPurchasePrice(productId);
+      }
+      await (db.update(
+        db.operationReceipts,
+      )..where((t) => t.operationId.equals(normalizedOperationId))).write(
+        OperationReceiptsCompanion(
+          status: const Value('committed'),
+          committedAtEpoch: Value(createdAtEpoch),
+        ),
+      );
+      return PostedPurchasePriceResult(
+        operationId: normalizedOperationId,
+        eventIds: eventIds,
+        wasExisting: false,
+      );
+    });
+  }
+
+  /// Backward-compatible single-line adapter. New callers should use the
+  /// batch method so one operation receipt represents the whole action.
   Future<int> recordPostedPurchasePrice({
     required int productId,
     required String sourceOperationId,
@@ -272,51 +742,37 @@ final class BackendReadRepository {
     required int effectiveAtEpoch,
     required int postingSequence,
     required int postedAtEpoch,
+    bool isCommercial = true,
   }) async {
-    if (actualUnitPriceMinor < 0 || lineNetAmountMinor < 0) {
-      throw const ValidationFailure('purchase_price_negative');
-    }
-    if (receivedQuantityMilli <= 0 || postingSequence < 0) {
-      throw const ValidationFailure('purchase_price_quantity_invalid');
-    }
-    if (unitCode.trim().isEmpty || currencyCode.trim().isEmpty) {
-      throw const ValidationFailure('purchase_price_unit_required');
-    }
-
-    return db.transaction(() async {
-      final product = await (db.select(
-        db.catalogProducts,
-      )..where((t) => t.id.equals(productId))).getSingleOrNull();
-      if (product == null) {
-        throw const ValidationFailure('product_not_found');
-      }
-      final eventId = await db
-          .into(db.purchasePriceEvents)
-          .insert(
-            PurchasePriceEventsCompanion.insert(
-              productId: productId,
-              sourceOperationId: sourceOperationId,
-              sourceLineId: sourceLineId,
-              unitCode: unitCode.trim(),
-              currencyCode: currencyCode.trim(),
-              actualUnitPriceMinor: actualUnitPriceMinor,
-              lineNetAmountMinor: lineNetAmountMinor,
-              receivedQuantityMilli: receivedQuantityMilli,
-              businessDate: businessDate,
-              effectiveAtEpoch: effectiveAtEpoch,
-              postingSequence: postingSequence,
-              postedAtEpoch: postedAtEpoch,
-            ),
-          );
-      await _refreshLatestPurchasePrice(productId);
-      return eventId;
-    });
+    final line = PostedPurchasePriceLine(
+      productId: productId,
+      sourceLineId: sourceLineId,
+      unitCode: unitCode,
+      currencyCode: currencyCode,
+      actualUnitPriceMinor: actualUnitPriceMinor,
+      lineNetAmountMinor: lineNetAmountMinor,
+      receivedQuantityMilli: receivedQuantityMilli,
+      businessDate: businessDate,
+      effectiveAtEpoch: effectiveAtEpoch,
+      postingSequence: postingSequence,
+      postedAtEpoch: postedAtEpoch,
+      isCommercial: isCommercial,
+    );
+    final result = await recordPostedPurchasePriceBatch(
+      operationId: sourceOperationId,
+      payloadHash: _linePayload(line),
+      lines: [line],
+      createdAtEpoch: postedAtEpoch,
+    );
+    return result.eventIds.single;
   }
 
   Future<void> reversePostedPurchasePrice(
     String sourceLineId,
-    int epoch,
-  ) async {
+    int epoch, {
+    String reason = 'reversed',
+  }) async {
+    if (epoch < 0) throw const ValidationFailure('reversal_time_invalid');
     await db.transaction(() async {
       final event = await (db.select(
         db.purchasePriceEvents,
@@ -328,8 +784,33 @@ final class BackendReadRepository {
         await (db.update(db.purchasePriceEvents)
               ..where((t) => t.id.equals(event.id)))
             .write(PurchasePriceEventsCompanion(reversedAtEpoch: Value(epoch)));
+        await db
+            .into(db.purchasePriceReversals)
+            .insert(
+              PurchasePriceReversalsCompanion.insert(
+                sourceEventId: event.id,
+                reversedAtEpoch: epoch,
+                reason: Value(reason),
+              ),
+            );
       }
       await _refreshLatestPurchasePrice(event.productId);
+    });
+  }
+
+  /// Rebuilds selected latest-price projection rows from canonical facts.
+  ///
+  /// The caller supplies a bounded repair scope; normal screens must not call
+  /// this with an unbounded history scan.
+  Future<void> rebuildLatestPurchasePriceProjectionForProducts(
+    Iterable<int> productIds,
+  ) async {
+    final ids = productIds.toSet();
+    if (ids.isEmpty) return;
+    await db.transaction(() async {
+      for (final productId in ids) {
+        await _refreshLatestPurchasePrice(productId);
+      }
     });
   }
 
@@ -338,7 +819,9 @@ final class BackendReadRepository {
         await (db.select(db.purchasePriceEvents)
               ..where(
                 (t) =>
-                    t.productId.equals(productId) & t.reversedAtEpoch.isNull(),
+                    t.productId.equals(productId) &
+                    t.reversedAtEpoch.isNull() &
+                    t.isCommercial.equals(true),
               )
               ..orderBy([
                 (t) => OrderingTerm.desc(t.effectiveAtEpoch),
@@ -362,6 +845,12 @@ final class BackendReadRepository {
             sourceLineId: event.sourceLineId,
             unitCode: event.unitCode,
             currencyCode: event.currencyCode,
+            conversionNumerator: Value(event.conversionNumerator),
+            conversionDenominator: Value(event.conversionDenominator),
+            baseUnitPriceNumeratorMinor: Value(
+              event.baseUnitPriceNumeratorMinor,
+            ),
+            baseUnitPriceDenominator: Value(event.baseUnitPriceDenominator),
             actualUnitPriceMinor: event.actualUnitPriceMinor,
             lineNetAmountMinor: event.lineNetAmountMinor,
             receivedQuantityMilli: event.receivedQuantityMilli,
@@ -387,6 +876,12 @@ final class BackendReadRepository {
               sourceLineId: sourceLineId,
               unitCode: data['unit_code'] as String,
               currencyCode: data['currency_code'] as String,
+              conversionNumerator: data['conversion_numerator'] as int,
+              conversionDenominator: data['conversion_denominator'] as int,
+              baseUnitPriceNumeratorMinor:
+                  data['base_unit_price_numerator_minor'] as int,
+              baseUnitPriceDenominator:
+                  data['base_unit_price_denominator'] as int,
               actualUnitPriceMinor: data['actual_unit_price_minor'] as int,
               lineNetAmountMinor: data['line_net_amount_minor'] as int,
               receivedQuantityMilli: data['received_quantity_milli'] as int,
@@ -395,6 +890,63 @@ final class BackendReadRepository {
               postingSequence: data['posting_sequence'] as int,
             ),
     );
+  }
+
+  static void _validatePostedPriceLine(PostedPurchasePriceLine line) {
+    if (line.actualUnitPriceMinor < 0 || line.lineNetAmountMinor < 0) {
+      throw const ValidationFailure('purchase_price_negative');
+    }
+    if (line.actualUnitPriceMinor > _maxSqliteInteger ||
+        line.lineNetAmountMinor > _maxSqliteInteger ||
+        line.receivedQuantityMilli > _maxSqliteInteger) {
+      throw const ValidationFailure('purchase_price_overflow');
+    }
+    if (line.receivedQuantityMilli <= 0 || line.postingSequence < 0) {
+      throw const ValidationFailure('purchase_price_quantity_invalid');
+    }
+    if (line.unitCode.trim().isEmpty || line.currencyCode.trim().isEmpty) {
+      throw const ValidationFailure('purchase_price_unit_required');
+    }
+  }
+
+  static BaseUnitPrice _baseUnitPrice(
+    int actualUnitPriceMinor,
+    int conversionNumerator,
+    int conversionDenominator,
+  ) {
+    final numerator =
+        BigInt.from(actualUnitPriceMinor) * BigInt.from(conversionDenominator);
+    final denominator = BigInt.from(conversionNumerator);
+    if (numerator > BigInt.from(_maxSqliteInteger) ||
+        denominator > BigInt.from(_maxSqliteInteger)) {
+      throw const ValidationFailure('purchase_price_overflow');
+    }
+    return BaseUnitPrice(
+      numeratorMinor: numerator.toInt(),
+      denominator: denominator.toInt(),
+    );
+  }
+
+  static String _linePayload(PostedPurchasePriceLine line) {
+    return [
+      line.productId,
+      line.sourceLineId.trim(),
+      line.unitCode.trim(),
+      line.currencyCode.trim().toUpperCase(),
+      line.actualUnitPriceMinor,
+      line.lineNetAmountMinor,
+      line.receivedQuantityMilli,
+      line.businessDate,
+      line.effectiveAtEpoch,
+      line.postingSequence,
+      line.postedAtEpoch,
+      line.isCommercial,
+    ].join('|');
+  }
+
+  static String? _optionalTrim(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   void _validateLimit(int limit) {
