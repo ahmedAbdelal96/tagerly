@@ -16,6 +16,16 @@ Each row preserves the original BR Q identifier. A decision is **confirmed** onl
 
 Consequences of Q-01: purchased quantity and carrying cost enter the trader's inventory; sale creates the trader's revenue and COGS; an unpaid purchase is a supplier payable; payment later settles that payable and is not a second purchase or expense. No parallel consignment ledger or commission calculation is to be designed for V1.
 
+### Phase 3.1 price semantic clarification
+
+For product master/read-model use, the latest actual purchase price is kept
+separate from costing: it is the agreed unit price on the newest valid posted
+purchase line, selected by effective business time, posting sequence and stable
+source ID. Invoice-wide discount/free-quantity dilution belongs to a separate
+net/effective-cost value. The source purchase-price fact is immutable and a
+reversal recomputes the projection from remaining valid facts. This clarification
+does not approve Q-05 or permit a sale to use MWA/FIFO before owner selection.
+
 ## Remaining decisions and blocking scope
 
 | ID | Exact question from BR | Evidence / current boundary | Recommended resolution to review | Affected operations | Status / owner action |
@@ -46,3 +56,4 @@ Consequences of Q-01: purchased quantity and carrying cost enter the trader's in
 ## Traceability
 
 The implementation roadmap gates each slice against this register. `BUSINESS_REQUIREMENTS.md` remains the requirements source; `BUSINESS_RULES.md`, `ACCOUNTING_ENGINE.md` and `DATABASE_DESIGN.md` must link back to the relevant IDs rather than duplicate policy text.
+
