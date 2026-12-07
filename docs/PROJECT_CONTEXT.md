@@ -1,12 +1,18 @@
 # Tagerly project context
 
-**Snapshot:** 7 December 2026. **Phase:** Phase 2 — Business and database engineering documentation. The Phase 1 executable Flutter foundation is preserved; live financial workflows, final production schema and unresolved accounting policies remain gated.
+**Snapshot:** 7 December 2026. **Phase:** Phase 3.1 backend foundation completed; Phase 3.2 is not started. The Phase 1 executable Flutter foundation and Phase 2 engineering contracts are preserved; live financial workflows, final production migrations and unresolved accounting policies remain gated.
 
 ## Current repository state
 
 In addition to `AGENTS.md`, `docs/`, and `design/stitch/`, the workspace now contains the executable Flutter foundation (`pubspec.yaml`, `pubspec.lock`, `l10n.yaml`, `assets/fonts/`, `android/`, `lib/`, `test/`, `integration_test/`), initialized as a local Git repository (`origin` pointing to `https://github.com/ahmedAbdelal96/tagerly.git`).
 
 See `docs/DEVELOPMENT_SETUP.md`, `docs/FOUNDATION_IMPLEMENTATION_REPORT.md`, and `docs/DATABASE_TECHNOLOGY_PROOF.md` for installed SDK versions, resolved dependencies, test results, and remaining environment blockers.
+
+The approved Phase 3.1 foundation adds backend-only relational Drift tables,
+read models, purchase-price facts and a rebuildable latest-price projection.
+It is not a live purchase/sale posting workflow and does not select Q-05 or
+any other open business decision. Phase 3.2 remains a separate owner-authorized
+task.
 
 ## Product scope
 
