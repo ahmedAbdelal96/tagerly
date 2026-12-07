@@ -28,7 +28,7 @@ void main() {
     try {
       final health = await db.inspectHealth();
       expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 8);
+      expect(health.schemaVersion, 9);
       final masters = BackendReadRepository(db);
       final purchases = PurchasePostingRepository(db);
       final reads = ReconciliationReadRepository(db);

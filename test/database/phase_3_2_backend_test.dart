@@ -272,15 +272,13 @@ void main() {
     expect(text, contains('idx_document_history_order'));
   });
 
-  test(
-    'v1 relational database migrates without losing price history',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'tagerly_migration_',
-      );
-      final file = File(p.join(directory.path, 'v1.db'));
-      final raw = sqlite.sqlite3.open(file.path);
-      raw.execute('''
+  test('v1 relational database migrates without losing price history', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'tagerly_migration_',
+    );
+    final file = File(p.join(directory.path, 'v1.db'));
+    final raw = sqlite.sqlite3.open(file.path);
+    raw.execute('''
       CREATE TABLE catalog_products (
         id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
         name TEXT NOT NULL, normalized_name TEXT NOT NULL,
@@ -331,54 +329,68 @@ void main() {
         VALUES (1, 1, 'mig-line', 'piece', 'EGP', 77, 77, 1000, 20261201, 1, 1);
       PRAGMA user_version = 1;
     ''');
-      raw.close();
+    raw.close();
 
-      await db.close();
-      final migrated = AppDatabase(NativeDatabase(file));
-      final health = await migrated.inspectHealth();
-      expect(health.isReady, isTrue, reason: health.errorDetail);
-      expect(health.schemaVersion, 8);
-      final reconciliationTables = await migrated
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
-            "('stock_reconciliation_lines', 'cash_reconciliations') ORDER BY name",
-          )
-          .get();
-      expect(
-        reconciliationTables.map((row) => row.read<String>('name')).toList(),
-        ['cash_reconciliations', 'stock_reconciliation_lines'],
-      );
-      final migratedColumns = await migrated
-          .customSelect('PRAGMA table_info(stock_reconciliation_lines)')
-          .get();
-      expect(
-        migratedColumns.map((row) => row.read<String>('name')),
-        containsAll([
-          'valuation_source',
-          'valuation_source_event_id',
-          'valuation_cost_minor',
-          'adjustment_document_id',
-          'adjustment_movement_id',
-          'adjustment_journal_entry_id',
-        ]),
-      );
-      final movementColumns = await migrated
-          .customSelect('PRAGMA table_info(inventory_movements)')
-          .get();
-      expect(
-        movementColumns.map((row) => row.read<String>('name')),
-        contains('stock_reconciliation_line_id'),
-      );
-      expect(
-        (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!
-            .latestActualPurchasePrice!
-            .actualUnitPriceMinor,
-        77,
-      );
-      await migrated.close();
-      await directory.delete(recursive: true);
-    },
-  );
+    await db.close();
+    final migrated = AppDatabase(NativeDatabase(file));
+    final health = await migrated.inspectHealth();
+    expect(health.isReady, isTrue, reason: health.errorDetail);
+    expect(health.schemaVersion, 9);
+    final reconciliationTables = await migrated
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+          "('stock_reconciliation_lines', 'cash_reconciliations', 'opening_balance_records', "
+          "'opening_cash_entries', 'opening_party_entries', 'opening_stock_lines', "
+          "'correction_records', 'financial_report_adjustments') ORDER BY name",
+        )
+        .get();
+    expect(
+      reconciliationTables.map((row) => row.read<String>('name')).toList(),
+      [
+        'cash_reconciliations',
+        'correction_records',
+        'financial_report_adjustments',
+        'opening_balance_records',
+        'opening_cash_entries',
+        'opening_party_entries',
+        'opening_stock_lines',
+        'stock_reconciliation_lines',
+      ],
+    );
+    final migratedColumns = await migrated
+        .customSelect('PRAGMA table_info(stock_reconciliation_lines)')
+        .get();
+    expect(
+      migratedColumns.map((row) => row.read<String>('name')),
+      containsAll([
+        'valuation_source',
+        'valuation_source_event_id',
+        'valuation_cost_minor',
+        'adjustment_document_id',
+        'adjustment_movement_id',
+        'adjustment_journal_entry_id',
+      ]),
+    );
+    final movementColumns = await migrated
+        .customSelect('PRAGMA table_info(inventory_movements)')
+        .get();
+    expect(
+      movementColumns.map((row) => row.read<String>('name')),
+      containsAll([
+        'stock_reconciliation_line_id',
+        'opening_stock_line_id',
+        'correction_document_id',
+      ]),
+    );
+    expect(
+      (await BackendReadRepository(migrated).fetchProductPriceSnapshot(1))!
+          .latestActualPurchasePrice!
+          .actualUnitPriceMinor,
+      77,
+    );
+    await migrated.close();
+    await directory.delete(recursive: true);
+  });
   test(
     'encrypted relational database rejects plaintext and wrong-key opens',
     () async {

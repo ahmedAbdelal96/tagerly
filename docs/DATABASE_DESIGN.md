@@ -1,6 +1,6 @@
 # Tagerly production database design
 
-**Status:** Phase 3.7 expenses, withdrawals and rebuildable report projections implemented on schema v8 with encrypted host/integration evidence; corrections, backup/restore and Android acceptance remain gated.
+**Status:** Phase 3.8 opening balances, safe corrections and rebuildable report projections implemented on schema v9 with encrypted host/integration evidence; backup/restore and Android acceptance remain gated.
 **Database:** one managed encrypted Drift/SQLite database per local activity, using the existing `NativeDatabase`/SQLite3MultipleCiphers direction after Android verification.
 **Authority:** business rules and decisions in the sibling Phase 2 documents.
 
@@ -13,14 +13,14 @@
 - Q-01 is resolved to trader-owned purchases. Q-03–Q-09 and Q-11/Q-14 policy fields remain explicit and nullable/typed rather than guessed.
 - The disposable `ProofDatabase` remains isolated. It is evidence for transaction/encryption shape, not this production schema.
 
-## 1.1 Phase 3.1 through Phase 3.7 implementation boundary
+## 1.1 Phase 3.1 through Phase 3.8 implementation boundary
 
 The backend foundation now contains a small query-driven relational slice in
 `lib/data/database/app_database.dart`. It is deliberately not wired to UI. Phase
 3.2 had no live purchase/sale command. Phases 3.3–3.6 now add the approved
 purchase, sale/collection, safe source-linked return and reconciliation snapshot
 slices while keeping
-unsafe corrections and unresolved exceptional variance policies out of scope:
+unsupported corrections and unresolved exceptional variance policies out of scope:
 
 - `catalog_products` and `product_units` hold product identity and exact unit
   conversion data. Product search uses the normalized-name/id index while the
@@ -62,12 +62,14 @@ search keys and the production posting tables. `AppDatabase.encryptedFile` valid
 missing keys and configures WAL/FULL; Android key provisioning and packaging
   remain separate release gates. Production purchase, supplier payment and
   explicit cash funding, sale, customer collection, safe returns and
-  reconciliation snapshots now use schema v8 and the same transaction
+  reconciliation snapshots now use schema v9 and the same transaction
   boundary. Phase 3.6.1 adds adjustment references on reconciliation rows,
   reconciliation-linked inventory movements and dedicated journal roles.
   Phase 3.7 adds expense categories and immutable category snapshots, owner
   withdrawals, and a daily financial summary projection rebuilt from canonical
-  documents, cash entries, journal lines and sale/return facts.
+  documents, cash entries, journal lines and sale/return facts. Phase 3.8 adds
+  opening-balance source tables, independent duplicate guards, correction
+  lifecycle links, signed report adjustments and schema v9 migration support.
 
 Schema v4 adds customer sale columns, `sale_lines`, `customer_entries`, signed
 outbound inventory movements and customer journal roles. Schema v3 adds
@@ -163,6 +165,22 @@ Types below are logical types mapped to Drift. `TEXT_ID` is a stable locally gen
 | `owner_withdrawals` | Immutable owner cash/equity movement separate from business expenses | Unique document FK; date/id index; positive amount check | Append-only |
 | `financial_daily_summaries` | Exact daily report facts for sales, historical COGS/returns, cash movements, expenses, withdrawals and reconciliation variances | PK business date; nonnegative contribution checks | Incremental in transaction; set-based rebuildable projection |
 
+### Phase 3.8 opening and correction facts
+
+| Table | Purpose and important columns | Keys/constraints/indexes | Mutability |
+|---|---|---|---|
+| `opening_balance_records` | Independent duplicate guard for cashbox, product/location or party opening scope | Unique `(scope_type,scope_key)`; document index | Append-only |
+| `opening_cash_entries` / `opening_party_entries` | Immutable practical opening facts with amount, direction, currency and date snapshots | One row per document; party/cash indexes through source tables | Append-only |
+| `opening_stock_lines` | Multiline initial quantity, exact conversion and trustworthy acquisition value | Unique source line, document line/product; product/location index | Append-only |
+| `correction_records` | One safe cancellation/replacement per original with linked reversal/replacement IDs | Unique operation, original and reversal; original index; typed kind/status checks | Append-only |
+| `financial_report_adjustments` | Signed report contribution for a correction, applied once and included by rebuild | Unique reversal document; business-date index; bounded signed fields | Append-only |
+
+`inventory_movements` additionally allows exactly one opening-stock or
+correction-document source and retains the signed quantity/carrying delta.
+`financial_documents` schema v9 includes the three opening document types and
+the correction reversal type. No status rewrite or hard delete is required;
+the lifecycle is represented by the append-only correction record and links.
+
 ## 4. Constraints and lifecycle rules
 
 - All business tables carry `activity_id` directly or through a parent and use foreign keys with `ON DELETE RESTRICT`. No posted row may be deleted by UI.
@@ -221,6 +239,11 @@ all existing rows, then adds nullable reconciliation valuation and posting
   backfills daily summaries from existing canonical v7 facts. The migration is
   forward-only and preserves Phase 3.6 snapshots,
 price facts and prior movement/journal history.
+Schema v9 rebuilds the constrained financial-document and inventory-movement
+tables, permits opening document types and signed correction movements, updates
+the supplier-entry reversal check, and creates opening/correction source and
+signed report-adjustment tables. Existing rows are copied before foreign keys
+are restored; no posted business data is deleted.
 The
 production encrypted-file factory still fails closed and must be verified on
 Android before live customer data. No destructive reset, backup shortcut or

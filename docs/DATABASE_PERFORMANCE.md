@@ -184,8 +184,29 @@ host using chacha20, a representative fixture of 20 products, 20 purchases,
 The profit-report plan used `financial_daily_summaries`' integer primary-key
 range (`business_date>? AND business_date<?`). The encrypted file was 475,136
 bytes after a WAL truncate and WAL was 0 bytes. The benchmark emitted cipher
-`chacha20` and schema v8. These are Windows host measurements only; they do not
+`chacha20` and schema v9. These are Windows host measurements only; they do not
 claim Android P95, RSS, startup or frame performance.
+
+Phase 3.8 adds bounded correction dependency reads on the existing
+`idx_inventory_movements_product_location` path, opening-scope uniqueness and
+the signed report-adjustment projection. The encrypted Windows benchmark used
+chacha20 with schema v9 and a representative fixture of 20 products, 20
+purchases, 20 sales and 20 cancellations. Thirty warm preview samples and 20
+durable cancellations measured:
+
+| Operation | P95 |
+|---|---:|
+| Correction preview | 0.822 ms |
+| Correction cancellation | 7.448 ms |
+
+The dependency plan was `SEARCH inventory_movements USING COVERING INDEX
+idx_inventory_movements_product_location (product_id=? AND location_id=? AND
+id>?)`. The encrypted database was 565,248 bytes after WAL truncate and WAL
+was 0 bytes; cipher was chacha20. These are host measurements only and do not
+establish Android encryption, startup, memory or release-device performance.
+Opening and correction writes remain single SQLite transactions with bounded
+product/party/cash reads; no historical movement sum is used to initialize an
+opening count or presentation contract.
 
 ## 8. Performance regression gates
 

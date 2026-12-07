@@ -15,21 +15,25 @@ final class ReportProjectionRepository {
 
   final AppDatabase db;
 
-  static Future<void> applyDocument(AppDatabase db, int documentId) async {
+  /// Reads one document's report contribution without changing projections.
+  /// Corrections use this same calculation so a reversal cannot drift from the
+  /// normal posting projection.
+  static Future<ReportContribution> readDocumentContribution(
+    AppDatabase db,
+    int documentId,
+  ) async {
     final document = await (db.select(
       db.financialDocuments,
     )..where((t) => t.id.equals(documentId))).getSingleOrNull();
     if (document == null) {
       throw const DatabaseFailure('report_document_missing');
     }
-
-    var delta = _DailyDelta.zero(document.businessDate);
+    var delta = ReportContribution.zero(document.businessDate);
     switch (document.documentType) {
       case 'sale':
         final cogs = await _sum(
           db,
-          'SELECT COALESCE(SUM(cost_of_goods_sold_minor), 0) AS total '
-          'FROM sale_lines WHERE document_id = ?',
+          'SELECT COALESCE(SUM(cost_of_goods_sold_minor), 0) AS total FROM sale_lines WHERE document_id = ?',
           documentId,
         );
         delta = delta.copyWith(
@@ -40,19 +44,17 @@ final class ReportProjectionRepository {
       case 'purchase':
         delta = delta.copyWith(purchaseNet: document.netTotalMinor);
       case 'purchase_return':
-        final settlement = await _sum(
-          db,
-          'SELECT COALESCE(SUM(settlement_minor), 0) AS total '
-          'FROM purchase_return_lines WHERE document_id = ?',
-          documentId,
+        delta = delta.copyWith(
+          purchaseReturnSettlement: await _sum(
+            db,
+            'SELECT COALESCE(SUM(settlement_minor), 0) AS total FROM purchase_return_lines WHERE document_id = ?',
+            documentId,
+          ),
         );
-        delta = delta.copyWith(purchaseReturnSettlement: settlement);
       case 'sale_return':
         final values = await db
             .customSelect(
-              'SELECT COALESCE(SUM(settlement_minor), 0) AS settlement, '
-              'COALESCE(SUM(reversed_cost_minor), 0) AS reversed_cost '
-              'FROM sale_return_lines WHERE document_id = ?',
+              'SELECT COALESCE(SUM(settlement_minor), 0) AS settlement, COALESCE(SUM(reversed_cost_minor), 0) AS reversed_cost FROM sale_return_lines WHERE document_id = ?',
               variables: [Variable.withInt(documentId)],
             )
             .getSingle();
@@ -61,23 +63,22 @@ final class ReportProjectionRepository {
           cogsReversed: _readInt(values.data['reversed_cost']),
         );
       case 'expense':
-        final amount = await _sum(
-          db,
-          'SELECT amount_minor AS total FROM expense_entries '
-          'WHERE document_id = ?',
-          documentId,
+        delta = delta.copyWith(
+          businessExpense: await _sum(
+            db,
+            'SELECT amount_minor AS total FROM expense_entries WHERE document_id = ?',
+            documentId,
+          ),
         );
-        delta = delta.copyWith(businessExpense: amount);
       case 'owner_withdrawal':
-        final amount = await _sum(
-          db,
-          'SELECT amount_minor AS total FROM owner_withdrawals '
-          'WHERE document_id = ?',
-          documentId,
+        delta = delta.copyWith(
+          ownerWithdrawal: await _sum(
+            db,
+            'SELECT amount_minor AS total FROM owner_withdrawals WHERE document_id = ?',
+            documentId,
+          ),
         );
-        delta = delta.copyWith(ownerWithdrawal: amount);
     }
-
     final cashRows = await db
         .customSelect(
           'SELECT entry_kind, delta_minor FROM cash_entries WHERE document_id = ?',
@@ -92,49 +93,49 @@ final class ReportProjectionRepository {
       switch (kind) {
         case 'sale_receipt':
           delta = delta.copyWith(
-            salesCashInflow: _checkedAdd(delta.salesCashInflow, positive),
+            salesCashInflow: _checkedAddSigned(delta.salesCashInflow, positive),
           );
         case 'customer_collection':
           delta = delta.copyWith(
-            customerCollection: _checkedAdd(delta.customerCollection, positive),
+            customerCollection: _checkedAddSigned(
+              delta.customerCollection,
+              positive,
+            ),
           );
         case 'purchase_payment':
           delta = delta.copyWith(
-            purchaseCashOutflow: _checkedAdd(
+            purchaseCashOutflow: _checkedAddSigned(
               delta.purchaseCashOutflow,
               negative,
             ),
           );
         case 'supplier_payment':
           delta = delta.copyWith(
-            supplierPayment: _checkedAdd(delta.supplierPayment, negative),
+            supplierPayment: _checkedAddSigned(delta.supplierPayment, negative),
           );
         case 'customer_return_cash_refund':
           delta = delta.copyWith(
-            saleReturnCashRefund: _checkedAdd(
+            saleReturnCashRefund: _checkedAddSigned(
               delta.saleReturnCashRefund,
               negative,
             ),
           );
         case 'supplier_return_cash_refund':
           delta = delta.copyWith(
-            purchaseReturnCashRefund: _checkedAdd(
+            purchaseReturnCashRefund: _checkedAddSigned(
               delta.purchaseReturnCashRefund,
               negative,
             ),
           );
         case 'cash_funding':
           delta = delta.copyWith(
-            cashFunding: _checkedAdd(delta.cashFunding, positive),
+            cashFunding: _checkedAddSigned(delta.cashFunding, positive),
           );
       }
     }
-
     final journalRows = await db
         .customSelect(
-          'SELECT account_role, debit_minor, credit_minor '
-          'FROM journal_lines WHERE journal_entry_id IN '
-          '(SELECT id FROM journal_entries WHERE document_id = ?)',
+          'SELECT account_role, debit_minor, credit_minor FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE document_id = ?)',
           variables: [Variable.withInt(documentId)],
         )
         .get();
@@ -145,23 +146,68 @@ final class ReportProjectionRepository {
       switch (row.read<String>('account_role')) {
         case 'stock_shortage_expense':
           delta = delta.copyWith(
-            stockShortage: _checkedAdd(delta.stockShortage, amount),
+            stockShortage: _checkedAddSigned(delta.stockShortage, amount),
           );
         case 'stock_surplus_adjustment':
           delta = delta.copyWith(
-            stockSurplus: _checkedAdd(delta.stockSurplus, amount),
+            stockSurplus: _checkedAddSigned(delta.stockSurplus, amount),
           );
         case 'cash_shortage_variance':
           delta = delta.copyWith(
-            cashShortage: _checkedAdd(delta.cashShortage, amount),
+            cashShortage: _checkedAddSigned(delta.cashShortage, amount),
           );
         case 'cash_surplus_variance':
           delta = delta.copyWith(
-            cashSurplus: _checkedAdd(delta.cashSurplus, amount),
+            cashSurplus: _checkedAddSigned(delta.cashSurplus, amount),
           );
       }
     }
+    return delta;
+  }
 
+  static Future<void> applySignedCorrection(
+    AppDatabase db,
+    int correctionDocumentId,
+    ReportContribution contribution,
+  ) async {
+    final adjustment = contribution.negated();
+    await db
+        .into(db.financialReportAdjustments)
+        .insert(
+          FinancialReportAdjustmentsCompanion.insert(
+            correctionDocumentId: correctionDocumentId,
+            businessDate: adjustment.businessDate,
+            grossSalesMinor: Value(adjustment.grossSales),
+            salesDiscountMinor: Value(adjustment.salesDiscount),
+            salesReturnMinor: Value(adjustment.salesReturn),
+            netCogsMinor: Value(adjustment.netCogs),
+            cogsReversedMinor: Value(adjustment.cogsReversed),
+            purchaseNetMinor: Value(adjustment.purchaseNet),
+            purchaseReturnSettlementMinor: Value(
+              adjustment.purchaseReturnSettlement,
+            ),
+            salesCashInflowMinor: Value(adjustment.salesCashInflow),
+            customerCollectionMinor: Value(adjustment.customerCollection),
+            purchaseCashOutflowMinor: Value(adjustment.purchaseCashOutflow),
+            supplierPaymentMinor: Value(adjustment.supplierPayment),
+            saleReturnCashRefundMinor: Value(adjustment.saleReturnCashRefund),
+            purchaseReturnCashRefundMinor: Value(
+              adjustment.purchaseReturnCashRefund,
+            ),
+            cashFundingMinor: Value(adjustment.cashFunding),
+            businessExpenseMinor: Value(adjustment.businessExpense),
+            ownerWithdrawalMinor: Value(adjustment.ownerWithdrawal),
+            stockShortageMinor: Value(adjustment.stockShortage),
+            stockSurplusMinor: Value(adjustment.stockSurplus),
+            cashShortageMinor: Value(adjustment.cashShortage),
+            cashSurplusMinor: Value(adjustment.cashSurplus),
+          ),
+        );
+    await _applyDelta(db, adjustment);
+  }
+
+  static Future<void> applyDocument(AppDatabase db, int documentId) async {
+    final delta = await readDocumentContribution(db, documentId);
     await _applyDelta(db, delta);
   }
 
@@ -170,10 +216,15 @@ final class ReportProjectionRepository {
     await db.transaction(() async {
       await db.customStatement('DELETE FROM financial_daily_summaries');
       await db.customStatement(_rebuildSql);
+      await db.customStatement(_rebuildAdjustmentUpdateSql);
+      await db.customStatement(_rebuildAdjustmentSql);
     });
   }
 
-  static Future<void> _applyDelta(AppDatabase db, _DailyDelta delta) async {
+  static Future<void> _applyDelta(
+    AppDatabase db,
+    ReportContribution delta,
+  ) async {
     if (delta.isZero) return;
     final existing =
         await (db.select(db.financialDailySummaries)
@@ -208,8 +259,31 @@ final class ReportProjectionRepository {
         (existing.cashShortageMinor, delta.cashShortage),
         (existing.cashSurplusMinor, delta.cashSurplus),
       ]) {
-        _checkedAdd(pair.$1, pair.$2);
+        _checkedAddSigned(pair.$1, pair.$2);
       }
+      await db.customStatement(
+        '''UPDATE financial_daily_summaries SET
+          gross_sales_minor = gross_sales_minor + ?, sales_discount_minor = sales_discount_minor + ?,
+          sales_return_minor = sales_return_minor + ?, net_cogs_minor = net_cogs_minor + ?,
+          cogs_reversed_minor = cogs_reversed_minor + ?, purchase_net_minor = purchase_net_minor + ?,
+          purchase_return_settlement_minor = purchase_return_settlement_minor + ?, sales_cash_inflow_minor = sales_cash_inflow_minor + ?,
+          customer_collection_minor = customer_collection_minor + ?, purchase_cash_outflow_minor = purchase_cash_outflow_minor + ?,
+          supplier_payment_minor = supplier_payment_minor + ?, sale_return_cash_refund_minor = sale_return_cash_refund_minor + ?,
+          purchase_return_cash_refund_minor = purchase_return_cash_refund_minor + ?, cash_funding_minor = cash_funding_minor + ?,
+          business_expense_minor = business_expense_minor + ?, owner_withdrawal_minor = owner_withdrawal_minor + ?,
+          stock_shortage_minor = stock_shortage_minor + ?, stock_surplus_minor = stock_surplus_minor + ?,
+          cash_shortage_minor = cash_shortage_minor + ?, cash_surplus_minor = cash_surplus_minor + ?, updated_at_epoch = ?
+          WHERE business_date = ?''',
+        [
+          ...delta.values,
+          DateTime.now().millisecondsSinceEpoch,
+          delta.businessDate,
+        ],
+      );
+      return;
+    }
+    if (delta.values.any((value) => value < 0)) {
+      throw const DatabaseFailure('report_correction_without_base');
     }
     await db.customStatement(
       '''INSERT INTO financial_daily_summaries (
@@ -263,9 +337,9 @@ final class ReportProjectionRepository {
   static int _readInt(Object? value) =>
       value is int ? value : (value as num?)?.toInt() ?? 0;
 
-  static int _checkedAdd(int left, int right) {
+  static int _checkedAddSigned(int left, int right) {
     final result = left + right;
-    if (result < 0 || result > Money.maxMinorUnits) {
+    if (result.abs() > Money.maxMinorUnits) {
       throw const DatabaseFailure('report_projection_overflow');
     }
     return result;
@@ -331,10 +405,87 @@ FROM (
 )
 GROUP BY business_date;
 ''';
+
+  static const _rebuildAdjustmentSql = '''
+INSERT INTO financial_daily_summaries (
+  business_date, gross_sales_minor, sales_discount_minor, sales_return_minor,
+  net_cogs_minor, cogs_reversed_minor, purchase_net_minor,
+  purchase_return_settlement_minor, sales_cash_inflow_minor,
+  customer_collection_minor, purchase_cash_outflow_minor,
+  supplier_payment_minor, sale_return_cash_refund_minor,
+  purchase_return_cash_refund_minor, cash_funding_minor,
+  business_expense_minor, owner_withdrawal_minor, stock_shortage_minor,
+  stock_surplus_minor, cash_shortage_minor, cash_surplus_minor,
+  updated_at_epoch
+)
+SELECT business_date, SUM(gross_sales_minor), SUM(sales_discount_minor),
+  SUM(sales_return_minor), SUM(net_cogs_minor), SUM(cogs_reversed_minor),
+  SUM(purchase_net_minor), SUM(purchase_return_settlement_minor),
+  SUM(sales_cash_inflow_minor), SUM(customer_collection_minor),
+  SUM(purchase_cash_outflow_minor), SUM(supplier_payment_minor),
+  SUM(sale_return_cash_refund_minor), SUM(purchase_return_cash_refund_minor),
+  SUM(cash_funding_minor), SUM(business_expense_minor), SUM(owner_withdrawal_minor),
+  SUM(stock_shortage_minor), SUM(stock_surplus_minor), SUM(cash_shortage_minor),
+  SUM(cash_surplus_minor), strftime('%s','now') * 1000
+FROM financial_report_adjustments
+GROUP BY business_date
+HAVING NOT EXISTS (
+  SELECT 1 FROM financial_daily_summaries d
+  WHERE d.business_date = financial_report_adjustments.business_date
+);
+''';
+
+  static const _rebuildAdjustmentUpdateSql = '''
+WITH a AS (
+  SELECT business_date, SUM(gross_sales_minor) AS gross_sales_minor,
+    SUM(sales_discount_minor) AS sales_discount_minor,
+    SUM(sales_return_minor) AS sales_return_minor,
+    SUM(net_cogs_minor) AS net_cogs_minor,
+    SUM(cogs_reversed_minor) AS cogs_reversed_minor,
+    SUM(purchase_net_minor) AS purchase_net_minor,
+    SUM(purchase_return_settlement_minor) AS purchase_return_settlement_minor,
+    SUM(sales_cash_inflow_minor) AS sales_cash_inflow_minor,
+    SUM(customer_collection_minor) AS customer_collection_minor,
+    SUM(purchase_cash_outflow_minor) AS purchase_cash_outflow_minor,
+    SUM(supplier_payment_minor) AS supplier_payment_minor,
+    SUM(sale_return_cash_refund_minor) AS sale_return_cash_refund_minor,
+    SUM(purchase_return_cash_refund_minor) AS purchase_return_cash_refund_minor,
+    SUM(cash_funding_minor) AS cash_funding_minor,
+    SUM(business_expense_minor) AS business_expense_minor,
+    SUM(owner_withdrawal_minor) AS owner_withdrawal_minor,
+    SUM(stock_shortage_minor) AS stock_shortage_minor,
+    SUM(stock_surplus_minor) AS stock_surplus_minor,
+    SUM(cash_shortage_minor) AS cash_shortage_minor,
+    SUM(cash_surplus_minor) AS cash_surplus_minor
+  FROM financial_report_adjustments GROUP BY business_date
+)
+UPDATE financial_daily_summaries SET
+  gross_sales_minor = gross_sales_minor + COALESCE((SELECT gross_sales_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  sales_discount_minor = sales_discount_minor + COALESCE((SELECT sales_discount_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  sales_return_minor = sales_return_minor + COALESCE((SELECT sales_return_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  net_cogs_minor = net_cogs_minor + COALESCE((SELECT net_cogs_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  cogs_reversed_minor = cogs_reversed_minor + COALESCE((SELECT cogs_reversed_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  purchase_net_minor = purchase_net_minor + COALESCE((SELECT purchase_net_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  purchase_return_settlement_minor = purchase_return_settlement_minor + COALESCE((SELECT purchase_return_settlement_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  sales_cash_inflow_minor = sales_cash_inflow_minor + COALESCE((SELECT sales_cash_inflow_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  customer_collection_minor = customer_collection_minor + COALESCE((SELECT customer_collection_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  purchase_cash_outflow_minor = purchase_cash_outflow_minor + COALESCE((SELECT purchase_cash_outflow_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  supplier_payment_minor = supplier_payment_minor + COALESCE((SELECT supplier_payment_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  sale_return_cash_refund_minor = sale_return_cash_refund_minor + COALESCE((SELECT sale_return_cash_refund_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  purchase_return_cash_refund_minor = purchase_return_cash_refund_minor + COALESCE((SELECT purchase_return_cash_refund_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  cash_funding_minor = cash_funding_minor + COALESCE((SELECT cash_funding_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  business_expense_minor = business_expense_minor + COALESCE((SELECT business_expense_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  owner_withdrawal_minor = owner_withdrawal_minor + COALESCE((SELECT owner_withdrawal_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  stock_shortage_minor = stock_shortage_minor + COALESCE((SELECT stock_shortage_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  stock_surplus_minor = stock_surplus_minor + COALESCE((SELECT stock_surplus_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  cash_shortage_minor = cash_shortage_minor + COALESCE((SELECT cash_shortage_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0),
+  cash_surplus_minor = cash_surplus_minor + COALESCE((SELECT cash_surplus_minor FROM a WHERE a.business_date = financial_daily_summaries.business_date), 0)
+WHERE business_date IN (SELECT business_date FROM a);
+''';
 }
 
-final class _DailyDelta {
-  const _DailyDelta({
+final class ReportContribution {
+  const ReportContribution({
     required this.businessDate,
     this.grossSales = 0,
     this.salesDiscount = 0,
@@ -358,7 +509,8 @@ final class _DailyDelta {
     this.cashSurplus = 0,
   });
 
-  const _DailyDelta.zero(int businessDate) : this(businessDate: businessDate);
+  const ReportContribution.zero(int businessDate)
+    : this(businessDate: businessDate);
 
   final int businessDate;
   final int grossSales;
@@ -407,7 +559,7 @@ final class _DailyDelta {
 
   bool get isZero => values.every((value) => value == 0);
 
-  _DailyDelta copyWith({
+  ReportContribution copyWith({
     int? grossSales,
     int? salesDiscount,
     int? salesReturn,
@@ -428,7 +580,7 @@ final class _DailyDelta {
     int? stockSurplus,
     int? cashShortage,
     int? cashSurplus,
-  }) => _DailyDelta(
+  }) => ReportContribution(
     businessDate: businessDate,
     grossSales: grossSales ?? this.grossSales,
     salesDiscount: salesDiscount ?? this.salesDiscount,
@@ -452,5 +604,29 @@ final class _DailyDelta {
     stockSurplus: stockSurplus ?? this.stockSurplus,
     cashShortage: cashShortage ?? this.cashShortage,
     cashSurplus: cashSurplus ?? this.cashSurplus,
+  );
+
+  ReportContribution negated() => ReportContribution(
+    businessDate: businessDate,
+    grossSales: -grossSales,
+    salesDiscount: -salesDiscount,
+    salesReturn: -salesReturn,
+    netCogs: -netCogs,
+    cogsReversed: -cogsReversed,
+    purchaseNet: -purchaseNet,
+    purchaseReturnSettlement: -purchaseReturnSettlement,
+    salesCashInflow: -salesCashInflow,
+    customerCollection: -customerCollection,
+    purchaseCashOutflow: -purchaseCashOutflow,
+    supplierPayment: -supplierPayment,
+    saleReturnCashRefund: -saleReturnCashRefund,
+    purchaseReturnCashRefund: -purchaseReturnCashRefund,
+    cashFunding: -cashFunding,
+    businessExpense: -businessExpense,
+    ownerWithdrawal: -ownerWithdrawal,
+    stockShortage: -stockShortage,
+    stockSurplus: -stockSurplus,
+    cashShortage: -cashShortage,
+    cashSurplus: -cashSurplus,
   );
 }

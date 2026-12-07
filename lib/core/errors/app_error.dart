@@ -49,6 +49,11 @@ final class CorrectionBlockedFailure extends AppFailure {
     : super('correction_unsafe', detail);
 }
 
+final class OpeningBalanceAlreadyRecordedFailure extends AppFailure {
+  const OpeningBalanceAlreadyRecordedFailure([String? detail])
+    : super('opening_already_recorded', detail);
+}
+
 final class ReconciliationStaleFailure extends AppFailure {
   const ReconciliationStaleFailure([String? detail])
     : super('reconciliation_stale', detail);

@@ -1,6 +1,6 @@
 # Tagerly implementation roadmap
 
-**Status:** Phase 3.7 expenses, reports and profit completed; corrections, later rebates and release policies remain sequenced and gated.
+**Status:** Phase 3.8 opening balances and safe corrections completed; later rebates, tax and release policies remain gated.
 **Baseline:** preserve the existing Flutter foundation, feature-first modular monolith, Riverpod composition, GoRouter shell, Material 3 design system, generated ARB and Drift/SQLite direction.
 
 ## 1. Delivery rules
@@ -89,6 +89,19 @@ Presentation contracts expose practical totals and task-oriented rows only;
 accounting/journal terminology stays internal. No UI screen or Phase 3.8 work
 is included.
 
+## 1.8 Phase 3.8 completion boundary
+
+Phase 3.8 implements the owner-approved backend opening-balance and safe-
+correction slice. Opening cash, stock and customer/supplier balances are
+separate immutable source facts with duplicate scope guards, exact unit/cost
+conversion, internal owner-capital treatment and no sale/purchase/profit
+contribution. Safe cancellation and typed replacement commands create linked
+reversal documents, preserve the original, reverse exact stock/cash/party/
+journal/price effects and apply signed rebuildable report adjustments in one
+transaction. Same-period and dependency checks fail closed; funding,
+withdrawal, return and confirmed-reconciliation corrections remain blocked.
+No UI screen or Phase 3.9 work is included.
+
 ## 2. Sequence and gates
 
 | Stage | Scope and output | Dependencies / gates | Reuse and tests |
@@ -99,12 +112,12 @@ is included.
 | 3. Masters and opening setup | Products, units, parties, price lists, default location, optional opening balances and deactivation; no posted trade yet | Q-10, Q-11, Q-14 scope; opening balance direction approved | Reuse showcase forms/pickers/search/paging; RTL/320/360/412/200%/keyboard; duplicate and history tests |
 | 4. Purchase → supplier/stock | Backend production purchase command with paid/unpaid/partial settlement component; owned inventory and supplier projection | Q-01, approved Q-05, ordinary Q-02 settlement, approved cash guard; Q-04 later rebate deferred | Backend tests cover atomic write, retry, historical prices, exact discount/bonus/conversion and cost conservation; UI remains later handoff |
 | 5. Sale → customer/cash/COGS | **Implemented in Phase 3.4 backend:** price list, discount, override, cash/credit/partial, exact MWA and customer credit | Q-05 and approved Q-08 subset; Q-09 tax remains outside V1 | Sale command/read repository, stock check, cost allocation, duplicate tap, saved read model, statement and totals tests |
-| 6. Collections and supplier payments | **Customer collections implemented in Phase 3.4 backend;** supplier payments remain in Phase 3.3; account-level settlement | Q-02 ordinary settlement, approved Q-08; Q-11 opening offsets remain gated | Exact before/after balance, overpayment credit, retry, cash projection and journal tests |
+| 6. Collections and supplier payments | **Customer collections implemented in Phase 3.4 backend;** supplier payments remain in Phase 3.3; account-level settlement | Q-02 ordinary settlement, approved Q-08; approved Q-11 opening directions are implemented | Exact before/after balance, overpayment credit, retry, cash projection and journal tests |
 | 7. Stock/account views | Product stock, operations history, customer/supplier statement, cash view and dashboard projections | Stages 3–6; projection rebuild verified | Reuse paged list/empty/loading/error/status rows; keyset pages, Arabic search keys, query plans, bounded memory |
 | 8. Returns | **Implemented in Phase 3.5 backend safe subset:** multi-line source-linked supplier/customer returns, full/partial/repeated lines, original facts, exact costs, settlement and bounded source reads | Q-03 variance and damaged-goods treatment remain gated; Q-05 and safe Q-08 subset apply | Return contracts/read repository, source aggregation indexes, rollback/idempotency/migration/encrypted benchmark tests |
 | 9. Counts and reconciliation | **Implemented in Phase 3.6.1:** bounded multi-line stock/cash snapshots, review/confirm contracts, approved shortage/surplus/cash variance posting, stale/idempotent handling and zero-variance confirmation | Exceptional person-liability treatment, unsupported surplus valuation and correction policy remain gated | Projection reads, exact MWA/acquisition valuation, blank-vs-zero, stale, rollback, encrypted benchmark and query-plan tests |
-| 10. Rebates, expenses and reports | **Implemented in Phase 3.7 backend:** trader expenses, owner withdrawals, daily projection, profit/dashboard/operational/cash/reconciliation/product-profit reads and bounded expense history | Phase 3.7 owner approval; Q-04 later rebate, tax and opening-balance policies remain gated | Reuse exact historical facts, date filters, keyset rows, rebuild and encrypted query plans |
-| 11. Correction, backup and licensing | Linked reversal/replacement, rebuilds, encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
+| 10. Rebates, expenses and reports | **Implemented in Phase 3.7 backend:** trader expenses, owner withdrawals, daily projection, profit/dashboard/operational/cash/reconciliation/product-profit reads and bounded expense history | Phase 3.7 owner approval; Q-04 later rebate and tax remain gated; approved openings are in Phase 3.8 | Reuse exact historical facts, date filters, keyset rows, rebuild and encrypted query plans |
+| 11. Backup and licensing | Encrypted portable backup/restore, signed offline license | Security/backup contracts approved; Q-12; Android encryption/release gates | Reuse editor/detail/feedback; interruption, tamper, migration, new-device restore and license data-preservation tests |
 | 12. Commercial Android release | Android ABI/device matrix, profile performance, update-over-install and signed release | TLS CA fixed, APK builds, Q-13, Q-12, backup/restore and all affected Q policies | Integration/acceptance tests on agreed low/mid devices; actual P95/RSS/frames/startup recorded |
 
 ## 3. First usable business milestone

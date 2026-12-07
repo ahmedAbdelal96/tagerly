@@ -1,6 +1,6 @@
 # Tagerly accounting and inventory engine
 
-**Status:** Phase 3.7 purchase, sale, collection, exact MWA, safe returns, reconciliation adjustments, expenses, withdrawals and historical profit reports implemented; corrections, later rebates and release policies remain gated.
+**Status:** Phase 3.8 purchase, sale, collection, exact MWA, safe returns, reconciliation adjustments, expenses, withdrawals, opening balances, safe corrections and historical profit reports implemented; later rebates and release policies remain gated.
 **Authority:** `BUSINESS_REQUIREMENTS.md` plus the owner approvals recorded in `BUSINESS_DECISIONS.md`.
 **Currency/scale in examples:** EGP minor units (1 EGP = 100 minor units); examples are synthetic.
 
@@ -13,9 +13,17 @@ perpetual moving weighted average for V1. The production commands implement
 purchase, ordinary supplier settlement, explicit cash funding, sale, customer
 collection and identified-customer credit usage. Later rebates (Q-04), return
 valuation variance (Q-03), exceptional shortage liability beyond the approved trader account (Q-06), taxes (Q-09), party opening
-  offsets (Q-11) and corrections remain explicit gates. Phase 3.6.1 uses the
+offsets (Q-11) and corrections remain explicit gates. Phase 3.6.1 uses the
 owner-approved trader stock-shortage/surplus and cash-variance accounts without
-assigning a person or party.
+assigning a person or party. Phase 3.8 implements the approved opening and safe
+correction subset described below; unsupported correction types remain gated.
+
+Phase 3.8 resolves the approved opening slice with separate cash, stock and
+party source facts. Opening values use internal owner-capital/clearing journal
+lines and never enter revenue, purchase totals, expense totals or historical
+COGS. Supported corrections append a `return_correction` reversal and a
+signed report adjustment; replacement posts a new typed operation in the same
+transaction. Original documents, source prices and posted COGS remain intact.
 
 ## 2. Exact arithmetic and posting convention
 
@@ -73,7 +81,22 @@ The chart is internal and automatically generated from user operations. Normal s
 | Approved count adjustment | Shortage: Dr stock-shortage expense / Cr Inventory at captured MWA cost. Surplus: Dr Inventory / Cr stock-surplus adjustment at documented acquisition cost. Cash variance: dedicated cash-shortage or cash-surplus variance account against Cash. | Update only the confirmed stock/cash balance; preserve expected/actual/variance, links and immutable count. No customer, supplier or employee balance and no historical COGS rewrite. Missing surplus cost fails closed. | Phase 3.6.1 owner approval; exceptional person-liability treatment remains gated |
 | Correction/reversal | Preserve original; Phase 3.5 rejects unsafe/backdated/dependent corrections before writes | No projection mutation until correction policy and dependency checks are approved | Q-05/Q-06/backdating policy |
 
-### 3.1 Historical profit/report contract
+### 3.1 Opening and correction posting contract
+
+Opening cash debits cash and credits owner capital; opening stock debits
+inventory and credits owner capital; customer receivable and supplier payable
+openings debit the practical balance and credit owner capital, while customer
+credit and supplier advance openings use the inverse direction. These are
+internal balanced facts only.
+
+Cancellation reverses every canonical cash, party, stock and journal delta and
+creates a linked immutable document. Purchase price events receive a reversal
+and the latest-price projection is refreshed. A replacement performs that
+reversal and the new ordinary command atomically. Dependency checks reject
+later affected activity, linked returns, unsafe balances and unsupported
+corrections; no arbitrary MWA replay is attempted.
+
+### 3.2 Historical profit/report contract
 
 The report read model aggregates the immutable posted sales totals, discounts,
 source-line COGS, return settlements and approved internal reconciliation

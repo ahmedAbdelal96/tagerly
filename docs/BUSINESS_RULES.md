@@ -1,6 +1,6 @@
 # Tagerly business rules and operation contracts
 
-**Status:** Phase 3.7 expense/reporting policies approved for the implemented operating slice; remaining Q decisions stay gated.
+**Status:** Phase 3.8 opening-balance and safe-correction policies approved for the implemented backend slice; remaining Q decisions stay gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md`; decision status in `docs/BUSINESS_DECISIONS.md`.
 **Scope:** trader-owned buy-and-resell V1, offline Android, one phone, one user activity.
 
@@ -50,6 +50,26 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 | Approved count adjustment | Count ID, actual values, explicit confirmation and stale-snapshot check | One linked atomic adjustment document; stock/cash projection and dedicated internal variance accounts update; no party/person effect; count remains unchanged | Phase 3.6.1 approved; exceptional responsibility policies remain gated |
 | Correction/reversal | Posted document, reason and dependency/backdate checks; unsafe requests are rejected | Original remains readable; Phase 3.5 writes no correction until the approved linked reversal policy exists | Q-05, Q-06 and period/backdating policy |
 
+### 2.1 Phase 3.8 opening and correction rules
+
+- Opening cash accepts a known nonnegative amount for one cashbox. Zero is a
+  no-op; positive cash is an opening fact, not funding, sales or profit.
+- Opening stock accepts multiple products, exact unit conversion and a
+  trustworthy positive acquisition cost. It never creates a supplier, purchase
+  price event or artificial current price. Unknown cost fails closed.
+- Opening customer/supplier balances use practical receivable, credit, payable
+  or advance directions. They update statements and current balances without
+  creating sales, purchases, expenses or profit. Each cashbox, product/location
+  and party can be opened only once, independently of operation ID.
+- Cancellation and replacement are available only for supported posted
+  operations with no dependent return, later affected stock/account activity or
+  unsafe current balance. The original stays immutable; a linked reversal and,
+  for replacement, a new posted operation are written atomically. Reports use
+  one signed adjustment so the original and reversal are not double counted.
+- Funding, withdrawal, return and confirmed-reconciliation correction requests
+  remain explicitly blocked. Cross-period correction is rejected until a
+  broader period/backdating policy is approved.
+
 ## 3. Validation and failure behavior
 
 - Validate IDs, active master records, currency, date bounds, quantity precision, price/discount limits, available stock, party/payment direction and stale projections inside the transaction, not only in widgets.
@@ -82,6 +102,7 @@ The effects below are contracts, not permission to implement a slice whose Q gat
 Moving weighted average is selected for V1 costing. For the implemented
 purchase and sale slices, supplier/customer advances are explicit and negative
 cash/stock are blocked. Later rebate allocation, supplier return variance,
-shortage responsibility/value, party opening offsets, tax treatment, licensing
-terms and minimum Android/ABI support remain in `BUSINESS_DECISIONS.md`. A
+shortage responsibility/value beyond the approved trader account, exceptional
+party opening offsets, tax treatment, licensing terms and minimum Android/ABI
+support remain in `BUSINESS_DECISIONS.md`. A
 screen or mockup cannot close them.

@@ -1,6 +1,6 @@
 # Tagerly business decision register
 
-**Status:** Phase 3.7 expenses, reports and profit policies recorded and implemented; corrections, later rebates and release policies remain gated.
+**Status:** Phase 3.8 opening-balance and safe-correction policies recorded and implemented; later rebates, tax and release policies remain gated.
 **Authority:** `docs/BUSINESS_REQUIREMENTS.md` plus explicit owner decisions recorded here.
 **Updated:** 7 December 2026
 
@@ -49,6 +49,20 @@ Customer and supplier opening balances remain a documented setup gap in this
 slice. The policy approval does not authorize inventing an offset account, so
 no opening-balance command was added; explicit cash funding and stock purchase
 flows remain the initialization writes.
+
+### Phase 3.8 owner approvals
+
+The product owner approved opening cash, opening stock with a trustworthy
+acquisition cost, and customer/supplier opening balances using practical
+receivable/credit/payable/advance directions. These facts use internal
+owner-capital/clearing treatment, never create sales, purchases, cash funding,
+expenses or profit, and are protected by independent duplicate scope guards.
+The owner also approved safe same-period cancellation and replacement of
+purchase, sale, collection, supplier-payment and expense documents, plus safe
+opening cancellation. Reversals are exact, linked and append-only; replacements
+reverse and repost atomically. Later dependent activity, returns, unsupported
+document types, unsafe cash/stock states and unsettled cross-period policy fail
+closed. No manual journal or user-facing accounting choice is introduced.
 
 ### Phase 3.5 owner-approved boundary
 
@@ -135,18 +149,18 @@ approval selects MWA for the later sale slice.
 | Q-08 | Anonymous cash sales, advances and negative cash? | Owner-approved Phase 3.4 behavior plus the safe Phase 3.5 return settlement boundary. | Do not auto-apply unrelated credit; account-credit returns reduce receivable first; cash refunds require a fully paid identified sale and available cash. Damaged/exceptional returns remain gated. | Sale, collection, returns, cash, customer balance | **Partially resolved:** safe subset implemented; exceptional return policy remains gated. |
 | Q-09 | Tax/VAT or formal invoice requirements? | BR scope excludes automatic tax/e-invoicing unless separately required. | Record V1 as non-tax invoice only if owner confirms; otherwise define tax fields/rules before document schema. | Documents, totals, reports, export | **Open, release/schema boundary; not a blocker for internal engine design if explicitly out of V1.** |
 | Q-10 | Are phone/address mandatory at first party creation? | BR `MD-008..009` makes identity primary and suggests later completion. | Require name/code; keep phone/address optional with visible completeness warning unless owner changes it. | Party master, quick-add, search | **Open, not a financial blocker.** |
-| Q-11 | Can customer/supplier opening balances be debit or credit? | Owner approved customer/supplier advances and opening balances as product scope, but this phase has no approved balancing-account contract. | Keep the opening workflow outside the posting slice until its explicit offset and duplicate guards are documented; never infer a party direction or offset. | Onboarding, statements, reports, reconciliation | **Partially resolved:** operational sale/collection advances implemented; opening-balance command remains gated. |
+| Q-11 | Can customer/supplier opening balances be debit or credit? | Owner approved practical customer receivable/credit and supplier payable/advance directions with internal owner-capital/clearing treatment, independent duplicate guards and no profit effect. | Keep unsupported offsets, tax and exceptional party cases out of V1; preserve source history and expose only practical balances. | Onboarding, statements, reports, reconciliation | **Partially resolved:** approved opening slice implemented; exceptional offsets remain gated. |
 | Q-12 | License duration, transfer, support and recovery? | BR `BR-005` confirms device-bound commercial licensing; policy details remain open. | Use offline signed license verification with no private key in app; define transfer/recovery and expired-license data access before release. | Activation, backup/restore, updates, support | **Open, commercial-release blocker; not a business-engine blocker.** |
 | Q-13 | Minimum Android, CPU ABIs and encryption library? | Foundation report proves Windows only; Android APK/native packaging is blocked by TLS/device absence. | Select minimum SDK/ABIs only after Android build and encrypted DB tests on agreed low/mid devices. | Database, release, support, performance | **Open, Android/release blocker.** |
 | Q-14 | One supplier/location forever or multiple? | BR `MD-010` requires multiple suppliers; one vehicle/default stock location is first UX. | Schema uses stable supplier and location IDs. V1 UI defaults to one location but does not hardcode it; multi-location workflows are deferred until needed. | Masters, purchase/sale, stock, reports | **Partially resolved:** multiple suppliers confirmed; multi-location UX open/deferred. |
 
 ## Decision checkpoints before coding
 
-1. Q-05 is selected for V1; the safe sale/return cost-affecting commands have phase scope and tests, while corrections remain gated.
+1. Q-05 is selected for V1; the safe sale/return cost-affecting commands and approved same-period correction subset have phase scope and tests.
 2. Q-02 ordinary settlement and the approved cash guard are implemented; exceptional remittance remains gated.
 3. Q-06 trader-account treatment is approved for Phase 3.6.1; obtain a separate owner decision before adding person-liability or exceptional responsibility treatment.
 4. Approve Q-04 and Q-07 before later rebates or expenses are included in profit reports.
-5. Confirm Q-09, Q-11 and Q-14 boundaries before freezing document/report schema.
+5. Q-11's approved opening-balance slice is implemented; confirm only exceptional offsets and Q-09/Q-14 boundaries before further schema expansion.
 6. Resolve Q-12 and Q-13 before live customer data or commercial release; these do not block pure business-rule tests.
 
 ## Traceability
