@@ -10,6 +10,8 @@ import '../../features/products/products_screen.dart';
 import '../../features/purchases/purchase_detail_screen.dart';
 import '../../features/purchases/purchase_editor_screen.dart';
 import '../../features/purchases/purchase_history_screen.dart';
+import '../../features/returns/return_editor_screen.dart';
+import '../../features/sales/sale_editor_screen.dart';
 import '../../features/shell/tab_placeholders.dart';
 import '../../features/showcase/component_showcase_screen.dart';
 import '../../features/showcase/database_proof_screen.dart';
@@ -38,7 +40,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
       if (location.startsWith('/dev/')) return null;
-      final isActive = ref.read(activationStatusProvider).asData?.value.isActive;
+      final isActive = ref
+          .read(activationStatusProvider)
+          .asData
+          ?.value
+          .isActive;
       if (isActive != true && location != '/activation') {
         return '/activation';
       }
@@ -51,9 +57,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/activation',
-        builder: (context, state) => ActivationScreen(
-          onActivated: () => context.go('/home'),
-        ),
+        builder: (context, state) =>
+            ActivationScreen(onActivated: () => context.go('/home')),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -136,6 +141,64 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             return const PurchaseHistoryScreen();
           }
           return PurchaseDetailScreen(documentId: id);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/sales/new',
+        builder: (context, state) => const SaleEditorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/returns/new',
+        builder: (context, state) => const ReturnEditorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/reports',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return SectionPlaceholderScreen(
+            title: l10n.dashboardReports,
+            body: l10n.dashboardCountUnavailable,
+            icon: Icons.insights_outlined,
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/settings',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return SectionPlaceholderScreen(
+            title: l10n.dashboardSettings,
+            body: l10n.saleNoPriceLists,
+            icon: Icons.settings_outlined,
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/collections/new',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return SectionPlaceholderScreen(
+            title: l10n.dashboardCollections,
+            body: l10n.dashboardCountUnavailable,
+            icon: Icons.payments_outlined,
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/reconciliation',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return SectionPlaceholderScreen(
+            title: l10n.dashboardVehicleCount,
+            body: l10n.dashboardCountUnavailable,
+            icon: Icons.fact_check_outlined,
+          );
         },
       ),
       if (devEnabled) ...[

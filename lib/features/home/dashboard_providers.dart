@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/bootstrap/app_providers.dart';
+import '../../data/repositories/backend_read_contracts.dart';
+import '../../data/repositories/backend_read_repository.dart';
 import '../../data/repositories/report_contracts.dart';
 import '../../data/repositories/report_read_repository.dart';
 
@@ -23,7 +25,14 @@ ReportPeriod currentMonthReportPeriod([DateTime? now]) {
 final dashboardReportProvider = FutureProvider<DashboardReport>((ref) async {
   final session = await ref.watch(licensedDatabaseSessionProvider.future);
   final period = currentMonthReportPeriod();
+  return session.read((db) => ReportReadRepository(db).fetchDashboard(period));
+});
+
+final recentDashboardDocumentsProvider = FutureProvider<DocumentHistoryPage>((
+  ref,
+) async {
+  final session = await ref.watch(licensedDatabaseSessionProvider.future);
   return session.read(
-    (db) => ReportReadRepository(db).fetchDashboard(period),
+    (db) => BackendReadRepository(db).fetchDocumentHistory(limit: 3),
   );
 });

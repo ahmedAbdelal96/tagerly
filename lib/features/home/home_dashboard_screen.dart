@@ -5,16 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../app/bootstrap/app_providers.dart';
 import '../../core/formatting/arabic_numbers.dart';
 import '../../core/money/money.dart';
+import '../../data/repositories/backend_read_contracts.dart';
 import '../../data/repositories/report_contracts.dart';
 import '../../design_system/components/app_buttons.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../l10n/app_localizations.dart';
-import '../purchases/cash_funding_sheet.dart';
 import '../shared/app_failure_localizer.dart';
 import 'dashboard_providers.dart';
 
-/// Connected Home Dashboard backed by [ReportReadRepository.fetchDashboard].
+/// Connected Home Dashboard backed by bounded report and document reads.
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
@@ -23,28 +23,46 @@ class HomeDashboardScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final dashboardAsync = ref.watch(dashboardReportProvider);
+    final recentAsync = ref.watch(recentDashboardDocumentsProvider);
     final devEnabled = ref.watch(devRoutesEnabledProvider);
 
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(dashboardReportProvider);
+        ref.invalidate(recentDashboardDocumentsProvider);
         await ref.read(dashboardReportProvider.future);
       },
       child: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.gutter),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.gutter,
+          AppSpacing.s12,
+          AppSpacing.gutter,
+          AppSpacing.s32,
+        ),
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.appTitle,
-                  style: theme.textTheme.headlineSmall,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.appTitle, style: theme.textTheme.headlineSmall),
+                    Text(
+                      l10n.dashboardToday,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
                 ),
               ),
+              TextButton.icon(
+                onPressed: () => context.push('/reports'),
+                icon: const Icon(Icons.bar_chart_outlined, size: 18),
+                label: Text(l10n.dashboardReports),
+              ),
               IconButton(
-                tooltip: l10n.retryAction,
-                onPressed: () => ref.invalidate(dashboardReportProvider),
-                icon: const Icon(Icons.refresh),
+                tooltip: l10n.dashboardSettings,
+                onPressed: () => context.push('/settings'),
+                icon: const Icon(Icons.settings_outlined),
               ),
             ],
           ),
@@ -57,97 +75,8 @@ class HomeDashboardScreen extends ConsumerWidget {
               retryLabel: l10n.retryAction,
               onRetry: () => ref.invalidate(dashboardReportProvider),
             ),
-            data: (report) => _DashboardMetrics(report: report),
-          ),
-          const SizedBox(height: AppSpacing.s20),
-          Text(l10n.dashboardQuickActions, style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.s12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow =
-                  constraints.maxWidth < AppSpacing.narrowBreakpoint;
-              final actions = [
-                QuickActionTile(
-                  label: l10n.quickActionNewPurchase,
-                  icon: Icons.add_shopping_cart_outlined,
-                  onTap: () => context.push('/purchases/new'),
-                ),
-                QuickActionTile(
-                  label: l10n.dashboardViewPurchases,
-                  icon: Icons.receipt_long_outlined,
-                  onTap: () => context.push('/purchases'),
-                ),
-                QuickActionTile(
-                  label: l10n.dashboardProductsManage,
-                  icon: Icons.inventory_2_outlined,
-                  onTap: () => context.go('/inventory'),
-                ),
-                QuickActionTile(
-                  label: l10n.dashboardAddCashFunding,
-                  icon: Icons.account_balance_wallet_outlined,
-                  onTap: () async {
-                    final funded = await showCashFundingSheet(context, ref);
-                    if (funded && context.mounted) {
-                      AppFeedback.show(context, l10n.cashFundingSuccess);
-                    }
-                  },
-                ),
-              ];
-
-              if (isNarrow) {
-                return Column(
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      actions[i],
-                      if (i < actions.length - 1)
-                        const SizedBox(height: AppSpacing.s8),
-                    ],
-                  ],
-                );
-              }
-
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: actions[0]),
-                      const SizedBox(width: AppSpacing.s8),
-                      Expanded(child: actions[1]),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.s8),
-                  Row(
-                    children: [
-                      Expanded(child: actions[2]),
-                      const SizedBox(width: AppSpacing.s8),
-                      Expanded(child: actions[3]),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-              child: Row(
-                children: [
-                  StatusLabel(
-                    label: l10n.dashboardComingSoonBadge,
-                    icon: Icons.schedule_outlined,
-                    tone: StatusTone.neutral,
-                  ),
-                  const SizedBox(width: AppSpacing.s12),
-                  Expanded(
-                    child: Text(
-                      l10n.dashboardUnavailableNote,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            data: (report) =>
+                _DashboardBody(report: report, recentAsync: recentAsync),
           ),
           if (devEnabled) ...[
             const SizedBox(height: AppSpacing.s16),
@@ -164,105 +93,156 @@ class HomeDashboardScreen extends ConsumerWidget {
   }
 }
 
-class _DashboardMetrics extends StatelessWidget {
-  const _DashboardMetrics({required this.report});
+class _DashboardBody extends StatelessWidget {
+  const _DashboardBody({required this.report, required this.recentAsync});
+
+  final DashboardReport report;
+  final AsyncValue<DocumentHistoryPage> recentAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        _CashSummaryCard(report: report),
+        const SizedBox(height: AppSpacing.s16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            l10n.dashboardQuickActions,
+            style: theme.textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        const _QuickActions(),
+        const SizedBox(height: AppSpacing.s16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.s12,
+              vertical: AppSpacing.s8,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.dashboardLastCount,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        l10n.dashboardCountUnavailable,
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.push('/reconciliation'),
+                  child: Text(l10n.dashboardCountAction),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.dashboardRecentActivity,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go('/operations'),
+              child: Text(l10n.dashboardViewStock),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        _RecentDocuments(asyncPage: recentAsync),
+      ],
+    );
+  }
+}
+
+class _CashSummaryCard extends StatelessWidget {
+  const _CashSummaryCard({required this.report});
 
   final DashboardReport report;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final currency = l10n.currencyEgp;
-
-    return Column(
-      children: [
-        MoneyCard(
-          label: l10n.dashboardCashOnHand,
-          amount: report.cashOnHand,
-          currencyLabel: currency,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        _MetricPairRow(
-          firstLabel: l10n.dashboardSalesMonth,
-          firstAmount: report.netSales,
-          secondLabel: l10n.dashboardCollections,
-          secondAmount: report.customerCollections,
-          currency: currency,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        _MetricPairRow(
-          firstLabel: l10n.dashboardNetProfit,
-          firstAmount: report.netProfit,
-          secondLabel: l10n.dashboardInventoryValue,
-          secondAmount: report.inventoryValue,
-          currency: currency,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        _MetricPairRow(
-          firstLabel: l10n.dashboardCustomersDue,
-          firstAmount: report.customerAmountsDue,
-          secondLabel: l10n.dashboardSuppliersOwed,
-          secondAmount: report.supplierAmountsOwed,
-          currency: currency,
-        ),
-      ],
-    );
-  }
-}
-
-class _MetricPairRow extends StatelessWidget {
-  const _MetricPairRow({
-    required this.firstLabel,
-    required this.firstAmount,
-    required this.secondLabel,
-    required this.secondAmount,
-    required this.currency,
-  });
-
-  final String firstLabel;
-  final Money firstAmount;
-  final String secondLabel;
-  final Money secondAmount;
-  final String currency;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isNarrow = constraints.maxWidth < AppSpacing.narrowBreakpoint;
-        final card1 = _SmallMetricCard(
-          label: firstLabel,
-          amount: firstAmount,
-          currency: currency,
-        );
-        final card2 = _SmallMetricCard(
-          label: secondLabel,
-          amount: secondAmount,
-          currency: currency,
-        );
-        if (isNarrow) {
-          return Column(
-            children: [
-              card1,
-              const SizedBox(height: AppSpacing.s8),
-              card2,
-            ],
-          );
-        }
-        return Row(
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: card1),
-            const SizedBox(width: AppSpacing.s8),
-            Expanded(child: card2),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.dashboardCashOnHand,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ),
+                Icon(
+                  Icons.visibility_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              ArabicNumbers.formatMoney(
+                report.cashOnHand,
+                currencyLabel: currency,
+              ),
+              style: theme.textTheme.displaySmall,
+            ),
+            const SizedBox(height: AppSpacing.s12),
+            const Divider(height: 1),
+            const SizedBox(height: AppSpacing.s8),
+            Row(
+              children: [
+                Expanded(
+                  child: _DashboardInlineMetric(
+                    label: l10n.dashboardSalesMonth,
+                    amount: report.netSales,
+                    currency: currency,
+                  ),
+                ),
+                Expanded(
+                  child: _DashboardInlineMetric(
+                    label: l10n.dashboardCustomersDue,
+                    amount: report.customerAmountsDue,
+                    currency: currency,
+                  ),
+                ),
+              ],
+            ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
-class _SmallMetricCard extends StatelessWidget {
-  const _SmallMetricCard({
+class _DashboardInlineMetric extends StatelessWidget {
+  const _DashboardInlineMetric({
     required this.label,
     required this.amount,
     required this.currency,
@@ -275,16 +255,158 @@ class _SmallMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: theme.textTheme.labelSmall),
+        const SizedBox(height: AppSpacing.s4),
+        Text(
+          ArabicNumbers.formatMoney(amount, currencyLabel: currency),
+          style: theme.textTheme.titleMedium,
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final actions = [
+      QuickActionTile(
+        label: l10n.quickActionNewSale,
+        icon: Icons.point_of_sale_outlined,
+        emphasized: true,
+        vertical: true,
+        onTap: () => context.push('/sales/new'),
+      ),
+      QuickActionTile(
+        label: l10n.quickActionNewPurchase,
+        icon: Icons.add_shopping_cart_outlined,
+        vertical: true,
+        onTap: () => context.push('/purchases/new'),
+      ),
+      QuickActionTile(
+        label: l10n.dashboardExpenseAndSupply,
+        icon: Icons.receipt_long_outlined,
+        vertical: true,
+        onTap: () => context.go('/operations'),
+      ),
+      QuickActionTile(
+        label: l10n.quickActionCollect,
+        icon: Icons.payments_outlined,
+        vertical: true,
+        onTap: () => context.push('/collections/new'),
+      ),
+      QuickActionTile(
+        label: l10n.dashboardReturnToSupplier,
+        icon: Icons.assignment_return_outlined,
+        vertical: true,
+        onTap: () => context.push('/returns/new'),
+      ),
+      QuickActionTile(
+        label: l10n.dashboardVehicleCount,
+        icon: Icons.fact_check_outlined,
+        vertical: true,
+        onTap: () => context.push('/reconciliation'),
+      ),
+    ];
+    return Column(
+      children: [
+        for (var row = 0; row < 3; row++) ...[
+          Row(
+            children: [
+              Expanded(child: actions[row * 2]),
+              const SizedBox(width: AppSpacing.s8),
+              Expanded(child: actions[row * 2 + 1]),
+            ],
+          ),
+          if (row < 2) const SizedBox(height: AppSpacing.s8),
+        ],
+      ],
+    );
+  }
+}
+
+class _RecentDocuments extends StatelessWidget {
+  const _RecentDocuments({required this.asyncPage});
+
+  final AsyncValue<DocumentHistoryPage> asyncPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return asyncPage.when(
+      loading: () => LoadingState(label: l10n.loadingStateLabel),
+      error: (error, _) => ErrorBanner(
+        title: l10n.errorBannerTitle,
+        body: AppFailureLocalizer.message(l10n, error),
+      ),
+      data: (page) {
+        if (page.items.isEmpty) {
+          return EmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: l10n.emptyStateTitle,
+            body: l10n.dashboardUnavailableNote,
+          );
+        }
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < page.items.length; i++) ...[
+                _RecentDocumentRow(entry: page.items[i]),
+                if (i < page.items.length - 1) const Divider(height: 1),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RecentDocumentRow extends StatelessWidget {
+  const _RecentDocumentRow({required this.entry});
+
+  final DocumentHistoryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final label = switch (entry.documentType) {
+      'purchase' => l10n.dashboardDocumentPurchase,
+      'sale' => l10n.dashboardDocumentSale,
+      'customer_collection' => l10n.dashboardDocumentCollection,
+      'expense' => l10n.dashboardDocumentExpense,
+      'purchase_return' => l10n.dashboardDocumentPurchaseReturn,
+      'sale_return' => l10n.dashboardDocumentSaleReturn,
+      _ => l10n.dashboardDocumentUnknown,
+    };
+    return InkWell(
+      onTap: () => context.go('/operations'),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(label, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.s4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.titleMedium),
+                  Text(entry.externalId, style: theme.textTheme.labelSmall),
+                ],
+              ),
+            ),
             Text(
-              ArabicNumbers.formatMoney(amount, currencyLabel: currency),
+              ArabicNumbers.formatMoney(
+                Money(entry.totalMinor),
+                currencyLabel: l10n.currencyEgp,
+              ),
               style: theme.textTheme.titleMedium,
             ),
           ],

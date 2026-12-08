@@ -53,15 +53,15 @@ Reference screenshots are generated from the corresponding approved HTML export 
 |---|---|---|---|---|---|
 | `01_splash/code.html` | Boot/onboarding precursor | App bootstrap | Platform launch resources only; no custom Flutter splash | Shell loading/recovery state | Reference only |
 | `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | `AppTextField`, `PrimaryButton`, error/loading | Partial |
-| `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`; six-action/recent-operation composition still missing | Partial |
+| `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`, recent document read model; no-count state remains honest | Connected partial |
 | `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, paged list, empty/error, product form; edit and richer stock states missing | Partial |
 | `05_customers/code.html` | S12/S18 parties | Accounts/customer list | No dedicated screen | Party rows, balances, search, empty/error | Not started |
 | `06_statement/code.html` | S13 statement | Party statement | No implementation | Date range, ledger rows, running balance, paging | Not started |
-| `07_new_sale/code.html` | S04 sale | Sale editor | No implementation | Price tier, customer picker, invoice lines, payment, sticky summary | Not started |
+| `07_new_sale/code.html` | S04 sale | Sale editor | `lib/features/sales/sale_editor_screen.dart`, `sale_editor_controller.dart`, `/sales/new` | Licensed price-list/product/customer reads, invoice lines, payment, discount and atomic `SalePostingCommand` | Connected partial |
 | `08_purchase/code.html` | S05 purchase | Purchase editor | `purchase_editor_screen.dart`, controller, supplier/product sheets, `/purchases/new` | Existing components cover core editor; external reference, exact reference composition and visual states need comparison | Connected partial |
 | `09_collection/code.html` | S06 collection | Collection editor | No implementation | Party picker, money input, resulting balance, save/error | Not started |
 | `10_expense/code.html` | S07 supplier payment / S16 expense | Money operation editor | No implementation | Category/payment variants, practical copy, validation | Not started |
-| `11_return/code.html` | S08 return | Return editor | No implementation | Source picker, eligible lines, return-all proposal, refund/credit states | Not started |
+| `11_return/code.html` | S08 return | Return editor | `lib/features/returns/return_editor_screen.dart`, `return_editor_controller.dart`, `/returns/new` | Purchase/sale source picker, remaining quantities, return-all proposal, refund/credit settlement and atomic return commands | Connected partial |
 | `12_vehicle_stock/code.html` | S10/S19 vehicle stock | Stock/location view | No implementation | Stock rows, location label, bounded search/paging | Not started |
 | `13_stock_count/code.html` | S09 count | Stock count editor | No implementation | Count rows, blank-vs-zero, stale/error/review states | Not started |
 | `14_cash_count/code.html` | S09 count | Cash count editor | No implementation | Expected/actual/difference, explicit status, save/review | Not started |
@@ -94,14 +94,21 @@ The purchase reference is `design/references/stitch/08_purchase.png`. The Flutte
 
 - Flutter render at the reference viewport: `artifacts/visual_qa/purchase/purchase_flutter_390x884.png`.
 - Reference/Flutter comparison: `artifacts/visual_qa/purchase/purchase_side_by_side.png`.
-- The Flutter artifact is produced by the connected purchase widget test through Flutter's golden matcher. Flutter's test binding uses its test font, so the artifact validates geometry, hierarchy, RTL ordering and states; Cairo glyph fidelity still needs an Android/profile render.
+- The Flutter artifact is produced by the connected purchase widget test through Flutter's golden matcher. The test explicitly loads the committed Cairo font assets; Android/profile rendering is still a separate device-validation step.
 - A Chrome render was attempted but is unavailable for this repository: web support is not configured and the imported SQLite layer requires `dart:ffi`. No web-specific code or dependency was added to bypass that boundary.
 
 ## Audit conclusion and blockers
 
-- Recommended first screen: **S05 purchase (`08_purchase`)**, followed by S03 home after its six-action/recent-operations composition is complete.
-- The 23 reference screenshots are generated and committed from the approved HTML sources. The purchase route now has a Flutter render and side-by-side artifact; pixel-level typography/device parity remains unverified because the available Flutter test binding uses its test font.
+- Recommended first screen: **S05 purchase (`08_purchase`)**; Phase 2 now also has connected Home, Sale and Return editor routes with deterministic visual artifacts.
+- The 23 reference screenshots are generated and committed from the approved HTML sources. Purchase, Home, Sale and Return routes have Flutter renders and side-by-side artifacts; Android/profile typography and device parity remain unverified.
 - The working tree contains user-owned Phase 4.1 changes; this audit did not reset, rewrite or redesign them.
-- `flutter analyze` currently exits 1 for the repository baseline: 35 issues, including 34 deprecation infos and one unused import in `test/widget/phase_4_1_purchase_flow_test.dart`.
-- The shell/showcase widget tests pass in the targeted run. The connected Phase 4.1 purchase test now passes after replacing position-based product-form finders with stable semantic keys and clearing a stale product-creation SnackBar when entering the purchase editor.
+- `flutter analyze` currently exits 1 for the repository baseline: 37 deprecation infos from the Flutter 3.50 migration surface; there are no analyzer errors or warnings in the Phase 2 code.
+- The shell/showcase, Phase 2 core-screen and connected Phase 4.1 purchase widget tests pass in the targeted run. The purchase test now also validates Cairo-loaded visual output.
 - Android/device rendering, APK build and TalkBack validation remain unverified in the current environment.
+
+## Phase 2 core-screen visual artifacts
+
+- Home: `artifacts/visual_qa/home/stitch-reference.png`, `flutter-actual.png`, `comparison.png`, `visual-differences.md`.
+- Sale: `artifacts/visual_qa/sales/stitch-reference.png`, `flutter-actual.png`, `comparison.png`, `visual-differences.md`.
+- Return: `artifacts/visual_qa/returns/stitch-reference.png`, `flutter-actual.png`, `comparison.png`, `visual-differences.md`.
+- The core-screen widget test loads the committed Cairo font assets before capture. The deterministic return capture intentionally stops before source selection because no posted source document is fabricated.

@@ -1,5 +1,21 @@
 import '../../core/money/money.dart';
 
+final class PriceListSummary {
+  const PriceListSummary({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.kind,
+    required this.currencyCode,
+  });
+
+  final int id;
+  final String code;
+  final String name;
+  final String kind;
+  final String currencyCode;
+}
+
 final class SaleProductPickerCursor {
   const SaleProductPickerCursor({
     required this.normalizedName,

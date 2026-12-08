@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -52,10 +53,20 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
 }
 
+Future<void> _loadCairoForVisualTest() async {
+  final loader = FontLoader('Cairo')
+    ..addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/Cairo-Medium.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/Cairo-SemiBold.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
+  await loader.load();
+}
+
 void main() {
   testWidgets(
     'Phase 4.1 E2E: activation -> dashboard -> products -> purchase with insufficient cash -> cash funding -> retry -> detail & history',
     (tester) async {
+      await _loadCairoForVisualTest();
       late Directory tempDir;
       late AppDatabase db;
       late MemorySecureStorage storage;

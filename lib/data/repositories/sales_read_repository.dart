@@ -12,6 +12,26 @@ final class SalesReadRepository {
 
   final AppDatabase db;
 
+  Future<List<PriceListSummary>> fetchActivePriceLists() async {
+    final rows =
+        await (db.select(db.priceLists)
+              ..where(
+                (t) => t.active.equals(true) & t.currencyCode.equals('EGP'),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+            .get();
+    return [
+      for (final row in rows)
+        PriceListSummary(
+          id: row.id,
+          code: row.code,
+          name: row.name,
+          kind: row.kind,
+          currencyCode: row.currencyCode,
+        ),
+    ];
+  }
+
   Future<SaleProductPickerPage> fetchSaleProductPicker({
     required int priceListId,
     int? locationId,

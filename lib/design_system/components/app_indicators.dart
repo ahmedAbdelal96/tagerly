@@ -128,50 +128,89 @@ class QuickActionTile extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onTap,
+    this.vertical = false,
+    this.emphasized = false,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback? onTap;
+  final bool vertical;
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Card(
+    final card = Card(
+      color: emphasized ? scheme.primary : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+          constraints: BoxConstraints(minHeight: vertical ? 130 : 72),
           child: Padding(
             padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(
-                      AppSpacing.radiusMedium,
-                    ),
+            child: vertical
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _QuickActionIcon(icon: icon, emphasized: emphasized),
+                      Text(
+                        label,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: emphasized ? scheme.onPrimary : null,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      _QuickActionIcon(icon: icon, emphasized: emphasized),
+                      const SizedBox(width: AppSpacing.s12),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.titleMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Icon(icon, size: 24, color: scheme.primary),
-                ),
-                const SizedBox(width: AppSpacing.s12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
+      ),
+    );
+    return card;
+  }
+}
+
+class _QuickActionIcon extends StatelessWidget {
+  const _QuickActionIcon({required this.icon, required this.emphasized});
+
+  final IconData icon;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: emphasized
+            ? scheme.onPrimary.withValues(alpha: 0.12)
+            : scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+      ),
+      child: Icon(
+        icon,
+        size: 24,
+        color: emphasized ? scheme.onPrimary : scheme.primary,
       ),
     );
   }

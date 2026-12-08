@@ -357,7 +357,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardUnavailableNote =>
-      'البيع والتحصيل والجرد والنسخ الاحتياطي في المراحل القادمة.';
+      'بعض العمليات ستظهر هنا بعد تسجيل أول حركة.';
+
+  @override
+  String get dashboardReports => 'التقارير';
+
+  @override
+  String get dashboardSettings => 'الإعدادات';
+
+  @override
+  String get dashboardToday => 'اليوم';
+
+  @override
+  String get dashboardLastCount => 'آخر جرد';
+
+  @override
+  String get dashboardCountUnavailable => 'لسه مفيش جرد محفوظ';
+
+  @override
+  String get dashboardCountAction => 'جرد الفلوس';
+
+  @override
+  String get dashboardRecentActivity => 'آخر العمليات';
+
+  @override
+  String get dashboardViewStock => 'بضاعة العربية';
+
+  @override
+  String get dashboardDocumentPurchase => 'شراء';
+
+  @override
+  String get dashboardDocumentSale => 'بيع';
+
+  @override
+  String get dashboardDocumentCollection => 'تحصيل';
+
+  @override
+  String get dashboardDocumentExpense => 'مصروف';
+
+  @override
+  String get dashboardDocumentPurchaseReturn => 'مرتجع شراء';
+
+  @override
+  String get dashboardDocumentSaleReturn => 'مرتجع بيع';
+
+  @override
+  String get dashboardDocumentUnknown => 'عملية';
+
+  @override
+  String get dashboardExpenseAndSupply => 'مصروف / توريد';
+
+  @override
+  String get dashboardReturnToSupplier => 'مرتجع للمورد';
+
+  @override
+  String get dashboardVehicleCount => 'جرد العربية';
 
   @override
   String get productsTitle => 'البضاعة والأصناف';
@@ -551,6 +605,181 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cashFundingSuccess => 'تمت إضافة الرصيد للخزنة بنجاح';
 
   @override
+  String get saleTitle => 'بيع جديد';
+
+  @override
+  String get saleDraftLabel => 'مسودة — اليوم';
+
+  @override
+  String get saleSelectCustomer => 'عميل نقدي بدون حساب';
+
+  @override
+  String get saleChangeCustomer => 'تغيير';
+
+  @override
+  String get saleQuickAddCustomer => 'عميل جديد';
+
+  @override
+  String get customerNameLabel => 'اسم العميل';
+
+  @override
+  String get customerPhoneLabel => 'رقم التليفون (اختياري)';
+
+  @override
+  String get customerSaveAction => 'حفظ العميل';
+
+  @override
+  String get customerSearchHint => 'ابحث باسم العميل...';
+
+  @override
+  String get customersEmptyTitle => 'لا يوجد عملاء بعد';
+
+  @override
+  String get customersEmptyBody => 'أضف عميلاً جديداً لاختياره في الفاتورة.';
+
+  @override
+  String get salePriceListLabel => 'قائمة الأسعار';
+
+  @override
+  String get salePriceListUnavailable => 'لا توجد قائمة أسعار مفعلة';
+
+  @override
+  String get saleAddLine => 'إضافة صنف للفاتورة';
+
+  @override
+  String get saleSearchHint => 'أضف صنف بالاسم أو الكود...';
+
+  @override
+  String get saleAvailablePrefix => 'المتاح:';
+
+  @override
+  String get saleUnitPriceLabel => 'السعر';
+
+  @override
+  String get saleLineTotalLabel => 'المجموع';
+
+  @override
+  String get saleDiscountSection => 'خصم على الفاتورة';
+
+  @override
+  String get saleDiscountNone => 'بدون خصم';
+
+  @override
+  String get saleDiscountFixed => 'مبلغ ثابت';
+
+  @override
+  String get saleDiscountPercent => 'نسبة %';
+
+  @override
+  String get saleDiscountValueLabel => 'قيمة الخصم';
+
+  @override
+  String get salePaymentSection => 'طريقة الدفع';
+
+  @override
+  String get salePaidNowLabel => 'دفع كام دلوقتي؟';
+
+  @override
+  String get saleAmountDueLabel => 'المتبقي من الفاتورة';
+
+  @override
+  String get saleSaveAction => 'حفظ الفاتورة';
+
+  @override
+  String saleSavedSuccess(Object docId) {
+    return 'تم حفظ فاتورة البيع رقم $docId';
+  }
+
+  @override
+  String get saleCustomerBalanceAfter => 'إجمالي عليه بعد البيع';
+
+  @override
+  String get saleNoPriceLists => 'جهّز قائمة أسعار من الإعدادات أولاً.';
+
+  @override
+  String get returnTitleSupplier => 'مرتجع للمورد';
+
+  @override
+  String get returnTitleCustomer => 'مرتجع من عميل';
+
+  @override
+  String get returnSubtitleSupplier => 'يخصم من البضاعة ومن حساب المورد';
+
+  @override
+  String get returnSubtitleCustomer => 'يرجع للبضاعة ويُسوى مع حساب العميل';
+
+  @override
+  String get returnSupplierTab => 'مرتجع للمورد';
+
+  @override
+  String get returnCustomerTab => 'مرتجع من عميل';
+
+  @override
+  String get returnSelectSource => 'اختيار الفاتورة الأصلية';
+
+  @override
+  String get returnChangeSource => 'تغيير';
+
+  @override
+  String get returnSourceSearchHint => 'ابحث برقم الفاتورة...';
+
+  @override
+  String get returnSourcesEmptyTitle => 'لا توجد فواتير مؤهلة للإرجاع';
+
+  @override
+  String get returnSourcesEmptyBody => 'سجّل فاتورة شراء أو بيع أولاً.';
+
+  @override
+  String get returnAllAction => 'إرجاع كل البضاعة المتاحة';
+
+  @override
+  String get returnEligibleTitle => 'البضاعة المتاحة للإرجاع';
+
+  @override
+  String get returnAvailablePrefix => 'المتاح:';
+
+  @override
+  String get returnUnitCostPrefix => 'السعر:';
+
+  @override
+  String get returnQuantityLabel => 'الكمية';
+
+  @override
+  String get returnCashRefundLabel => 'استلمت فلوس كاش؟';
+
+  @override
+  String get returnCashRefundHint => 'لو مش معلم، هيتخصم من حساب الطرف الآخر';
+
+  @override
+  String get returnSupplierSettlementLabel => 'تسوية المرتجع';
+
+  @override
+  String get returnSupplierCredit => 'على حساب المورد';
+
+  @override
+  String get returnCashRefund => 'استرداد كاش';
+
+  @override
+  String get returnCustomerCredit => 'على حساب العميل';
+
+  @override
+  String get returnSaveAction => 'حفظ المرتجع';
+
+  @override
+  String returnSavedSuccess(Object docId) {
+    return 'تم حفظ المرتجع رقم $docId';
+  }
+
+  @override
+  String get returnSourceRequired => 'اختار الفاتورة الأصلية أولاً';
+
+  @override
+  String get returnLineRequired => 'اكتب كمية واحدة على الأقل للإرجاع';
+
+  @override
+  String get returnProductUnavailable => 'الصنف غير متاح حالياً.';
+
+  @override
   String get purchasesHistoryTitle => 'سجل فواتير الشراء';
 
   @override
@@ -616,6 +845,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorPurchaseDiscountInvalid => 'قيمة الخصم غير صالحة.';
+
+  @override
+  String get errorSaleNetZero => 'صافي فاتورة البيع يجب أن يكون أكبر من صفر.';
+
+  @override
+  String get errorSaleDiscountInvalid => 'قيمة خصم البيع غير صالحة.';
+
+  @override
+  String get errorPriceListUnavailable => 'قائمة الأسعار المطلوبة غير متاحة.';
+
+  @override
+  String get errorReturnSourceRequired => 'اختار الفاتورة الأصلية الأول.';
+
+  @override
+  String get errorReturnLineRequired => 'اكتب كمية واحدة على الأقل للإرجاع.';
 
   @override
   String get errorGenericAction =>
