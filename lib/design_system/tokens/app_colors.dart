@@ -12,6 +12,8 @@ abstract final class AppColors {
   static const Color onPrimaryContainer = Color(0xFF1E40AF);
 
   static const Color deepNavy = Color(0xFF14243D);
+  static const Color onDarkForeground = Color(0xFFFFFFFF);
+  static const Color onDarkForegroundMuted = Color(0xFFEAF2FF);
   static const Color background = Color(0xFFF5F7FC);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceVariant = Color(0xFFF1F5F9);

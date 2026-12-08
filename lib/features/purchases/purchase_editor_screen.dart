@@ -10,6 +10,7 @@ import '../../data/repositories/backend_read_repository.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
 import '../../design_system/components/discount_editor.dart';
+import '../../design_system/components/invoice_line_layout.dart';
 import '../../design_system/components/payment_mode_control.dart';
 import '../../design_system/components/picker_sheet.dart';
 import '../../design_system/components/sticky_save_summary.dart';
@@ -322,108 +323,86 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
     final theme = Theme.of(context);
     final line = widget.line;
 
+    final metadata = line.product.purchasePriceMinor == null
+        ? '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.unitCode} • ${l10n.productNoPriceYet}'
+        : '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.unitCode} • ${l10n.productLatestPricePrefix} ${ArabicNumbers.formatMoney(Money(line.product.purchasePriceMinor!), currencyLabel: l10n.currencyEgp)}';
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.s8,
-        AppSpacing.s4,
-        AppSpacing.s8,
-        AppSpacing.s4,
-      ),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(line.product.name, style: theme.textTheme.titleMedium),
-                    Text(
-                      line.product.purchasePriceMinor == null
-                          ? l10n.productNoPriceYet
-                          : '${l10n.productLatestPricePrefix} ${ArabicNumbers.formatMoney(Money(line.product.purchasePriceMinor!), currencyLabel: l10n.currencyEgp)} / ${line.unitCode}',
-                      style: theme.textTheme.labelSmall,
-                    ),
-                    Text(
-                      '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.unitCode}',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
+          SizedBox(
+            height: AppSpacing.minTouchTarget,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        line.product.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        metadata,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.purchaseRemoveLineTooltip,
-                onPressed: widget.enabled ? widget.onRemove : null,
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
+                IconButton(
+                  tooltip: l10n.purchaseRemoveLineTooltip,
+                  onPressed: widget.enabled ? widget.onRemove : null,
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: theme.colorScheme.error,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.s4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: QuantityInput(
-                  label: l10n.labelQuantityInput,
-                  showLabel: false,
-                  initialValue: line.quantity,
-                  enabled: widget.enabled,
-                  showSteppers: false,
-                  compact: true,
-                  onChanged: (q) =>
-                      widget.onUpdate(q ?? Quantity.zero, null, null),
-                ),
+          InvoiceLineColumnRow(
+            cells: [
+              QuantityInput(
+                label: l10n.labelQuantityInput,
+                showLabel: false,
+                initialValue: line.quantity,
+                enabled: widget.enabled,
+                showSteppers: false,
+                compact: true,
+                onChanged: (q) =>
+                    widget.onUpdate(q ?? Quantity.zero, null, null),
               ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                child: QuantityInput(
-                  label: l10n.purchaseBonusLabel,
-                  showLabel: false,
-                  initialValue: line.bonusQuantity.isZero
-                      ? null
-                      : line.bonusQuantity,
-                  enabled: widget.enabled,
-                  showSteppers: false,
-                  compact: true,
-                  fillColor: context.semanticColors.collections.container,
-                  onChanged: (b) =>
-                      widget.onUpdate(null, b ?? Quantity.zero, null),
-                ),
+              QuantityInput(
+                label: l10n.purchaseBonusLabel,
+                showLabel: false,
+                initialValue: line.bonusQuantity.isZero
+                    ? null
+                    : line.bonusQuantity,
+                enabled: widget.enabled,
+                showSteppers: false,
+                compact: true,
+                fillColor: context.semanticColors.collections.container,
+                onChanged: (b) =>
+                    widget.onUpdate(null, b ?? Quantity.zero, null),
               ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                child: MoneyInput(
-                  label: l10n.purchaseUnitPriceLabel,
-                  showLabel: false,
-                  initialValue: line.unitPrice,
-                  currencyLabel: '',
-                  enabled: widget.enabled,
-                  compact: true,
-                  onChanged: (p) =>
-                      widget.onUpdate(null, null, p ?? Money.zero),
-                ),
+              MoneyInput(
+                label: l10n.purchaseUnitPriceLabel,
+                showLabel: false,
+                initialValue: line.unitPrice,
+                currencyLabel: '',
+                enabled: widget.enabled,
+                compact: true,
+                onChanged: (p) => widget.onUpdate(null, null, p ?? Money.zero),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.purchaseGrossLabel,
-                  style: theme.textTheme.labelSmall,
-                ),
-              ),
-              Text(
-                ArabicNumbers.formatMoney(
-                  line.displayGross,
-                  currencyLabel: l10n.currencyEgp,
-                ),
-                style: theme.textTheme.titleMedium,
+              _InvoiceLineAmount(
+                value: line.displayGross,
+                currency: l10n.currencyEgp,
               ),
             ],
           ),
@@ -440,22 +419,42 @@ class _PurchaseLineHeadings extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = Theme.of(context).textTheme.labelSmall;
-    return Padding(
+    return InvoiceLineColumnRow(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s4,
       ),
-      child: Row(
-        children: [
-          const Expanded(flex: 2, child: SizedBox()),
-          Expanded(child: Text(l10n.labelQuantityInput, style: style)),
-          const SizedBox(width: AppSpacing.s8),
-          Expanded(child: Text(l10n.purchaseBonusLabel, style: style)),
-          const SizedBox(width: AppSpacing.s8),
-          Expanded(child: Text(l10n.purchaseUnitPriceLabel, style: style)),
-        ],
+      cells: [
+        Text(l10n.labelQuantityInput, style: style),
+        Text(l10n.purchaseBonusLabel, style: style),
+        Text(l10n.purchaseUnitPriceLabel, style: style),
+        Text(l10n.purchaseLineTotalLabel, style: style),
+      ],
+    );
+  }
+}
+
+class _InvoiceLineAmount extends StatelessWidget {
+  const _InvoiceLineAmount({required this.value, required this.currency});
+
+  final Money value;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: Center(
+        child: Text(
+          ArabicNumbers.formatMoney(value, currencyLabel: currency),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          softWrap: true,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

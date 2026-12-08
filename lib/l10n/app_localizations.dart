@@ -1831,6 +1831,12 @@ abstract class AppLocalizations {
   /// **'الإجمالي قبل الخصم'**
   String get purchaseGrossLabel;
 
+  /// No description provided for @purchaseLineTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get purchaseLineTotalLabel;
+
   /// No description provided for @purchaseNetLabel.
   ///
   /// In ar, this message translates to:

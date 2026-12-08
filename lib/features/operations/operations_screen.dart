@@ -343,6 +343,7 @@ class OperationsScreen extends ConsumerWidget {
             ),
             itemBuilder: (context, entry, _) => _OperationRow(
               entry: entry,
+              showDateHeader: _showDateHeader(state.items, entry),
               onTap: () {
                 if (entry.documentType == 'purchase') {
                   context.push('/purchases/${entry.id}');
@@ -467,9 +468,14 @@ String _periodLabel(AppLocalizations l10n, OperationsPeriod period) =>
     };
 
 class _OperationRow extends StatelessWidget {
-  const _OperationRow({required this.entry, required this.onTap});
+  const _OperationRow({
+    required this.entry,
+    required this.showDateHeader,
+    required this.onTap,
+  });
 
   final DocumentHistoryEntry entry;
+  final bool showDateHeader;
   final VoidCallback onTap;
 
   @override
@@ -477,45 +483,75 @@ class _OperationRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final label = _label(l10n, entry.documentType);
     final color = _color(context, entry.documentType);
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.s12,
-            vertical: AppSpacing.s8,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showDateHeader)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.s4,
+              bottom: AppSpacing.s4,
+            ),
+            child: Text(
+              _date(entry.businessDate),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          child: Row(
-            children: [
-              Icon(_icon(entry.documentType), color: color),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: Theme.of(context).textTheme.titleMedium),
-                    Text(
-                      '${ArabicNumbers.bidiIsolate(entry.externalId)} • ${_date(entry.businessDate)}',
-                      style: Theme.of(context).textTheme.labelSmall,
+        Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.s12,
+                vertical: AppSpacing.s8,
+              ),
+              child: Row(
+                children: [
+                  Icon(_icon(entry.documentType), color: color),
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          ArabicNumbers.bidiIsolate(entry.externalId),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    ArabicNumbers.formatMoney(
+                      Money(entry.totalMinor),
+                      currencyLabel: l10n.currencyEgp,
+                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: color, fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
-              Text(
-                ArabicNumbers.formatMoney(
-                  Money(entry.totalMinor),
-                  currencyLabel: l10n.currencyEgp,
-                ),
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: color, fontWeight: FontWeight.w700),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
+}
+
+bool _showDateHeader(
+  List<DocumentHistoryEntry> items,
+  DocumentHistoryEntry entry,
+) {
+  final index = items.indexOf(entry);
+  return index == 0 || items[index - 1].businessDate != entry.businessDate;
 }
 
 class _OperationSummary extends StatelessWidget {

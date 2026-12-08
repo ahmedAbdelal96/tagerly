@@ -11,6 +11,7 @@ import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
 import '../../design_system/components/compact_segmented_control.dart';
 import '../../design_system/components/discount_editor.dart';
+import '../../design_system/components/invoice_line_layout.dart';
 import '../../design_system/components/payment_mode_control.dart';
 import '../../design_system/components/picker_sheet.dart';
 import '../../design_system/components/sticky_save_summary.dart';
@@ -350,84 +351,71 @@ class _SaleLineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final metadata =
+        '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.product.unitCode} • ${l10n.saleAvailablePrefix} ${ArabicNumbers.formatQuantity(line.product.availableQuantity)}';
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.s8,
-        AppSpacing.s4,
-        AppSpacing.s8,
-        AppSpacing.s4,
-      ),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(line.product.name, style: theme.textTheme.titleMedium),
-                    Text(
-                      '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.product.unitCode} • ${l10n.saleAvailablePrefix} ${ArabicNumbers.formatQuantity(line.product.availableQuantity)}',
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  ],
+          SizedBox(
+            height: AppSpacing.minTouchTarget,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        line.product.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        metadata,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.purchaseRemoveLineTooltip,
-                onPressed: enabled ? onRemove : null,
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
+                IconButton(
+                  tooltip: l10n.purchaseRemoveLineTooltip,
+                  onPressed: enabled ? onRemove : null,
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: theme.colorScheme.error,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.s4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: QuantityInput(
-                  label: l10n.labelQuantityInput,
-                  showLabel: false,
-                  initialValue: line.quantity,
-                  enabled: enabled,
-                  showSteppers: false,
-                  compact: true,
-                  onChanged: (value) => onUpdate(value, null),
-                ),
+          InvoiceLineColumnRow(
+            cells: [
+              QuantityInput(
+                label: l10n.labelQuantityInput,
+                showLabel: false,
+                initialValue: line.quantity,
+                enabled: enabled,
+                showSteppers: false,
+                compact: true,
+                onChanged: (value) => onUpdate(value, null),
               ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
-                child: MoneyInput(
-                  label: l10n.saleUnitPriceLabel,
-                  showLabel: false,
-                  initialValue: line.unitPrice,
-                  currencyLabel: '',
-                  enabled: enabled,
-                  compact: true,
-                  onChanged: (value) => onUpdate(null, value),
-                ),
+              MoneyInput(
+                label: l10n.saleUnitPriceLabel,
+                showLabel: false,
+                initialValue: line.unitPrice,
+                currencyLabel: '',
+                enabled: enabled,
+                compact: true,
+                onChanged: (value) => onUpdate(null, value),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.saleLineTotalLabel,
-                  style: theme.textTheme.labelSmall,
-                ),
-              ),
-              Text(
-                ArabicNumbers.formatMoney(
-                  line.displayGross,
-                  currencyLabel: l10n.currencyEgp,
-                ),
-                style: theme.textTheme.titleMedium,
+              _SaleLineAmount(
+                value: line.displayGross,
+                currency: l10n.currencyEgp,
               ),
             ],
           ),
@@ -444,20 +432,41 @@ class _SaleLineHeadings extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = Theme.of(context).textTheme.labelSmall;
-    return Padding(
+    return InvoiceLineColumnRow(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s4,
       ),
-      child: Row(
-        children: [
-          const Expanded(flex: 2, child: SizedBox()),
-          Expanded(child: Text(l10n.labelQuantityInput, style: style)),
-          const SizedBox(width: AppSpacing.s8),
-          Expanded(child: Text(l10n.saleUnitPriceLabel, style: style)),
-        ],
+      cells: [
+        Text(l10n.labelQuantityInput, style: style),
+        Text(l10n.saleUnitPriceLabel, style: style),
+        Text(l10n.saleLineTotalLabel, style: style),
+      ],
+    );
+  }
+}
+
+class _SaleLineAmount extends StatelessWidget {
+  const _SaleLineAmount({required this.value, required this.currency});
+
+  final Money value;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: Center(
+        child: Text(
+          ArabicNumbers.formatMoney(value, currencyLabel: currency),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          softWrap: true,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

@@ -308,6 +308,7 @@
   "paymentPartial": "دفع جزء",
   "purchasePaidAmountLabel": "المبلغ المدفوع للمورد",
   "purchaseGrossLabel": "الإجمالي قبل الخصم",
+  "purchaseLineTotalLabel": "الإجمالي",
   "purchaseNetLabel": "صافي الفاتورة",
   "purchaseRemainingLabel": "المتبقي للمورد",
   "purchaseSaveAction": "حفظ الفاتورة",

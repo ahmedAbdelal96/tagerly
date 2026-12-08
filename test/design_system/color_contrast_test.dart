@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tagerly/design_system/tokens/app_colors.dart';
 
@@ -17,6 +18,14 @@ double _contrast(Color foreground, Color background) {
 void main() {
   test('identity and module token pairs meet readable contrast', () {
     expect(_contrast(AppColors.onPrimary, AppColors.primary), greaterThan(4.5));
+    expect(
+      _contrast(AppColors.onDarkForeground, AppColors.deepNavy),
+      greaterThan(4.5),
+    );
+    expect(
+      _contrast(AppColors.onDarkForeground, AppColors.primary),
+      greaterThan(4.5),
+    );
     for (final pair in <(Color, Color)>[
       (AppColors.salesOnContainer, AppColors.salesContainer),
       (AppColors.purchasesOnContainer, AppColors.purchasesContainer),

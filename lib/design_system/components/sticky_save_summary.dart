@@ -94,31 +94,33 @@ class _SummaryMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
+      key: ValueKey('summary-metric-$label'),
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             label,
             maxLines: 2,
             softWrap: true,
+            textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall,
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              ArabicNumbers.formatMoney(
-                value,
-                currencyLabel: AppLocalizations.of(context).currencyEgp,
-              ),
-              maxLines: 1,
-              style:
-                  (prominent
-                          ? theme.textTheme.titleMedium
-                          : theme.textTheme.labelLarge)
-                      ?.copyWith(fontWeight: FontWeight.w700),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            ArabicNumbers.formatMoney(
+              value,
+              currencyLabel: AppLocalizations.of(context).currencyEgp,
             ),
+            maxLines: 2,
+            softWrap: true,
+            textAlign: TextAlign.center,
+            style:
+                (prominent
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.labelLarge)
+                    ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),

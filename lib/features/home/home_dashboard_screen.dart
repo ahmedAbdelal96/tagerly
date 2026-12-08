@@ -283,11 +283,14 @@ class _CashSummaryCard extends StatelessWidget {
                   child: Text(
                     l10n.dashboardCashOnHand,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppColors.surface.withValues(alpha: 0.88),
+                      color: AppColors.onDarkForeground,
                     ),
                   ),
                 ),
-                Icon(Icons.visibility_outlined, color: AppColors.surface),
+                Icon(
+                  Icons.visibility_outlined,
+                  color: AppColors.onDarkForeground,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
@@ -297,12 +300,15 @@ class _CashSummaryCard extends StatelessWidget {
                 currencyLabel: currency,
               ),
               style: theme.textTheme.headlineMedium?.copyWith(
-                color: AppColors.surface,
+                color: AppColors.onDarkForeground,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.s12),
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.24)),
+            Divider(
+              height: 1,
+              color: AppColors.onDarkForegroundMuted.withValues(alpha: 0.42),
+            ),
             const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
@@ -349,14 +355,14 @@ class _DashboardInlineMetric extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: AppColors.onDarkForegroundMuted,
           ),
         ),
         const SizedBox(height: AppSpacing.s4),
         Text(
           ArabicNumbers.formatMoney(amount, currencyLabel: currency),
           style: theme.textTheme.titleMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
+            color: AppColors.onDarkForeground,
           ),
         ),
       ],

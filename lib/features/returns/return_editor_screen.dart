@@ -9,6 +9,7 @@ import '../../data/repositories/returns_read_contracts.dart';
 import '../../data/repositories/returns_read_repository.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
+import '../../design_system/components/invoice_line_layout.dart';
 import '../../design_system/components/picker_sheet.dart';
 import '../../design_system/components/sticky_save_summary.dart';
 import '../../design_system/layouts/app_shell_scaffold.dart';
@@ -316,37 +317,57 @@ class _ReturnLineCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.s8,
-        AppSpacing.s4,
-        AppSpacing.s8,
-        AppSpacing.s4,
-      ),
-      child: Row(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
+          SizedBox(
+            height: AppSpacing.minTouchTarget,
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: theme.textTheme.titleMedium),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
                 Text(
                   '${l10n.returnAvailablePrefix} ${ArabicNumbers.formatQuantity(line.remainingQuantity)} • ${l10n.returnUnitCostPrefix} ${ArabicNumbers.formatMoney(line.originalUnitPrice, currencyLabel: l10n.currencyEgp)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall,
                 ),
               ],
             ),
           ),
-          SizedBox(
-            width: 96,
-            child: QuantityInput(
-              label: l10n.returnQuantityLabel,
-              initialValue: quantity.isZero ? null : quantity,
-              enabled: enabled,
-              showSteppers: false,
-              compact: true,
-              showLabel: false,
-              onChanged: onChanged,
-            ),
+          InvoiceLineColumnRow(
+            cells: [
+              Text(
+                ArabicNumbers.formatQuantity(line.remainingQuantity),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge,
+              ),
+              QuantityInput(
+                label: l10n.returnQuantityLabel,
+                initialValue: quantity.isZero ? null : quantity,
+                enabled: enabled,
+                showSteppers: false,
+                compact: true,
+                showLabel: false,
+                onChanged: onChanged,
+              ),
+              _ReturnLineAmount(
+                value: Money(
+                  ((BigInt.from(quantity.milliUnits) *
+                              BigInt.from(line.originalUnitPrice.minorUnits)) ~/
+                          BigInt.from(Quantity.scale))
+                      .toInt(),
+                ),
+                currency: l10n.currencyEgp,
+              ),
+            ],
           ),
         ],
       ),
@@ -361,18 +382,41 @@ class _ReturnLineHeadings extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = Theme.of(context).textTheme.labelSmall;
-    return Padding(
+    return InvoiceLineColumnRow(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s8,
         AppSpacing.s4,
       ),
-      child: Row(
-        children: [
-          Expanded(child: Text(l10n.returnEligibleTitle, style: style)),
-          Text(l10n.returnQuantityLabel, style: style),
-        ],
+      cells: [
+        Text(l10n.returnAvailablePrefix, style: style),
+        Text(l10n.returnQuantityLabel, style: style),
+        Text(l10n.returnValueSummaryLabel, style: style),
+      ],
+    );
+  }
+}
+
+class _ReturnLineAmount extends StatelessWidget {
+  const _ReturnLineAmount({required this.value, required this.currency});
+
+  final Money value;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: Center(
+        child: Text(
+          ArabicNumbers.formatMoney(value, currencyLabel: currency),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          softWrap: true,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

@@ -915,6 +915,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get purchaseGrossLabel => 'الإجمالي قبل الخصم';
 
   @override
+  String get purchaseLineTotalLabel => 'الإجمالي';
+
+  @override
   String get purchaseNetLabel => 'صافي الفاتورة';
 
   @override

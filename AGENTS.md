@@ -36,6 +36,7 @@ These rules apply to all future work in this repository. This file is persistent
 - Phase 3 mobile density contract: use 12–16dp screen gutters, 6–8dp control gaps, 10–12dp row/card padding, 48dp minimum touch targets, 48–56dp app bars, 56–64dp standard rows and 56–72dp product rows. Prefer compact lazy lists over oversized standalone cards; preserve readable Arabic wrapping at 320/360/412dp and 200% text scale.
 - Phase 3.1 UI correction evidence lives under `artifacts/visual_qa/compact-v3/`; keep production screens backed by real bounded reads, DB-level filters/keyset paging, compact empty/review states, and explicit reconciliation confirmation.
 - Phase 3.2 density evidence lives flat under `artifacts/visual_qa/compact-v4/` (no per-screen subfolders); keep grouped invoice lines, complete sticky footer label/value pairs, one operations filter row, and adaptive Home quick actions backed by the existing real reads and posting contracts.
+- Final targeted UI corrections keep the balance card on explicit on-dark foreground tokens, invoice lines on a shared equal-width numeric grid with product/remove and total cells, and sticky footer metrics keyed and asserted with rendered values. Fresh viewport evidence belongs under `artifacts/visual_qa/final-corrections/`.
 
 ## UI reference and visual-fidelity rules
 

@@ -133,5 +133,15 @@ The purchase reference is `design/references/stitch/08_purchase.png`. The Flutte
 - Editors: `purchase-390x884.png`, `sale-390x884.png`.
 - The Phase 3.2 widget evidence uses real bounded repository fixtures, including 20 operation rows and ten-line purchase/sale editors. It is evidence of the rendered Flutter implementation, not a claim of final Stitch pixel approval.
 
+## Final targeted correction artifacts
+
+- Fresh full-viewport evidence is under `artifacts/visual_qa/final-corrections/`.
+- The final correction test covers Home widths 320/360/390/430, 200% Home text scale, full Operations with bottom navigation and date groups, ten-line Purchase/Sale partial-payment editors, and a populated Return editor.
+
+## Final targeted correction artifacts
+
+- Fresh full-viewport evidence is under `artifacts/visual_qa/final-corrections/`.
+- The final correction test covers Home widths 320/360/390/430, 200% Home text scale, full Operations with bottom navigation and date groups, ten-line Purchase/Sale partial-payment editors, and a populated Return editor.
+
 The captures use deterministic fixtures posted through the production repositories. The visual test explicitly loads the bundled Cairo weights and local Material icon font so golden output cannot silently replace glyphs with tofu squares.
 - The core-screen widget test loads the committed Cairo font assets before capture. The deterministic return capture intentionally stops before source selection because no posted source document is fabricated.
