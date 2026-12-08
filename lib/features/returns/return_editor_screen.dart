@@ -414,8 +414,10 @@ class _ReturnLineAmount extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 2,
           softWrap: true,
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

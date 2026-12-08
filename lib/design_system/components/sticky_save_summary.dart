@@ -120,7 +120,10 @@ class _SummaryMetric extends StatelessWidget {
                 (prominent
                         ? theme.textTheme.titleMedium
                         : theme.textTheme.labelLarge)
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
           ),
         ],
       ),

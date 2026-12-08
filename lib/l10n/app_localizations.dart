@@ -1759,6 +1759,12 @@ abstract class AppLocalizations {
   /// **'بونص (اختياري)'**
   String get purchaseBonusLabel;
 
+  /// No description provided for @purchaseBonusInputLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بونص'**
+  String get purchaseBonusInputLabel;
+
   /// No description provided for @purchaseRemoveLineTooltip.
   ///
   /// In ar, this message translates to:

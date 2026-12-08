@@ -379,7 +379,7 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                     widget.onUpdate(q ?? Quantity.zero, null, null),
               ),
               QuantityInput(
-                label: l10n.purchaseBonusLabel,
+                label: l10n.purchaseBonusInputLabel,
                 showLabel: false,
                 initialValue: line.bonusQuantity.isZero
                     ? null
@@ -452,8 +452,10 @@ class _InvoiceLineAmount extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 2,
           softWrap: true,
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

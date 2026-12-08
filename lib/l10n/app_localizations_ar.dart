@@ -879,6 +879,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get purchaseBonusLabel => 'بونص (اختياري)';
 
   @override
+  String get purchaseBonusInputLabel => 'بونص';
+
+  @override
   String get purchaseRemoveLineTooltip => 'حذف الصنف من الفاتورة';
 
   @override
