@@ -443,6 +443,234 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardCountSubtitle => 'بضاعة وفلوس';
 
   @override
+  String get chooseAction => 'اختيار';
+
+  @override
+  String get changeAction => 'تغيير';
+
+  @override
+  String get quickMoneyResultingBalance => 'الرصيد بعد العملية';
+
+  @override
+  String get quickMoneySavedLabel => 'المبلغ';
+
+  @override
+  String get collectionTitle => 'تحصيل فلوس';
+
+  @override
+  String get collectionSelectCustomer => 'اختار العميل';
+
+  @override
+  String get collectionCurrentBalance => 'عليه دلوقتي';
+
+  @override
+  String get collectionAmount => 'المبلغ اللي اتدفع';
+
+  @override
+  String get collectionSaveAction => 'حفظ التحصيل';
+
+  @override
+  String collectionSavedSuccess(Object docId) {
+    return 'تم حفظ التحصيل رقم $docId';
+  }
+
+  @override
+  String get supplierPaymentTitle => 'دفع للمورد';
+
+  @override
+  String get supplierPaymentSelectSupplier => 'اختار المورد';
+
+  @override
+  String get supplierPaymentCurrentBalance => 'عليك للمورد دلوقتي';
+
+  @override
+  String get supplierPaymentAmount => 'المبلغ المدفوع';
+
+  @override
+  String get supplierPaymentSaveAction => 'حفظ الدفع';
+
+  @override
+  String supplierPaymentSavedSuccess(Object docId) {
+    return 'تم حفظ دفع المورد رقم $docId';
+  }
+
+  @override
+  String get accountsTitle => 'الحسابات';
+
+  @override
+  String get accountsCustomers => 'العملاء';
+
+  @override
+  String get accountsSuppliers => 'الموردين';
+
+  @override
+  String get accountsSearchHint => 'ابحث باسم العميل أو المورد...';
+
+  @override
+  String get accountsEmptyTitle => 'مفيش حسابات مطابقة';
+
+  @override
+  String get accountsEmptyBody => 'أضف عميل أو مورد من خلال العملية المناسبة.';
+
+  @override
+  String get accountsCustomerBalance => 'عليه عندك';
+
+  @override
+  String get accountsSupplierBalance => 'عليك للمورد';
+
+  @override
+  String get accountsHistoryTitle => 'آخر الحركات';
+
+  @override
+  String get accountsHistoryHint =>
+      'تفاصيل كشف الحساب والعمليات هتظهر هنا مع اختيار الفترة.';
+
+  @override
+  String get operationsTitle => 'كل العمليات';
+
+  @override
+  String get operationsAll => 'الكل';
+
+  @override
+  String get refreshAction => 'تحديث';
+
+  @override
+  String get operationsEmptyTitle => 'مفيش عمليات لسه';
+
+  @override
+  String get operationsEmptyBody => 'أي بيع أو شراء أو تحصيل هتلاقيه هنا.';
+
+  @override
+  String get operationsReference => 'المرجع';
+
+  @override
+  String get operationsDate => 'التاريخ';
+
+  @override
+  String get operationsAmount => 'المبلغ';
+
+  @override
+  String get operationsSupplierPayment => 'دفع لمورد';
+
+  @override
+  String get errorAmountRequired => 'اختار الطرف واكتب مبلغ أكبر من صفر.';
+
+  @override
+  String get expenseTitle => 'تسجيل مصروف';
+
+  @override
+  String get expenseCategoryLabel => 'نوع المصروف';
+
+  @override
+  String get expenseCategoryEmpty => 'مفيش أنواع مصروف مفعلة';
+
+  @override
+  String get expenseAmountLabel => 'المبلغ';
+
+  @override
+  String get expenseNoteLabel => 'ملاحظة (اختياري)';
+
+  @override
+  String get expenseSaveAction => 'حفظ المصروف';
+
+  @override
+  String expenseSavedSuccess(Object docId) {
+    return 'تم حفظ المصروف رقم $docId';
+  }
+
+  @override
+  String get reportsTitle => 'التقارير';
+
+  @override
+  String get reportsMonthLabel => 'ملخص الشهر الحالي';
+
+  @override
+  String get reportsNetSales => 'صافي المبيعات';
+
+  @override
+  String get reportsGrossProfit => 'مجمل الربح';
+
+  @override
+  String get reportsExpenses => 'المصروفات';
+
+  @override
+  String get reportsNetProfit => 'صافي الربح';
+
+  @override
+  String get reportsPurchases => 'المشتريات';
+
+  @override
+  String get reportsReturns => 'مرتجعات البيع';
+
+  @override
+  String get reportsProductsTitle => 'ربحية الأصناف';
+
+  @override
+  String get reportsNoProducts => 'مفيش مبيعات أصناف في الفترة دي.';
+
+  @override
+  String get reconciliationTitle => 'المراجعة والجرد';
+
+  @override
+  String get reconciliationStockTitle => 'جرد البضاعة';
+
+  @override
+  String get reconciliationStockHint =>
+      'سيب الخانة فاضية لو الصنف لسه ما اتعدش.';
+
+  @override
+  String get reconciliationCashTitle => 'جرد الخزنة';
+
+  @override
+  String get reconciliationExpectedCash => 'المتوقع في الخزنة';
+
+  @override
+  String get reconciliationActualCash => 'الموجود فعلاً';
+
+  @override
+  String get reconciliationSaveStock => 'حفظ جرد البضاعة';
+
+  @override
+  String get reconciliationSaveCash => 'حفظ جرد الخزنة';
+
+  @override
+  String reconciliationSaved(Object docId) {
+    return 'تم حفظ الجرد للمراجعة رقم $docId';
+  }
+
+  @override
+  String get reconciliationNoStock => 'مفيش أصناف لها رصيد موجب حالياً.';
+
+  @override
+  String get reconciliationReviewHint =>
+      'الحفظ يسجل لقطة للمراجعة ولا يغير الرصيد تلقائياً.';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsActivationTitle => 'حالة التفعيل';
+
+  @override
+  String get settingsActivationActive => 'التطبيق مفعل على الجهاز';
+
+  @override
+  String get settingsActivationInactive => 'التطبيق محتاج تفعيل قبل الاستخدام';
+
+  @override
+  String get settingsReports => 'التقارير';
+
+  @override
+  String get settingsReconciliation => 'المراجعة والجرد';
+
+  @override
+  String get settingsBackupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get settingsBackupBody =>
+      'خدمة النسخ الاحتياطي تظهر هنا بعد تجهيز صلاحيات الجهاز.';
+
+  @override
   String get productsTitle => 'البضاعة والأصناف';
 
   @override

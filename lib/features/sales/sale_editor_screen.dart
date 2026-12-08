@@ -9,6 +9,7 @@ import '../../data/repositories/sales_read_contracts.dart';
 import '../../data/repositories/sales_read_repository.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
+import '../../design_system/components/compact_segmented_control.dart';
 import '../../design_system/components/discount_editor.dart';
 import '../../design_system/components/payment_mode_control.dart';
 import '../../design_system/components/picker_sheet.dart';
@@ -294,51 +295,12 @@ class _PriceListSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s4),
-        child: Wrap(
-          children: [
-            for (final item in priceLists)
-              Padding(
-                padding: const EdgeInsetsDirectional.all(2),
-                child: Material(
-                  color: item.id == selected.id
-                      ? colors.primary
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
-                  child: InkWell(
-                    onTap: enabled ? () => onChanged(item) : null,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: AppSpacing.minTouchTarget,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: AppSpacing.s16,
-                        ),
-                        child: Center(
-                          child: Text(
-                            item.name,
-                            style: Theme.of(context).textTheme.labelLarge
-                                ?.copyWith(
-                                  color: item.id == selected.id
-                                      ? colors.onPrimary
-                                      : colors.onSurface,
-                                ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return CompactSegmentedControl<PriceListSummary>(
+      items: priceLists,
+      selected: selected,
+      label: (item) => item.name,
+      enabled: enabled,
+      onChanged: onChanged,
     );
   }
 }
@@ -404,6 +366,7 @@ class _SaleLineCard extends StatelessWidget {
                     initialValue: line.quantity,
                     enabled: enabled,
                     showSteppers: false,
+                    compact: true,
                     onChanged: (value) => onUpdate(value, null),
                   ),
                 ),
@@ -414,6 +377,7 @@ class _SaleLineCard extends StatelessWidget {
                     initialValue: line.unitPrice,
                     currencyLabel: '',
                     enabled: enabled,
+                    compact: true,
                     onChanged: (value) => onUpdate(null, value),
                   ),
                 ),

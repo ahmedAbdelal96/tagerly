@@ -55,21 +55,21 @@ Reference screenshots are generated from the corresponding approved HTML export 
 | `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | `AppTextField`, `PrimaryButton`, error/loading | Partial |
 | `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`, recent document and latest cash-count read models | Connected visual-validated |
 | `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, paged list, empty/error, product form; edit and richer stock states missing | Partial |
-| `05_customers/code.html` | S12/S18 parties | Accounts/customer list | No dedicated screen | Party rows, balances, search, empty/error | Not started |
-| `06_statement/code.html` | S13 statement | Party statement | No implementation | Date range, ledger rows, running balance, paging | Not started |
+| `05_customers/code.html` | S12/S18 parties | Accounts/customer list | `accounts_screen.dart`, `/accounts` | Party rows, balances, search, empty/error, detail navigation | Connected compact state |
+| `06_statement/code.html` | S13 statement | Party statement | `AccountDetailScreen`, `/accounts/:id` | Customer statement and supplier history bounded reads; date filtering remains follow-up | Connected compact state |
 | `07_new_sale/code.html` | S04 sale | Sale editor | `lib/features/sales/sale_editor_screen.dart`, `sale_editor_controller.dart`, `/sales/new` | Licensed price-list/product/customer reads, invoice lines, payment, discount and atomic `SalePostingCommand` | Connected visual-validated |
 | `08_purchase/code.html` | S05 purchase | Purchase editor | `purchase_editor_screen.dart`, controller, supplier/product sheets, `/purchases/new` | Shared editor components, supplier balance, latest-price lines, compact discount/payment group and atomic posting | Connected visual-validated |
-| `09_collection/code.html` | S06 collection | Collection editor | No implementation | Party picker, money input, resulting balance, save/error | Not started |
-| `10_expense/code.html` | S07 supplier payment / S16 expense | Money operation editor | No implementation | Category/payment variants, practical copy, validation | Not started |
+| `09_collection/code.html` | S06 collection | Collection editor | `quick_money_editor.dart`, `/collections/new` | Party picker, money input, resulting balance, licensed atomic save/error | Connected |
+| `10_expense/code.html` | S07 supplier payment / S16 expense | Money operation editor | `quick_money_editor.dart`, `expense_editor_screen.dart`, `/supplier-payments/new`, `/expenses/new` | Supplier payment and expense category variants, validation, licensed atomic save | Connected compact state |
 | `11_return/code.html` | S08 return | Return editor | `lib/features/returns/return_editor_screen.dart`, `return_editor_controller.dart`, `/returns/new` | Purchase/sale source picker, supplier identity, remaining quantities, return-all proposal, refund/credit settlement and atomic return commands | Connected visual-validated |
 | `12_vehicle_stock/code.html` | S10/S19 vehicle stock | Stock/location view | No implementation | Stock rows, location label, bounded search/paging | Not started |
-| `13_stock_count/code.html` | S09 count | Stock count editor | No implementation | Count rows, blank-vs-zero, stale/error/review states | Not started |
-| `14_cash_count/code.html` | S09 count | Cash count editor | No implementation | Expected/actual/difference, explicit status, save/review | Not started |
-| `15_reports/code.html` | S20 reports | Reports overview | No implementation | Report cards, period filter, loading/error/empty | Not started |
+| `13_stock_count/code.html` | S09 count | Stock count editor | `reconciliation_screen.dart`, `/reconciliation` | Count rows, blank-vs-zero, review save and typed errors | Connected compact state |
+| `14_cash_count/code.html` | S09 count | Cash count editor | `reconciliation_screen.dart`, `/reconciliation` | Expected/actual/difference, explicit review save | Connected compact state |
+| `15_reports/code.html` | S20 reports | Reports overview | `reports_screen.dart`, `/reports` | Real profit/operations/product-profit reads, bounded product list, loading/error/empty | Connected compact state |
 | `16/code.html` | S20 item profit | Item profit detail | No implementation | Bounded item report rows, cost/sales/profit labels | Not started |
-| `17_settings/code.html` | S22 settings/S27 setup | Settings | No implementation | Settings rows, safe navigation, no daily-workflow leakage | Not started |
+| `17_settings/code.html` | S22 settings/S27 setup | Settings | `settings_screen.dart`, `/settings` | Activation status, reports/reconciliation navigation, honest backup capability note | Connected compact state |
 | `18/code.html` | S23 backup/S24 recovery | Backup/restore | No implementation | Backup status, preview, confirmation, failure/recovery states | Not started |
-| `19_transactions/code.html` | S11 operations | Transactions | `purchase_history_screen.dart`, `/operations` | `PagedList`, history row; currently purchase-only with an operations notice | Partial |
+| `19_transactions/code.html` | S11 operations | Transactions | `operations_screen.dart`, `/operations` | Bounded typed document history, filters, compact rows and purchase detail navigation | Connected compact state |
 | `20/code.html` | S14 detail/S26 correction | Document detail | `purchase_detail_screen.dart`, `/purchases/:id` | Read-only detail and source lines; generic document/correction actions missing | Purchase-only partial |
 | `21/code.html` | S15/S21 count review | Count history/review | No implementation | Count history, stale/review/settlement states | Not started |
 | `22/code.html` | S12/S13 supplier account | Supplier account | No dedicated implementation | Supplier balance, statement rows, purchase/payment/return actions | Not started |
@@ -118,6 +118,12 @@ The purchase reference is `design/references/stitch/08_purchase.png`. The Flutte
 - Purchase: `artifacts/visual_qa/corrected/purchase/`.
 - Sale: `artifacts/visual_qa/corrected/sales/`.
 - Return: `artifacts/visual_qa/corrected/returns/`.
+
+## Phase 3 visual artifacts
+
+- The Phase 3 remaining-screen widget test is `test/widget/phase_3_remaining_screens_test.dart` and captures all routes at 390x884 with local Cairo and Material icon fonts.
+- Home, purchase, sale and return refreshed artifacts plus the new operations, accounts, reports, reconciliation and settings captures are under `artifacts/visual_qa/v2/`.
+- The v2 captures use the corresponding Stitch references for hierarchy comparison. The new routes are validated for compact RTL layout and real repository states; Android/profile device parity remains unverified because no Android device is connected.
 
 The captures use deterministic fixtures posted through the production repositories. The visual test explicitly loads the bundled Cairo weights and local Material icon font so golden output cannot silently replace glyphs with tofu squares.
 - The core-screen widget test loads the committed Cairo font assets before capture. The deterministic return capture intentionally stops before source selection because no posted source document is fabricated.

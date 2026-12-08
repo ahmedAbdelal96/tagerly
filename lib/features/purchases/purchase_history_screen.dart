@@ -30,8 +30,8 @@ class PurchaseHistoryScreen extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.gutter,
-            AppSpacing.s16,
+            AppSpacing.narrowGutter,
+            AppSpacing.s8,
             AppSpacing.gutter,
             AppSpacing.s8,
           ),
@@ -40,7 +40,7 @@ class PurchaseHistoryScreen extends ConsumerWidget {
               Expanded(
                 child: Text(
                   l10n.purchasesHistoryTitle,
-                  style: theme.textTheme.headlineSmall,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               PrimaryButton(
@@ -129,13 +129,16 @@ class _PurchaseHistoryTile extends StatelessWidget {
     final theme = Theme.of(context);
     final dateText = _formatBusinessDate(entry.businessDate);
 
-    return Card(
-      margin: EdgeInsets.zero,
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
         child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.s12,
+            vertical: AppSpacing.s8,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -156,7 +159,7 @@ class _PurchaseHistoryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.s12),
+              const SizedBox(width: AppSpacing.s8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

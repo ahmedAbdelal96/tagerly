@@ -17,6 +17,7 @@ abstract final class AppFailureLocalizer {
     }
     if (error is AppFailure) {
       return switch (error.code) {
+        'amount_required' => l10n.errorAmountRequired,
         'insufficient_cash' => l10n.errorInsufficientCash,
         'insufficient_stock' => l10n.errorInsufficientStock,
         'idempotency_conflict' => l10n.errorIdempotencyConflict,

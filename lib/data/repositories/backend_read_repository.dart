@@ -15,6 +15,22 @@ final class BackendReadRepository {
 
   final AppDatabase db;
 
+  Future<PartySummary?> fetchPartySummary(int partyId) async {
+    final row =
+        await (db.select(db.catalogParties)
+              ..where((t) => t.id.equals(partyId) & t.active.equals(true)))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return PartySummary(
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      kind: row.kind,
+      phone: row.phone,
+      active: row.active,
+    );
+  }
+
   Future<int> createProduct({
     required String code,
     required String name,

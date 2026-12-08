@@ -66,6 +66,8 @@ class MoneyInput extends StatefulWidget {
     this.errorText,
     this.enabled = true,
     this.currencyLabel,
+    this.compact = false,
+    this.fillColor,
   });
 
   final String label;
@@ -74,6 +76,8 @@ class MoneyInput extends StatefulWidget {
   final String? errorText;
   final bool enabled;
   final String? currencyLabel;
+  final bool compact;
+  final Color? fillColor;
 
   @override
   State<MoneyInput> createState() => _MoneyInputState();
@@ -135,6 +139,17 @@ class _MoneyInputState extends State<MoneyInput> {
       textAlign: TextAlign.start,
       onChanged: _handleChanged,
       decoration: InputDecoration(
+        constraints: widget.compact
+            ? const BoxConstraints(minHeight: AppSpacing.minTouchTarget)
+            : null,
+        contentPadding: widget.compact
+            ? const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.s8,
+                vertical: AppSpacing.s8,
+              )
+            : null,
+        filled: true,
+        fillColor: widget.fillColor,
         labelText: widget.label,
         errorText: widget.errorText ?? _localError,
         suffixText: widget.currencyLabel ?? l10n.currencyEgp,
@@ -155,6 +170,8 @@ class QuantityInput extends StatefulWidget {
     this.errorText,
     this.enabled = true,
     this.showSteppers = true,
+    this.compact = false,
+    this.fillColor,
   });
 
   final String label;
@@ -163,6 +180,8 @@ class QuantityInput extends StatefulWidget {
   final String? errorText;
   final bool enabled;
   final bool showSteppers;
+  final bool compact;
+  final Color? fillColor;
 
   @override
   State<QuantityInput> createState() => _QuantityInputState();
@@ -242,6 +261,17 @@ class _QuantityInputState extends State<QuantityInput> {
       textAlign: TextAlign.center,
       onChanged: _handleTextChanged,
       decoration: InputDecoration(
+        constraints: widget.compact
+            ? const BoxConstraints(minHeight: AppSpacing.minTouchTarget)
+            : null,
+        contentPadding: widget.compact
+            ? const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.s8,
+                vertical: AppSpacing.s8,
+              )
+            : null,
+        filled: true,
+        fillColor: widget.fillColor,
         labelText: widget.label,
         errorText: widget.errorText ?? _localError,
       ),

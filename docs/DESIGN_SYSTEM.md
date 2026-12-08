@@ -142,6 +142,18 @@ Use concise Egyptian-friendly Arabic for operational actions but broadly underst
 
 Use lazy builders, bounded list queries, stable row keys, scoped reactive updates, avoid rebuilding whole invoice on typing, and keep local preview calculations inexpensive and exact. No network font, image or analytics in core workflows. No automatic PDF export on save. Background work must not compete unboundedly with transaction save; storage/CPU budgets measured. Show real durable save result, not optimistic financial success. Do not add packages just for visual embellishments. Keep Flutter UI independent of DB schema/internal accounting implementation. Release/profile trace validation required.
 
+## 8.1 Phase 3 density and operational scalability contract
+
+Phase 3 applies the following compact mobile contract to daily trader workflows:
+
+- Screen gutters are 12–16dp; repeated controls use 6–8dp gaps; row and compact-card internals use 10–12dp padding.
+- App bars stay 48–56dp, standard rows 56–64dp, product rows 56–72dp, and every actionable target remains at least 48dp.
+- Titles stay compact at 18–20sp for screen and section headings. Avoid decorative oversized cards, gradients, huge hero numbers, and repeated labels that consume the working viewport.
+- Large histories, accounts, products, and report results use bounded repository queries, keyset cursors, lazy builders, stable keys, and visible-row projections. The UI never loads or sums the full history.
+- Purchase and sale editors use compact invoice lines, a horizontal three-price selector that degrades safely on narrow widths, a restrained sticky summary, and a green-tinted bonus input only where the business meaning is explicit.
+- Empty, loading, error, pending and review states retain the same density and explain the next action in short Egyptian Arabic. Blank count input remains distinct from explicit zero.
+- Visual QA records the Stitch reference and the rendered Flutter artifact under `artifacts/visual_qa/v2/`; reference similarity never overrides confirmed business, accessibility, or data-integrity rules.
+
 ## 9. Design QA / deliverables before coding
 
 Wireframe S03/S04/S05/S06/S07/S08/S09/S13/S15/S20/S23 and their empty/error/keyboard states. Build clickable prototype of complete daily journey. Test with first user before approval; record revisions and freeze versioned tokens/components. Verify small screen, RTL, text scale, TalkBack, contrast, numeric input, no extra mandatory screen, simple terms, tap/task time. Validate on actual low-end phone later. This file is a proposed design system, not a rendered prototype or implemented Flutter theme. No exact contrast test results or performance measurements claimed here.

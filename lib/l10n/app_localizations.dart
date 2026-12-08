@@ -919,6 +919,438 @@ abstract class AppLocalizations {
   /// **'بضاعة وفلوس'**
   String get dashboardCountSubtitle;
 
+  /// No description provided for @chooseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار'**
+  String get chooseAction;
+
+  /// No description provided for @changeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get changeAction;
+
+  /// No description provided for @quickMoneyResultingBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد العملية'**
+  String get quickMoneyResultingBalance;
+
+  /// No description provided for @quickMoneySavedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get quickMoneySavedLabel;
+
+  /// No description provided for @collectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل فلوس'**
+  String get collectionTitle;
+
+  /// No description provided for @collectionSelectCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار العميل'**
+  String get collectionSelectCustomer;
+
+  /// No description provided for @collectionCurrentBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه دلوقتي'**
+  String get collectionCurrentBalance;
+
+  /// No description provided for @collectionAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ اللي اتدفع'**
+  String get collectionAmount;
+
+  /// No description provided for @collectionSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التحصيل'**
+  String get collectionSaveAction;
+
+  /// No description provided for @collectionSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التحصيل رقم {docId}'**
+  String collectionSavedSuccess(Object docId);
+
+  /// No description provided for @supplierPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع للمورد'**
+  String get supplierPaymentTitle;
+
+  /// No description provided for @supplierPaymentSelectSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار المورد'**
+  String get supplierPaymentSelectSupplier;
+
+  /// No description provided for @supplierPaymentCurrentBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للمورد دلوقتي'**
+  String get supplierPaymentCurrentBalance;
+
+  /// No description provided for @supplierPaymentAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع'**
+  String get supplierPaymentAmount;
+
+  /// No description provided for @supplierPaymentSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الدفع'**
+  String get supplierPaymentSaveAction;
+
+  /// No description provided for @supplierPaymentSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ دفع المورد رقم {docId}'**
+  String supplierPaymentSavedSuccess(Object docId);
+
+  /// No description provided for @accountsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get accountsTitle;
+
+  /// No description provided for @accountsCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get accountsCustomers;
+
+  /// No description provided for @accountsSuppliers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموردين'**
+  String get accountsSuppliers;
+
+  /// No description provided for @accountsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم العميل أو المورد...'**
+  String get accountsSearchHint;
+
+  /// No description provided for @accountsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حسابات مطابقة'**
+  String get accountsEmptyTitle;
+
+  /// No description provided for @accountsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عميل أو مورد من خلال العملية المناسبة.'**
+  String get accountsEmptyBody;
+
+  /// No description provided for @accountsCustomerBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه عندك'**
+  String get accountsCustomerBalance;
+
+  /// No description provided for @accountsSupplierBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للمورد'**
+  String get accountsSupplierBalance;
+
+  /// No description provided for @accountsHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الحركات'**
+  String get accountsHistoryTitle;
+
+  /// No description provided for @accountsHistoryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل كشف الحساب والعمليات هتظهر هنا مع اختيار الفترة.'**
+  String get accountsHistoryHint;
+
+  /// No description provided for @operationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل العمليات'**
+  String get operationsTitle;
+
+  /// No description provided for @operationsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get operationsAll;
+
+  /// No description provided for @refreshAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get refreshAction;
+
+  /// No description provided for @operationsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش عمليات لسه'**
+  String get operationsEmptyTitle;
+
+  /// No description provided for @operationsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي بيع أو شراء أو تحصيل هتلاقيه هنا.'**
+  String get operationsEmptyBody;
+
+  /// No description provided for @operationsReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get operationsReference;
+
+  /// No description provided for @operationsDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get operationsDate;
+
+  /// No description provided for @operationsAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get operationsAmount;
+
+  /// No description provided for @operationsSupplierPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع لمورد'**
+  String get operationsSupplierPayment;
+
+  /// No description provided for @errorAmountRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الطرف واكتب مبلغ أكبر من صفر.'**
+  String get errorAmountRequired;
+
+  /// No description provided for @expenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مصروف'**
+  String get expenseTitle;
+
+  /// No description provided for @expenseCategoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المصروف'**
+  String get expenseCategoryLabel;
+
+  /// No description provided for @expenseCategoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أنواع مصروف مفعلة'**
+  String get expenseCategoryEmpty;
+
+  /// No description provided for @expenseAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get expenseAmountLabel;
+
+  /// No description provided for @expenseNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get expenseNoteLabel;
+
+  /// No description provided for @expenseSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المصروف'**
+  String get expenseSaveAction;
+
+  /// No description provided for @expenseSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المصروف رقم {docId}'**
+  String expenseSavedSuccess(Object docId);
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsMonthLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الشهر الحالي'**
+  String get reportsMonthLabel;
+
+  /// No description provided for @reportsNetSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي المبيعات'**
+  String get reportsNetSales;
+
+  /// No description provided for @reportsGrossProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجمل الربح'**
+  String get reportsGrossProfit;
+
+  /// No description provided for @reportsExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروفات'**
+  String get reportsExpenses;
+
+  /// No description provided for @reportsNetProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الربح'**
+  String get reportsNetProfit;
+
+  /// No description provided for @reportsPurchases.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتريات'**
+  String get reportsPurchases;
+
+  /// No description provided for @reportsReturns.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجعات البيع'**
+  String get reportsReturns;
+
+  /// No description provided for @reportsProductsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربحية الأصناف'**
+  String get reportsProductsTitle;
+
+  /// No description provided for @reportsNoProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مبيعات أصناف في الفترة دي.'**
+  String get reportsNoProducts;
+
+  /// No description provided for @reconciliationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة والجرد'**
+  String get reconciliationTitle;
+
+  /// No description provided for @reconciliationStockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد البضاعة'**
+  String get reconciliationStockTitle;
+
+  /// No description provided for @reconciliationStockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيب الخانة فاضية لو الصنف لسه ما اتعدش.'**
+  String get reconciliationStockHint;
+
+  /// No description provided for @reconciliationCashTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد الخزنة'**
+  String get reconciliationCashTitle;
+
+  /// No description provided for @reconciliationExpectedCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع في الخزنة'**
+  String get reconciliationExpectedCash;
+
+  /// No description provided for @reconciliationActualCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموجود فعلاً'**
+  String get reconciliationActualCash;
+
+  /// No description provided for @reconciliationSaveStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ جرد البضاعة'**
+  String get reconciliationSaveStock;
+
+  /// No description provided for @reconciliationSaveCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ جرد الخزنة'**
+  String get reconciliationSaveCash;
+
+  /// No description provided for @reconciliationSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الجرد للمراجعة رقم {docId}'**
+  String reconciliationSaved(Object docId);
+
+  /// No description provided for @reconciliationNoStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أصناف لها رصيد موجب حالياً.'**
+  String get reconciliationNoStock;
+
+  /// No description provided for @reconciliationReviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ يسجل لقطة للمراجعة ولا يغير الرصيد تلقائياً.'**
+  String get reconciliationReviewHint;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsActivationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة التفعيل'**
+  String get settingsActivationTitle;
+
+  /// No description provided for @settingsActivationActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق مفعل على الجهاز'**
+  String get settingsActivationActive;
+
+  /// No description provided for @settingsActivationInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق محتاج تفعيل قبل الاستخدام'**
+  String get settingsActivationInactive;
+
+  /// No description provided for @settingsReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get settingsReports;
+
+  /// No description provided for @settingsReconciliation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة والجرد'**
+  String get settingsReconciliation;
+
+  /// No description provided for @settingsBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي'**
+  String get settingsBackupTitle;
+
+  /// No description provided for @settingsBackupBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة النسخ الاحتياطي تظهر هنا بعد تجهيز صلاحيات الجهاز.'**
+  String get settingsBackupBody;
+
   /// No description provided for @productsTitle.
   ///
   /// In ar, this message translates to:

@@ -5,14 +5,20 @@ import 'package:go_router/go_router.dart';
 import '../../design_system/layouts/app_shell_scaffold.dart';
 import '../../features/activation/activation_providers.dart';
 import '../../features/activation/activation_screen.dart';
+import '../../features/accounts/accounts_screen.dart';
+import '../../features/expenses/expense_editor_screen.dart';
 import '../../features/home/home_dashboard_screen.dart';
+import '../../features/operations/operations_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/purchases/purchase_detail_screen.dart';
 import '../../features/purchases/purchase_editor_screen.dart';
 import '../../features/purchases/purchase_history_screen.dart';
 import '../../features/returns/return_editor_screen.dart';
+import '../../features/reconciliation/reconciliation_screen.dart';
+import '../../features/reports/reports_screen.dart';
 import '../../features/sales/sale_editor_screen.dart';
-import '../../features/shell/tab_placeholders.dart';
+import '../../features/quick_money/quick_money_editor.dart';
+import '../../features/settings/settings_screen.dart';
 import '../../features/showcase/component_showcase_screen.dart';
 import '../../features/showcase/database_proof_screen.dart';
 import '../../features/showcase/editor_preview_screen.dart';
@@ -86,8 +92,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/operations',
-                builder: (context, state) =>
-                    const PurchaseHistoryScreen(showOperationsNotice: true),
+                builder: (context, state) => const OperationsScreen(),
               ),
             ],
           ),
@@ -103,14 +108,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/accounts',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return SectionPlaceholderScreen(
-                    title: l10n.accountsPlaceholderTitle,
-                    body: l10n.accountsPlaceholderBody,
-                    icon: Icons.account_balance_wallet_outlined,
-                  );
-                },
+                builder: (context, state) => const AccountsScreen(),
               ),
             ],
           ),
@@ -156,50 +154,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/reports',
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return SectionPlaceholderScreen(
-            title: l10n.dashboardReports,
-            body: l10n.dashboardCountUnavailable,
-            icon: Icons.insights_outlined,
-          );
-        },
+        builder: (context, state) => const ReportsScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/settings',
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return SectionPlaceholderScreen(
-            title: l10n.dashboardSettings,
-            body: l10n.saleNoPriceLists,
-            icon: Icons.settings_outlined,
-          );
-        },
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/collections/new',
+        builder: (context, state) => const QuickMoneyEditorScreen(
+          kind: QuickMoneyKind.customerCollection,
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/supplier-payments/new',
+        builder: (context, state) =>
+            const QuickMoneyEditorScreen(kind: QuickMoneyKind.supplierPayment),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/expenses/new',
+        builder: (context, state) => const ExpenseEditorScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/accounts/:id',
         builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return SectionPlaceholderScreen(
-            title: l10n.dashboardCollections,
-            body: l10n.dashboardCountUnavailable,
-            icon: Icons.payments_outlined,
-          );
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          return id == null
+              ? const AccountsScreen()
+              : AccountDetailScreen(partyId: id);
         },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/reconciliation',
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return SectionPlaceholderScreen(
-            title: l10n.dashboardVehicleCount,
-            body: l10n.dashboardCountUnavailable,
-            icon: Icons.fact_check_outlined,
-          );
-        },
+        builder: (context, state) => const ReconciliationScreen(),
       ),
       if (devEnabled) ...[
         GoRoute(

@@ -29,8 +29,8 @@ class ProductsScreen extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.gutter,
-            AppSpacing.s16,
+            AppSpacing.narrowGutter,
+            AppSpacing.s8,
             AppSpacing.gutter,
             AppSpacing.s8,
           ),
@@ -39,7 +39,7 @@ class ProductsScreen extends ConsumerWidget {
               Expanded(
                 child: Text(
                   l10n.productsTitle,
-                  style: theme.textTheme.headlineSmall,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               SecondaryButton(
@@ -60,7 +60,7 @@ class ProductsScreen extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.gutter,
+            horizontal: AppSpacing.narrowGutter,
             vertical: AppSpacing.s8,
           ),
           child: AppSearchField(
@@ -91,15 +91,34 @@ class ProductsScreen extends ConsumerWidget {
                   ? l10n.productNoPriceYet
                   : '${l10n.productLatestPricePrefix} '
                         '${ArabicNumbers.formatMoney(Money(product.purchasePriceMinor!), currencyLabel: l10n.currencyEgp)} / ${product.purchasePriceUnitCode}';
-              return Card(
-                child: ListTile(
-                  title: Text(
-                    product.name,
-                    style: theme.textTheme.titleMedium,
+              return Material(
+                color: theme.colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s8,
                   ),
-                  subtitle: Text(
-                    '${ArabicNumbers.bidiIsolate(product.code)} • $priceText',
-                    style: theme.textTheme.bodyMedium,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 20),
+                      const SizedBox(width: AppSpacing.s8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              product.name,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              '${ArabicNumbers.bidiIsolate(product.code)} • $priceText',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left, size: 20),
+                    ],
                   ),
                 ),
               );

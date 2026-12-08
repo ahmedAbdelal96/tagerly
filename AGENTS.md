@@ -33,6 +33,7 @@ These rules apply to all future work in this repository. This file is persistent
 - Reuse real components: app shell, buttons, fields, money/quantity inputs, pickers, invoice lines/summary, ledger/count rows, paged lists, empty/loading/error states and feedback. Prefer native Material widgets and callbacks over wrappers around every primitive.
 - Keep editors focused and one-handed: direct quantity entry, visible defaults, optional fields collapsed, keyboard-safe sticky save, draft preservation, no routine confirmation and no fake success. Status always has text and an icon, never color alone. Test 320/360/412 logical pixels and up to 200% text scale.
 - Do not make a universal mega-form with sale/purchase/return flags. Share identical behavior; keep legitimate business differences explicit in the owning feature.
+- Phase 3 mobile density contract: use 12–16dp screen gutters, 6–8dp control gaps, 10–12dp row/card padding, 48dp minimum touch targets, 48–56dp app bars, 56–64dp standard rows and 56–72dp product rows. Prefer compact lazy lists over oversized standalone cards; preserve readable Arabic wrapping at 320/360/412dp and 200% text scale.
 
 ## UI reference and visual-fidelity rules
 

@@ -16,6 +16,7 @@ import '../../design_system/components/picker_sheet.dart';
 import '../../design_system/components/sticky_save_summary.dart';
 import '../../design_system/layouts/app_shell_scaffold.dart';
 import '../../design_system/tokens/app_spacing.dart';
+import '../../design_system/theme/tagerly_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../products/product_form_sheet.dart';
 import '../shared/app_failure_localizer.dart';
@@ -351,6 +352,7 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                     initialValue: line.quantity,
                     enabled: widget.enabled,
                     showSteppers: false,
+                    compact: true,
                     onChanged: (q) =>
                         widget.onUpdate(q ?? Quantity.zero, null, null),
                   ),
@@ -364,6 +366,8 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                         : line.bonusQuantity,
                     enabled: widget.enabled,
                     showSteppers: false,
+                    compact: true,
+                    fillColor: context.semanticColors.collections.container,
                     onChanged: (b) =>
                         widget.onUpdate(null, b ?? Quantity.zero, null),
                   ),
@@ -375,6 +379,7 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                     initialValue: line.unitPrice,
                     currencyLabel: '',
                     enabled: widget.enabled,
+                    compact: true,
                     onChanged: (p) =>
                         widget.onUpdate(null, null, p ?? Money.zero),
                   ),
