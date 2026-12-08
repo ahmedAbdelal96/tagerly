@@ -321,3 +321,61 @@ remain **BLOCKED/NOT TESTED** as recorded earlier. Commercial release remains
 - Current Windows encrypted-backup sample: source **1,183,744 bytes**,
   authenticated backup **1,184,080 bytes**, creation **10,108 ms**. Android
   startup, migration, memory and storage measurements remain **NOT TESTED**.
+
+## Physical Android installation and update acceptance
+
+**Review timestamp:** 2026-12-08 20:01:36 +02:00
+**Baseline:** `19e017745e4d3ac9de3c23b224171fe751b73095`
+**Environment:** Windows host, Flutter 3.50.2, Android SDK 35.0.0, JDK
+17.0.21. No Android device or emulator was connected (`adb devices -l` was
+empty).
+
+### Build and signing gates
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| Application ID continuity | **PASS (static)** | `com.devspherex.tagerly` remains unchanged in `android/app/build.gradle.kts`. |
+| Release does not fall back to debug signing | **PASS (static)** | Release uses the external ignored `android/key.properties`; missing credentials fail closed. |
+| Credentials external to Git | **PASS (static)** | No `key.properties`, keystore, password or private key is present in the worktree. |
+| Current version code | **PASS (baseline only)** | `pubspec.yaml` is `0.1.0+1`; no update sequence was produced. |
+| Monotonic version codes and certificate continuity | **NOT TESTED** | Requires controlled signed APKs and an owner-approved isolated test keystore. No production key was generated. |
+| Gradle release build | **BLOCKED** | Wrapper download fails before compilation with `SSLHandshakeException (certificate_unknown)` and `PKIX path building failed`; exit code 1. |
+
+### Exact TLS blocker and required IT action
+
+`services.gradle.org` is reachable and returns an HTTPS redirect to
+`github.com/gradle/gradle-distributions/releases/download/v9.5.0/gradle-9.5.0-all.zip`.
+The redirected connection fails verification with Windows Schannel
+`SEC_E_UNTRUSTED_ROOT`; the Java Gradle wrapper reports the matching
+`SunCertPathBuilderException`. This is consistent with the managed Fortinet
+TLS inspection chain not being trusted by the Windows/JDK trust stores.
+
+IT must either provide verified direct egress for `github.com` and
+`services.gradle.org`, or install the organization’s Fortinet inspection root
+CA into the machine trust store and the exact JDK trust store used by Gradle,
+after comparing its SHA-256 fingerprint through an out-of-band trusted channel.
+Then IT must verify the normal, certificate-validating requests with
+`curl -I -L` and a Gradle/Flutter build. No `-k`, insecure repository, TLS
+verification flag, or unverified certificate import is permitted.
+
+### Physical-device acceptance matrix
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| Install first signed APK and activate | **NOT TESTED** | No build artifact and no connected Android device. |
+| Keystore-backed key storage and encrypted DB creation | **NOT TESTED** | Requires Android runtime. |
+| Restart and device reboot data preservation | **NOT TESTED** | Requires Android runtime and populated fixture. |
+| Same-schema APK update | **NOT TESTED** | No signed APK sequence. |
+| Schema-changing update and skipped intermediate update | **NOT TESTED** | No signed APK sequence or physical device. |
+| Data digest, invoices, prices, stock, balances, COGS and projections after update | **NOT TESTED** | Host evidence is recorded above; Android update evidence is absent. |
+| Migration interruption, disk pressure and interrupted restore | **NOT TESTED** | Requires disposable populated Android databases and controlled device faults. |
+| Backup Worker at 02:00, delayed catch-up and conflict behavior | **NOT TESTED** | Requires Android WorkManager execution while app is closed. |
+| Low-end startup, migration, posting, search, dashboard, backup/restore, memory/storage | **NOT TESTED** | No target device or APK. |
+
+### Release disposition
+
+Commercial release is **BLOCKED**. The next authorized run requires IT to
+resolve the trusted certificate chain, the owner to authorize/provide an
+isolated test signing identity, and a physical Android device (including a
+low-end acceptance target). No APK was published, no production credentials
+were generated, and no application data was removed or reset.
