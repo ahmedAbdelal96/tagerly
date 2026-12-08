@@ -1,0 +1,112 @@
+# Phase 6 — Integration and Business Acceptance Report
+
+**Repository:** `G:\projects\tagerly`  
+**Branch:** `feat/ui-fidelity`  
+**Baseline:** `2fb5449`  
+**Evidence timestamp:** `2026-12-08T18:55:46+02:00`  
+**Role:** Integration + QA
+
+## Delivered in this slice
+
+- Added `test/database/phase_6_business_acceptance_test.dart`, an isolated
+  encrypted-SQLite acceptance scenario using the production posting and read
+  repositories.
+- Verified the required purchase, cash sale, credit sale, partial payment,
+  collection, supplier payment, expense, supplier return and customer return
+  sequence with independent expected values.
+- Verified persistence after closing and reopening the encrypted database,
+  stock and cash reconciliation adjustments, foreign-key integrity, backup
+  restore under a different database key, and sale retry idempotency.
+- Made the product-profit report rows interactive. Tapping a row now opens the
+  bounded read-model detail for sold quantity, net sales, COGS and gross profit.
+- Updated `docs/SCREEN_MAPPING.md` to reflect actual implementation status for
+  all 23 references. Inventory is the real bounded product-stock view, backup
+  is connected to the encrypted workflow, and count history remains explicitly
+  a follow-up rather than being claimed from the editor route alone.
+
+## Business scenario results
+
+Before reconciliation, the independent assertions passed:
+
+| Measure | Expected | Observed |
+|---|---:|---:|
+| Cash | 1,850 | 1,850 |
+| Stock | 57 | 57 |
+| Inventory value | 570 | 570 |
+| Customer receivable | 170 | 170 |
+| Supplier payable | 450 | 450 |
+| Net sales | 570 | 570 |
+| Net COGS | 380 | 380 |
+| Gross profit | 190 | 190 |
+| Expense | 50 | 50 |
+
+Reconciliation assertions passed:
+
+- Stock 57 → 56: shortage 1 at MWA cost 10; carrying value 570 → 560.
+- Cash 1,850 → 1,840: shortage 10; dedicated cash variance posting; party
+  balances unchanged.
+- Reopened source database retained the same balances and history.
+- Duplicate sale retry returned the original document and did not post again.
+
+Existing reconciliation regression coverage also remains in place for matched,
+explicit zero, blank/not-counted, surplus, valuation fallback, stale snapshots,
+duplicate confirmations and cash cases.
+
+## Screen mapping status
+
+All 23 Stitch references were reviewed in `docs/SCREEN_MAPPING.md`:
+
+- Connected: Home, products/inventory, accounts, statement, sale, purchase,
+  collection, supplier payment/expense, return, stock count, cash count,
+  reports, settings, backup/restore, operations, document detail, supplier
+  account and shared picker/feedback states.
+- Connected compact detail: activation and item-profit detail.
+- Reference-only: platform splash.
+- Partial follow-up: historical count review/list. The live reconciliation
+  editor is implemented, but there is no dedicated historical browsing route.
+
+No unapproved accounting or new financial rule was introduced.
+
+## Visual evidence
+
+The inspected full-screen artifacts are committed under
+`artifacts/visual_qa/final-corrections/`:
+
+- `home-320x884.png`, `home-360x884.png`, `home-390x884.png`,
+  `home-430x884.png`
+- `operations-390x884.png`
+- `purchase-390x884.png`
+- `sale-390x884.png`
+- `returns-390x884.png`
+
+Recorded PNG dimensions are the filename dimensions; the purchase and sale
+captures visibly contain the financial footer values. The existing visual test
+also measured 96dp invoice-line height and 6/10 purchase or 5/10 sale lines
+visible at 390×884, exceeding the required four-line target. No Android-device
+claim is made.
+
+## Verification
+
+- Targeted Phase 6 test: **passed**.
+- Relevant screen/flow tests: **passed**.
+- Full sequential `flutter test --reporter expanded`: **97 passed**.
+- `git diff --check`: **passed**.
+- `flutter analyze`: no errors; exits non-zero for the repository’s existing
+  69 informational deprecation notices. The new unused-variable warnings were
+  removed before handoff.
+- `flutter build apk --debug`: **blocked**. Gradle 9.5.0 attempts
+  `https://services.gradle.org/distributions/gradle-9.5.0-all.zip` and Java 17
+  reports `SSLHandshakeException: certificate_unknown` / `PKIX path building
+  failed`. No TLS bypass, custom truststore, or insecure repository was added.
+- Android emulator/device, Keystore, WorkManager/SAF and update-over-existing-APK
+  verification: **not performed** in this environment.
+
+## Remaining blockers
+
+1. Provide a trusted CA/truststore or a trusted pre-provisioned Gradle
+   distribution so the debug APK can be built without weakening TLS.
+2. Add a dedicated historical count-review list when that approved UX slice is
+   authorized for implementation; it is intentionally reported as partial.
+3. Perform Android-device release checks: encrypted database lifecycle,
+   Keystore-backed storage, backup sharing/restore, worker scheduling and
+   update-over-existing-APK migration.

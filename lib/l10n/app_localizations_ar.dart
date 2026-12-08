@@ -733,6 +733,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsNoProducts => 'مفيش مبيعات أصناف في الفترة دي.';
 
   @override
+  String get reportsSoldQuantity => 'الكمية المباعة';
+
+  @override
+  String get reportsCostOfGoods => 'تكلفة البضاعة المباعة';
+
+  @override
   String get reconciliationTitle => 'المراجعة والجرد';
 
   @override

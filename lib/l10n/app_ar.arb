@@ -241,6 +241,8 @@
   "reportsInventoryValue": "قيمة المخزون",
   "reportsProductsTitle": "ربحية الأصناف",
   "reportsNoProducts": "مفيش مبيعات أصناف في الفترة دي.",
+  "reportsSoldQuantity": "الكمية المباعة",
+  "reportsCostOfGoods": "تكلفة البضاعة المباعة",
   "reconciliationTitle": "المراجعة والجرد",
   "reconciliationStockTitle": "جرد البضاعة",
   "reconciliationStockHint": "سيب الخانة فاضية لو الصنف لسه ما اتعدش.",

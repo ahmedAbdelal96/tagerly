@@ -52,7 +52,7 @@ Reference screenshots are generated from the corresponding approved HTML export 
 | Stitch HTML | Intended UX/S-ID | Intended Flutter screen | Existing implementation | Reuse / missing states | Status |
 |---|---|---|---|---|---|
 | `01_splash/code.html` | Boot/onboarding precursor | App bootstrap | Platform launch resources only; no custom Flutter splash | Shell loading/recovery state | Reference only |
-| `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | `AppTextField`, `PrimaryButton`, error/loading | Partial |
+| `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | Offline signed-license validation, device/install binding, error/loading | Connected compact state |
 | `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`, recent document and latest cash-count read models | Connected visual-validated |
 | `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, bounded paging, create/edit, current stock, units, price tiers and recent movement detail | Connected compact state |
 | `05_customers/code.html` | S12/S18 parties | Accounts/customer list | `accounts_screen.dart`, `/accounts` | Party rows, balances, search, empty/error, detail navigation | Connected compact state |
@@ -62,20 +62,31 @@ Reference screenshots are generated from the corresponding approved HTML export 
 | `09_collection/code.html` | S06 collection | Collection editor | `quick_money_editor.dart`, `/collections/new` | Party picker, money input, resulting balance, licensed atomic save/error | Connected |
 | `10_expense/code.html` | S07 supplier payment / S16 expense | Money operation editor | `quick_money_editor.dart`, `expense_editor_screen.dart`, `/supplier-payments/new`, `/expenses/new` | Supplier payment and expense category variants, validation, licensed atomic save | Connected compact state |
 | `11_return/code.html` | S08 return | Return editor | `lib/features/returns/return_editor_screen.dart`, `return_editor_controller.dart`, `/returns/new` | Purchase/sale source picker, supplier identity, remaining quantities, return-all proposal, refund/credit settlement and atomic return commands | Connected visual-validated |
-| `12_vehicle_stock/code.html` | S10/S19 vehicle stock | Stock/location view | No implementation | Stock rows, location label, bounded search/paging | Not started |
+| `12_vehicle_stock/code.html` | S10/S19 vehicle stock | Stock/location view | `products_screen.dart`, `/inventory` | Current available quantity, unit, latest purchase price, bounded search/paging; V1 uses the approved default vehicle/location | Connected compact state |
 | `13_stock_count/code.html` | S09 count | Stock count editor | `reconciliation_screen.dart`, `/reconciliation` | Count rows, blank-vs-zero, review save and typed errors | Connected compact state |
 | `14_cash_count/code.html` | S09 count | Cash count editor | `reconciliation_screen.dart`, `/reconciliation` | Expected/actual/difference, explicit review save | Connected compact state |
 | `15_reports/code.html` | S20 reports | Reports overview | `reports_screen.dart`, `/reports` | Real profit/operations/product-profit reads, bounded product list, loading/error/empty | Connected compact state |
-| `16/code.html` | S20 item profit | Item profit detail | No implementation | Bounded item report rows, cost/sales/profit labels | Not started |
+| `16/code.html` | S20 item profit | Item profit detail | `reports_screen.dart`, `/reports` | Tappable bounded product-profit rows open net sales, COGS, sold quantity and gross-profit detail from `ProductProfitPage` | Connected compact state |
 | `17_settings/code.html` | S22 settings/S27 setup | Settings | `settings_screen.dart`, `/settings` | Activation status, reports/reconciliation navigation, honest backup capability note | Connected compact state |
-| `18/code.html` | S23 backup/S24 recovery | Backup/restore | No implementation | Backup status, preview, confirmation, failure/recovery states | Not started |
+| `18/code.html` | S23 backup/S24 recovery | Backup/restore | `backup_restore_screen.dart`, `/backup` | Encrypted manual/automatic status, preview, confirmed restore and typed failure states | Connected compact state |
 | `19_transactions/code.html` | S11 operations | Transactions | `operations_screen.dart`, `/operations` | Bounded typed document history, filters, date grouping, compact rows and detail navigation | Connected compact state |
 | `20/code.html` | S14 detail/S26 correction | Document detail | `purchase_detail_screen.dart`, `operation_detail_screen.dart` | Purchase and sale line details plus truthful header details for collections, payments, expenses and returns; correction actions remain gated | Connected read-only |
-| `21/code.html` | S15/S21 count review | Count history/review | No implementation | Count history, stale/review/settlement states | Not started |
+| `21/code.html` | S15/S21 count review | Count history/review | No dedicated history route | Current reconciliation editor exposes review/stale/settlement state; historical count browsing remains an approved follow-up and is intentionally not claimed as implemented | Partial — follow-up |
 | `22/code.html` | S12/S13 supplier account | Supplier account | `AccountDetailScreen`, `/accounts/:id` | Supplier balance, statement rows, edit and supplier-payment action; date filtering remains follow-up | Connected compact state |
 | `23/code.html` | S25 quick add/states | Shared picker/feedback states | `PagedPickerSheet`, customer/supplier pickers, `party_form_sheet.dart` | Customer and supplier quick-add, loading, empty, error and validation states | Connected compact state |
 
 ## Current purchase-screen audit
+
+## Phase 6 acceptance mapping update
+
+The classifications above were rechecked against the actual Flutter routes and
+production read/write boundaries during Phase 6. A route or screenshot was not
+counted as implementation by itself: activation and backup now point to the
+connected encrypted workflows, inventory points to the real bounded product
+stock read, and item-profit detail is interactive. Count history/review remains
+the only approved reference in this table without a dedicated historical list;
+the existing reconciliation editor still owns the live review and settlement
+workflow.
 
 `lib/features/purchases/purchase_editor_screen.dart` is the best first validation target because it is connected to the licensed session and real posting contract. It already composes `EditorScaffold`, supplier/product pickers, quantity/price inputs, `DiscountEditor`, `PaymentModeControl`, `StickySaveSummary`, typed failure localization and retry-preserved operation identity. Its business logic and posting boundary must remain unchanged during visual refinement.
 

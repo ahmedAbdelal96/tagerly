@@ -1483,6 +1483,18 @@ abstract class AppLocalizations {
   /// **'مفيش مبيعات أصناف في الفترة دي.'**
   String get reportsNoProducts;
 
+  /// No description provided for @reportsSoldQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المباعة'**
+  String get reportsSoldQuantity;
+
+  /// No description provided for @reportsCostOfGoods.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفة البضاعة المباعة'**
+  String get reportsCostOfGoods;
+
   /// No description provided for @reconciliationTitle.
   ///
   /// In ar, this message translates to:

@@ -248,21 +248,35 @@ class _ReportBody extends StatelessWidget {
           Text(l10n.reportsNoProducts)
         else
           for (final product in data.products.items)
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                vertical: AppSpacing.s8,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      product.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            InkWell(
+              onTap: () => _showProductProfitDetails(context, product),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  vertical: AppSpacing.s8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '${l10n.reportsSoldQuantity}: ${product.netSoldQuantity}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(_money(context, product.grossProfit)),
-                ],
+                    Text(_money(context, product.grossProfit)),
+                    const SizedBox(width: AppSpacing.s4),
+                    const Icon(Icons.chevron_left, size: 18),
+                  ],
+                ),
               ),
             ),
         const Divider(height: AppSpacing.s24),
@@ -306,6 +320,49 @@ class _ReportBody extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _showProductProfitDetails(
+  BuildContext context,
+  ProductProfitRow product,
+) async {
+  final l10n = AppLocalizations.of(context);
+  await showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.gutter,
+          AppSpacing.s16,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(product.name, style: Theme.of(context).textTheme.titleLarge),
+            Text(product.code, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: AppSpacing.s12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(l10n.reportsSoldQuantity),
+                Text(product.netSoldQuantity.toString()),
+              ],
+            ),
+            _ReportLine(label: l10n.reportsNetSales, value: product.netSales),
+            _ReportLine(label: l10n.reportsCostOfGoods, value: product.netCogs),
+            _ReportLine(
+              label: l10n.reportsGrossProfit,
+              value: product.grossProfit,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Metric extends StatelessWidget {
