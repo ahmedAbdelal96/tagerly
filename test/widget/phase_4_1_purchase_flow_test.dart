@@ -316,43 +316,55 @@ void main() {
       });
       addTearDown(db.close);
 
-      tester.view.physicalSize = const Size(320, 760);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            secureStorageProvider.overrideWithValue(
-              MemorySecureStorage(installationId: 'dash-320'),
+      Future<void> pumpHome(double width, double height, double scale) async {
+        tester.view.physicalSize = Size(width, height);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              secureStorageProvider.overrideWithValue(
+                MemorySecureStorage(installationId: 'dash-320'),
+              ),
+              activationStatusProvider.overrideWith(
+                (ref) async =>
+                    const ActivationStatus(state: ActivationState.active),
+              ),
+              productionDatabaseProvider.overrideWith((ref) async => db),
+              licensedDatabaseSessionProvider.overrideWith((ref) async {
+                final database = await ref.watch(
+                  productionDatabaseProvider.future,
+                );
+                return LicensedDatabaseSession(
+                  database: database,
+                  gate: const _TestActiveGate(),
+                );
+              }),
+            ],
+            child: MediaQuery(
+              data: MediaQueryData(
+                size: Size(width, height),
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: const TagerlyApp(),
             ),
-            activationStatusProvider.overrideWith(
-              (ref) async =>
-                  const ActivationStatus(state: ActivationState.active),
-            ),
-            productionDatabaseProvider.overrideWith((ref) async => db),
-            licensedDatabaseSessionProvider.overrideWith((ref) async {
-              final database = await ref.watch(
-                productionDatabaseProvider.future,
-              );
-              return LicensedDatabaseSession(
-                database: database,
-                gate: const _TestActiveGate(),
-              );
-            }),
-          ],
-          child: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(320, 760),
-              textScaler: TextScaler.linear(2.0),
-            ),
-            child: const TagerlyApp(),
           ),
-        ),
-      );
-      await _pumpFrames(tester, 10);
+        );
+        await _pumpFrames(tester, 10);
+        expect(tester.takeException(), isNull);
+      }
 
-      expect(tester.takeException(), isNull);
+      for (final width in [320.0, 360.0, 390.0, 430.0]) {
+        await pumpHome(width, 884, 1);
+        await expectLater(
+          find.byType(TagerlyApp),
+          matchesGoldenFile(
+            '../../artifacts/visual_qa/compact-v3/home/home-${width.toInt()}x884.png',
+          ),
+        );
+      }
+      await pumpHome(320, 760, 2);
     },
   );
 }

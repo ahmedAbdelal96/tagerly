@@ -60,7 +60,12 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
     return EditorScaffold(
       title: l10n.saleTitle,
       body: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.gutter),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.narrowGutter,
+          AppSpacing.s8,
+          AppSpacing.narrowGutter,
+          AppSpacing.s20,
+        ),
         children: [
           if (state.error != null) ...[
             ErrorBanner(
@@ -82,7 +87,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
               if (customer != null) await controller.selectCustomer(customer);
             },
           ),
-          const SizedBox(height: AppSpacing.s16),
+          const SizedBox(height: AppSpacing.s8),
           if (state.isLoadingPriceLists)
             LoadingState(label: l10n.loadingStateLabel)
           else if (state.priceLists.isEmpty)
@@ -103,7 +108,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
               enabled: !state.isSubmitting,
               onChanged: controller.selectPriceList,
             ),
-            const SizedBox(height: AppSpacing.s16),
+            const SizedBox(height: AppSpacing.s8),
             TextField(
               key: const ValueKey('sale-product-search'),
               readOnly: true,
@@ -113,7 +118,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                 prefixIcon: const Icon(Icons.search),
               ),
             ),
-            const SizedBox(height: AppSpacing.s16),
+            const SizedBox(height: AppSpacing.s8),
             if (state.lines.isEmpty)
               EmptyState(
                 key: const ValueKey('sale-empty-add-line'),
@@ -136,15 +141,10 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                   ),
                   onRemove: () => controller.removeLine(line.sourceLineId),
                 ),
-                const SizedBox(height: AppSpacing.s12),
+                const SizedBox(height: AppSpacing.s8),
               ],
-              OutlinedButton.icon(
-                onPressed: state.isSubmitting ? null : _pickProduct,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.saleAddLine),
-              ),
             ],
-            const SizedBox(height: AppSpacing.s20),
+            const SizedBox(height: AppSpacing.s12),
             Card(
               child: Column(
                 children: [
@@ -188,7 +188,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.s16),
+            const SizedBox(height: AppSpacing.s8),
           ],
         ],
       ),
@@ -243,7 +243,7 @@ class _CustomerCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
         child: Row(
           children: [
             CircleAvatar(
@@ -325,7 +325,7 @@ class _SaleLineCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -356,7 +356,7 @@ class _SaleLineCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.s12),
+            const SizedBox(height: AppSpacing.s8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

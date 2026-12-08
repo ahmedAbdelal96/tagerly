@@ -103,6 +103,21 @@ class _MoneyInputState extends State<MoneyInput> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant MoneyInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldMinor = oldWidget.initialValue?.minorUnits;
+    final newMinor = widget.initialValue?.minorUnits;
+    if (oldMinor != newMinor && _parseCurrentValue()?.minorUnits != newMinor) {
+      _controller.text = widget.initialValue == null
+          ? ''
+          : ArabicNumbers.formatMoney(widget.initialValue!);
+      _localError = null;
+    }
+  }
+
+  Money? _parseCurrentValue() => ArabicNumbers.tryParseMoney(_controller.text);
+
   void _handleChanged(String raw) {
     final l10n = AppLocalizations.of(context);
     final trimmed = raw.trim();
@@ -205,6 +220,20 @@ class _QuantityInputState extends State<QuantityInput> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant QuantityInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldValue = oldWidget.initialValue?.milliUnits;
+    final newValue = widget.initialValue?.milliUnits;
+    if (oldValue != newValue && _current?.milliUnits != newValue) {
+      _current = widget.initialValue;
+      _controller.text = _current == null
+          ? ''
+          : ArabicNumbers.formatQuantity(_current!);
+      _localError = null;
+    }
   }
 
   void _handleTextChanged(String raw) {

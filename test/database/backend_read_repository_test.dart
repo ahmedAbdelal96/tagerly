@@ -181,6 +181,13 @@ void main() {
       (await repository.fetchPartyBalance(partyId))!.receivableMinor,
       800000,
     );
+    expect(
+      (await repository.searchPartiesPage(
+        kind: 'customer',
+        balanceFilter: 'outstanding',
+      )).items.map((party) => party.id),
+      contains(partyId),
+    );
 
     for (var i = 1; i <= 5; i++) {
       await db
@@ -211,6 +218,20 @@ void main() {
     expect(page2.items.map((e) => e.postingSequence), [3, 2]);
     expect(page3.items.map((e) => e.postingSequence), [1]);
     expect(page3.hasMore, isFalse);
+    expect(
+      (await repository.fetchDocumentHistory(query: 'doc-3'))
+          .items
+          .single
+          .externalId,
+      'doc-3',
+    );
+    expect(
+      (await repository.fetchDocumentHistory(
+        fromBusinessDate: 20261202,
+        toBusinessDateInclusive: 20261202,
+      )).items,
+      isEmpty,
+    );
   });
 
   test('query plans use the intended relational indexes', () async {

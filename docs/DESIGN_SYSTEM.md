@@ -152,6 +152,7 @@ Phase 3 applies the following compact mobile contract to daily trader workflows:
 - Large histories, accounts, products, and report results use bounded repository queries, keyset cursors, lazy builders, stable keys, and visible-row projections. The UI never loads or sums the full history.
 - Purchase and sale editors use compact invoice lines, a horizontal three-price selector that degrades safely on narrow widths, a restrained sticky summary, and a green-tinted bonus input only where the business meaning is explicit.
 - Empty, loading, error, pending and review states retain the same density and explain the next action in short Egyptian Arabic. Blank count input remains distinct from explicit zero.
+- Phase 3.1 adds compact account balance filters, operation search/date/type filters, report periods, human return references, catalog zero-stock reconciliation add, and an explicit review-to-confirm reconciliation step. These remain presentation controls over existing read/posting contracts; they do not create mock data or alter financial policy.
 - Visual QA records the Stitch reference and the rendered Flutter artifact under `artifacts/visual_qa/v2/`; reference similarity never overrides confirmed business, accessibility, or data-integrity rules.
 
 ## 9. Design QA / deliverables before coding

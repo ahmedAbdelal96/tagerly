@@ -38,10 +38,10 @@ class HomeDashboardScreen extends ConsumerWidget {
       },
       child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.gutter,
-          AppSpacing.s12,
-          AppSpacing.gutter,
-          AppSpacing.s32,
+          AppSpacing.narrowGutter,
+          AppSpacing.s8,
+          AppSpacing.narrowGutter,
+          AppSpacing.s20,
         ),
         children: [
           Row(
@@ -140,7 +140,7 @@ class _DashboardBody extends StatelessWidget {
     return Column(
       children: [
         _CashSummaryCard(report: report),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s8),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
@@ -150,9 +150,9 @@ class _DashboardBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s8),
         const _QuickActions(),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s8),
         _LatestCashCountCard(asyncCount: cashCountAsync),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s8),
         Row(
           children: [
             Expanded(
@@ -163,7 +163,7 @@ class _DashboardBody extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => context.go('/operations'),
-              child: Text(l10n.dashboardViewStock),
+              child: Text(l10n.dashboardViewAll),
             ),
           ],
         ),
@@ -267,25 +267,14 @@ class _CashSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currency = l10n.currencyEgp;
-    final gradient = LinearGradient(
-      begin: AlignmentDirectional.topStart,
-      end: AlignmentDirectional.bottomEnd,
-      colors: [AppColors.deepNavy, Theme.of(context).colorScheme.primary],
-    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.deepNavy.withValues(alpha: 0.12),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
+        color: theme.colorScheme.surface,
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -295,11 +284,14 @@ class _CashSummaryCard extends StatelessWidget {
                   child: Text(
                     l10n.dashboardCashOnHand,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppColors.surface.withValues(alpha: 0.88),
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
-                Icon(Icons.visibility_outlined, color: AppColors.surface),
+                Icon(
+                  Icons.visibility_outlined,
+                  color: theme.colorScheme.primary,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
@@ -308,13 +300,13 @@ class _CashSummaryCard extends StatelessWidget {
                 report.cashOnHand,
                 currencyLabel: currency,
               ),
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: AppColors.surface,
-                fontSize: 32,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.s12),
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.24)),
+            Divider(height: 1, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
@@ -361,14 +353,14 @@ class _DashboardInlineMetric extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: AppColors.surface.withValues(alpha: 0.78),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: AppSpacing.s4),
         Text(
           ArabicNumbers.formatMoney(amount, currencyLabel: currency),
           style: theme.textTheme.titleMedium?.copyWith(
-            color: AppColors.surface,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
@@ -388,7 +380,7 @@ class _QuickActions extends StatelessWidget {
         subtitle: l10n.dashboardSaleSubtitle,
         icon: Icons.point_of_sale_outlined,
         emphasized: true,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.sales.accent,
         accentContainer: context.semanticColors.sales.container,
         accentOnContainer: context.semanticColors.sales.onContainer,
@@ -398,7 +390,7 @@ class _QuickActions extends StatelessWidget {
         label: l10n.quickActionNewPurchase,
         subtitle: l10n.dashboardPurchaseSubtitle,
         icon: Icons.add_shopping_cart_outlined,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.purchases.accent,
         accentContainer: context.semanticColors.purchases.container,
         accentOnContainer: context.semanticColors.purchases.onContainer,
@@ -408,7 +400,7 @@ class _QuickActions extends StatelessWidget {
         label: l10n.dashboardExpenseAndSupply,
         subtitle: l10n.dashboardExpenseSubtitle,
         icon: Icons.receipt_long_outlined,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.expenses.accent,
         accentContainer: context.semanticColors.expenses.container,
         accentOnContainer: context.semanticColors.expenses.onContainer,
@@ -418,7 +410,7 @@ class _QuickActions extends StatelessWidget {
         label: l10n.quickActionCollect,
         subtitle: l10n.dashboardCollectionSubtitle,
         icon: Icons.payments_outlined,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.collections.accent,
         accentContainer: context.semanticColors.collections.container,
         accentOnContainer: context.semanticColors.collections.onContainer,
@@ -428,7 +420,7 @@ class _QuickActions extends StatelessWidget {
         label: l10n.dashboardReturnToSupplier,
         subtitle: l10n.dashboardReturnSubtitle,
         icon: Icons.assignment_return_outlined,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.returns.accent,
         accentContainer: context.semanticColors.returns.container,
         accentOnContainer: context.semanticColors.returns.onContainer,
@@ -438,26 +430,43 @@ class _QuickActions extends StatelessWidget {
         label: l10n.dashboardVehicleCount,
         subtitle: l10n.dashboardCountSubtitle,
         icon: Icons.fact_check_outlined,
-        vertical: true,
+        compact: true,
         accent: context.semanticColors.reconciliation.accent,
         accentContainer: context.semanticColors.reconciliation.container,
         accentOnContainer: context.semanticColors.reconciliation.onContainer,
         onTap: () => context.push('/reconciliation'),
       ),
     ];
-    return Column(
-      children: [
-        for (var row = 0; row < 3; row++) ...[
-          Row(
-            children: [
-              Expanded(child: actions[row * 2]),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(child: actions[row * 2 + 1]),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final columns = constraints.maxWidth >= 360 && textScale <= 1.3 ? 3 : 2;
+        final rows = <Widget>[];
+        for (var index = 0; index < actions.length; index += columns) {
+          final row = actions.skip(index).take(columns).toList(growable: false);
+          rows.add(
+            Row(
+              children: [
+                for (var i = 0; i < row.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.s8),
+                  Expanded(child: row[i]),
+                ],
+                if (row.length < columns)
+                  for (var i = row.length; i < columns; i++)
+                    const Expanded(child: SizedBox()),
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              rows[i],
+              if (i < rows.length - 1) const SizedBox(height: AppSpacing.s8),
             ],
-          ),
-          if (row < 2) const SizedBox(height: AppSpacing.s8),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }

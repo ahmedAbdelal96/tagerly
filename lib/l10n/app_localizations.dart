@@ -823,6 +823,12 @@ abstract class AppLocalizations {
   /// **'بضاعة العربية'**
   String get dashboardViewStock;
 
+  /// No description provided for @dashboardViewAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get dashboardViewAll;
+
   /// No description provided for @dashboardDocumentPurchase.
   ///
   /// In ar, this message translates to:
@@ -1063,6 +1069,30 @@ abstract class AppLocalizations {
   /// **'عليك للمورد'**
   String get accountsSupplierBalance;
 
+  /// No description provided for @accountsNoBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش رصيد مستحق'**
+  String get accountsNoBalance;
+
+  /// No description provided for @accountsBalanceAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأرصدة'**
+  String get accountsBalanceAll;
+
+  /// No description provided for @accountsBalanceOutstanding.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه رصيد'**
+  String get accountsBalanceOutstanding;
+
+  /// No description provided for @accountsBalanceZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير رصيد'**
+  String get accountsBalanceZero;
+
   /// No description provided for @accountsHistoryTitle.
   ///
   /// In ar, this message translates to:
@@ -1104,6 +1134,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أي بيع أو شراء أو تحصيل هتلاقيه هنا.'**
   String get operationsEmptyBody;
+
+  /// No description provided for @operationsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم الفاتورة أو اسم العميل أو المورد...'**
+  String get operationsSearchHint;
+
+  /// No description provided for @operationsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get operationsToday;
+
+  /// No description provided for @operationsYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get operationsYesterday;
+
+  /// No description provided for @operationsWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع'**
+  String get operationsWeek;
+
+  /// No description provided for @operationsMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get operationsMonth;
+
+  /// No description provided for @operationsCustomPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة مخصصة'**
+  String get operationsCustomPeriod;
 
   /// No description provided for @operationsReference.
   ///
@@ -1188,6 +1254,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملخص الشهر الحالي'**
   String get reportsMonthLabel;
+
+  /// No description provided for @reportsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get reportsToday;
+
+  /// No description provided for @reportsWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع'**
+  String get reportsWeek;
+
+  /// No description provided for @reportsMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get reportsMonth;
+
+  /// No description provided for @reportsCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get reportsCustom;
+
+  /// No description provided for @reportsCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيلات العملاء'**
+  String get reportsCollections;
 
   /// No description provided for @reportsNetSales.
   ///
@@ -1302,6 +1398,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحفظ يسجل لقطة للمراجعة ولا يغير الرصيد تلقائياً.'**
   String get reconciliationReviewHint;
+
+  /// No description provided for @reconciliationAddCatalogItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صنف من الكتالوج'**
+  String get reconciliationAddCatalogItem;
+
+  /// No description provided for @reconciliationCatalogSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن صنف'**
+  String get reconciliationCatalogSearch;
+
+  /// No description provided for @reconciliationCatalogSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الصنف أو الكود لإضافته للجرد.'**
+  String get reconciliationCatalogSearchHint;
+
+  /// No description provided for @reconciliationCatalogEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صنف مطابق.'**
+  String get reconciliationCatalogEmpty;
+
+  /// No description provided for @reconciliationReadyToConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللقطة جاهزة للمراجعة والتسوية.'**
+  String get reconciliationReadyToConfirm;
+
+  /// No description provided for @reconciliationConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد التسوية'**
+  String get reconciliationConfirm;
+
+  /// No description provided for @reconciliationConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اعتماد التسوية وتحديث الرصيد.'**
+  String get reconciliationConfirmed;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1980,6 +2118,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رقم الفاتورة'**
   String get returnSourceReference;
+
+  /// No description provided for @returnPurchaseReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة شراء رقم {id}'**
+  String returnPurchaseReference(String id);
+
+  /// No description provided for @returnSaleReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة بيع رقم {id}'**
+  String returnSaleReference(String id);
 
   /// No description provided for @returnChangeSource.
   ///

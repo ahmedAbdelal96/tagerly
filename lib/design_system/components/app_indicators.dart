@@ -134,6 +134,7 @@ class QuickActionTile extends StatelessWidget {
     this.accent,
     this.accentContainer,
     this.accentOnContainer,
+    this.compact = false,
   });
 
   final String label;
@@ -145,6 +146,7 @@ class QuickActionTile extends StatelessWidget {
   final Color? accent;
   final Color? accentContainer;
   final Color? accentOnContainer;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -159,10 +161,57 @@ class QuickActionTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: vertical ? 130 : 72),
+          constraints: BoxConstraints(
+            minHeight: compact ? 64 : (vertical ? 130 : 72),
+          ),
           child: Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-            child: vertical
+            padding: EdgeInsetsDirectional.all(
+              compact ? AppSpacing.s8 : AppSpacing.s12,
+            ),
+            child: compact
+                ? Row(
+                    children: [
+                      _QuickActionIcon(
+                        icon: icon,
+                        emphasized: emphasized,
+                        accent: actionColor,
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: emphasized
+                                    ? scheme.onPrimary
+                                    : actionOnContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: emphasized
+                                      ? scheme.onPrimary.withValues(alpha: 0.88)
+                                      : actionOnContainer.withValues(
+                                          alpha: 0.8,
+                                        ),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : vertical
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -266,6 +315,7 @@ class EmptyState extends StatelessWidget {
     this.icon = Icons.inbox_outlined,
     this.actionLabel,
     this.onAction,
+    this.compact = false,
   });
 
   final String title;
@@ -273,35 +323,55 @@ class EmptyState extends StatelessWidget {
   final IconData icon;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: compact ? 24 : 36,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        SizedBox(height: compact ? AppSpacing.s4 : AppSpacing.s12),
+        Text(
+          title,
+          style: compact
+              ? theme.textTheme.titleMedium
+              : theme.textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.s4),
+        Text(
+          body,
+          style: compact
+              ? theme.textTheme.bodySmall
+              : theme.textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        if (actionLabel != null && onAction != null) ...[
+          SizedBox(height: compact ? AppSpacing.s8 : AppSpacing.s16),
+          compact
+              ? TextButton(onPressed: onAction, child: Text(actionLabel!))
+              : SecondaryButton(label: actionLabel!, onPressed: onAction),
+        ],
+      ],
+    );
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          vertical: AppSpacing.s12,
+        ),
+        child: content,
+      );
+    }
     return Card(
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              title,
-              style: theme.textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            Text(
-              body,
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.s16),
-              SecondaryButton(label: actionLabel!, onPressed: onAction),
-            ],
-          ],
-        ),
+        child: content,
       ),
     );
   }

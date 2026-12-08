@@ -70,14 +70,13 @@ class ReturnEditorScreen extends ConsumerWidget {
               leading: const Icon(Icons.receipt_long_outlined),
               title: Text(
                 state.partyName ??
-                    state.source?.document.externalId ??
-                    l10n.returnSelectSource,
+                    (state.source == null
+                        ? l10n.returnSelectSource
+                        : _returnReference(l10n, state.source!.document)),
               ),
               subtitle: state.source == null
                   ? null
-                  : Text(
-                      '${l10n.returnSourceReference}: ${state.source!.document.externalId}',
-                    ),
+                  : Text(_returnReference(l10n, state.source!.document)),
               trailing: TextButton(
                 onPressed: state.isSubmitting
                     ? null
@@ -309,6 +308,7 @@ class _ReturnLineCard extends StatelessWidget {
             SizedBox(
               width: 104,
               child: QuantityInput(
+                key: ValueKey('${line.sourceLineId}-${quantity.milliUnits}'),
                 label: l10n.returnQuantityLabel,
                 initialValue: quantity.isZero ? null : quantity,
                 enabled: enabled,
@@ -368,18 +368,14 @@ class _ReturnSourcePickerSheetState
           documentType: widget.kind == ReturnKind.supplier
               ? 'purchase'
               : 'sale',
+          query: _query,
           cursor: reset ? null : _cursor,
           limit: 30,
         ),
       );
       if (!mounted || token != _token) return;
-      final filtered = _query.isEmpty
-          ? page.items
-          : page.items
-                .where((item) => item.externalId.contains(_query))
-                .toList();
       setState(() {
-        _items = reset ? filtered : [..._items, ...filtered];
+        _items = reset ? page.items : [..._items, ...page.items];
         _cursor = page.nextCursor;
         _hasMore = page.nextCursor != null;
         _isLoading = false;
@@ -422,7 +418,7 @@ class _ReturnSourcePickerSheetState
       itemBuilder: (context, item, index) => Card(
         child: ListTile(
           key: ValueKey('return-source-${item.id}'),
-          title: Text(item.externalId),
+          title: Text(_returnReference(l10n, item)),
           subtitle: Text(item.businessDate.toString()),
           trailing: Text(
             ArabicNumbers.formatMoney(
@@ -436,3 +432,8 @@ class _ReturnSourcePickerSheetState
     );
   }
 }
+
+String _returnReference(AppLocalizations l10n, ReturnSourceSummary document) =>
+    document.documentType == 'purchase'
+    ? l10n.returnPurchaseReference('${document.id}')
+    : l10n.returnSaleReference('${document.id}');

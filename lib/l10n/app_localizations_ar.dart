@@ -395,6 +395,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardViewStock => 'بضاعة العربية';
 
   @override
+  String get dashboardViewAll => 'عرض الكل';
+
+  @override
   String get dashboardDocumentPurchase => 'شراء';
 
   @override
@@ -519,6 +522,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsSupplierBalance => 'عليك للمورد';
 
   @override
+  String get accountsNoBalance => 'مفيش رصيد مستحق';
+
+  @override
+  String get accountsBalanceAll => 'كل الأرصدة';
+
+  @override
+  String get accountsBalanceOutstanding => 'عليه رصيد';
+
+  @override
+  String get accountsBalanceZero => 'من غير رصيد';
+
+  @override
   String get accountsHistoryTitle => 'آخر الحركات';
 
   @override
@@ -539,6 +554,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get operationsEmptyBody => 'أي بيع أو شراء أو تحصيل هتلاقيه هنا.';
+
+  @override
+  String get operationsSearchHint =>
+      'ابحث برقم الفاتورة أو اسم العميل أو المورد...';
+
+  @override
+  String get operationsToday => 'النهارده';
+
+  @override
+  String get operationsYesterday => 'امبارح';
+
+  @override
+  String get operationsWeek => 'الأسبوع';
+
+  @override
+  String get operationsMonth => 'الشهر';
+
+  @override
+  String get operationsCustomPeriod => 'فترة مخصصة';
 
   @override
   String get operationsReference => 'المرجع';
@@ -583,6 +617,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsMonthLabel => 'ملخص الشهر الحالي';
+
+  @override
+  String get reportsToday => 'النهارده';
+
+  @override
+  String get reportsWeek => 'الأسبوع';
+
+  @override
+  String get reportsMonth => 'الشهر';
+
+  @override
+  String get reportsCustom => 'مخصص';
+
+  @override
+  String get reportsCollections => 'تحصيلات العملاء';
 
   @override
   String get reportsNetSales => 'صافي المبيعات';
@@ -644,6 +693,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reconciliationReviewHint =>
       'الحفظ يسجل لقطة للمراجعة ولا يغير الرصيد تلقائياً.';
+
+  @override
+  String get reconciliationAddCatalogItem => 'إضافة صنف من الكتالوج';
+
+  @override
+  String get reconciliationCatalogSearch => 'ابحث عن صنف';
+
+  @override
+  String get reconciliationCatalogSearchHint =>
+      'اكتب اسم الصنف أو الكود لإضافته للجرد.';
+
+  @override
+  String get reconciliationCatalogEmpty => 'مفيش صنف مطابق.';
+
+  @override
+  String get reconciliationReadyToConfirm => 'اللقطة جاهزة للمراجعة والتسوية.';
+
+  @override
+  String get reconciliationConfirm => 'اعتماد التسوية';
+
+  @override
+  String get reconciliationConfirmed => 'تم اعتماد التسوية وتحديث الرصيد.';
 
   @override
   String get settingsTitle => 'الإعدادات';
@@ -991,6 +1062,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnSourceReference => 'رقم الفاتورة';
+
+  @override
+  String returnPurchaseReference(String id) {
+    return 'فاتورة شراء رقم $id';
+  }
+
+  @override
+  String returnSaleReference(String id) {
+    return 'فاتورة بيع رقم $id';
+  }
 
   @override
   String get returnChangeSource => 'تغيير';

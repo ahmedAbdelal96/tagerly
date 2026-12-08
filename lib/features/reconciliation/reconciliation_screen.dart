@@ -50,11 +50,29 @@ class ReconciliationScreen extends ConsumerStatefulWidget {
 
 class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
   final Map<int, Quantity?> _actuals = {};
+  final List<ReconciliationProductOption> _addedProducts = [];
   Money? _actualCash;
+  StockReconciliationResult? _stockResult;
+  CashReconciliationResult? _cashResult;
   bool _stockPending = false;
   bool _cashPending = false;
   Object? _error;
   static int _sequence = 0;
+
+  Future<void> _addCatalogProduct(int locationId) async {
+    final selected = await showModalBottomSheet<ReconciliationProductOption>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ReconciliationProductPicker(locationId: locationId),
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      if (!_addedProducts.any((item) => item.productId == selected.productId)) {
+        _addedProducts.add(selected);
+      }
+    });
+  }
 
   int _today() {
     final now = DateTime.now();
@@ -93,10 +111,41 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
         ),
       );
       if (!mounted) return;
+      setState(() => _stockResult = result);
       AppFeedback.show(
         context,
         AppLocalizations.of(context)
             .reconciliationSaved('${result.documentId}'),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _stockPending = false);
+    }
+  }
+
+  Future<void> _confirmStock() async {
+    final result = _stockResult;
+    if (result == null || !result.canConfirm || _stockPending) return;
+    setState(() => _stockPending = true);
+    final now = DateTime.now();
+    try {
+      final session = await ref.read(licensedDatabaseSessionProvider.future);
+      final confirmed = await session.write(
+        (db) => ReconciliationPostingRepository(db).confirmStockReconciliation(
+          StockReconciliationConfirmation(
+            operationId:
+                'stock-confirm-${now.microsecondsSinceEpoch}-${++_sequence}',
+            documentId: result.documentId,
+            postedAtEpoch: now.millisecondsSinceEpoch,
+          ),
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _stockResult = confirmed);
+      AppFeedback.show(
+        context,
+        AppLocalizations.of(context).reconciliationConfirmed,
       );
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -129,10 +178,41 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
         ),
       );
       if (!mounted) return;
+      setState(() => _cashResult = result);
       AppFeedback.show(
         context,
         AppLocalizations.of(context)
             .reconciliationSaved('${result.documentId}'),
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _cashPending = false);
+    }
+  }
+
+  Future<void> _confirmCash() async {
+    final result = _cashResult;
+    if (result == null || !result.canConfirm || _cashPending) return;
+    setState(() => _cashPending = true);
+    final now = DateTime.now();
+    try {
+      final session = await ref.read(licensedDatabaseSessionProvider.future);
+      final confirmed = await session.write(
+        (db) => ReconciliationPostingRepository(db).confirmCashReconciliation(
+          CashReconciliationConfirmation(
+            operationId:
+                'cash-confirm-${now.microsecondsSinceEpoch}-${++_sequence}',
+            documentId: result.documentId,
+            postedAtEpoch: now.millisecondsSinceEpoch,
+          ),
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _cashResult = confirmed);
+      AppFeedback.show(
+        context,
+        AppLocalizations.of(context).reconciliationConfirmed,
       );
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -189,37 +269,76 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
                   title: l10n.errorBannerTitle,
                   body: AppFailureLocalizer.message(l10n, error),
                 ),
-                data: (page) => page.items.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          vertical: AppSpacing.s8,
-                        ),
-                        child: Text(l10n.reconciliationNoStock),
-                      )
-                    : Column(
-                        children: [
-                          for (final product in page.items)
-                            _StockCountRow(
-                              product: product,
-                              value: _actuals[product.productId],
-                              onChanged: (value) => setState(
-                                () => _actuals[product.productId] = value,
-                              ),
-                            ),
-                          const SizedBox(height: AppSpacing.s8),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: PrimaryButton(
-                              label: l10n.reconciliationSaveStock,
-                              pendingLabel: l10n.actionPrimaryPending,
-                              isPending: _stockPending,
-                              onPressed: () =>
-                                  _saveStock(location.id, page.items),
-                              icon: Icons.inventory_2_outlined,
-                            ),
+                data: (page) {
+                  final items = [
+                    ...page.items,
+                    for (final product in _addedProducts)
+                      if (!page.items.any(
+                        (item) => item.productId == product.productId,
+                      ))
+                        product,
+                  ];
+                  if (items.isEmpty) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            vertical: AppSpacing.s8,
                           ),
-                        ],
+                          child: Text(l10n.reconciliationNoStock),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _addCatalogProduct(location.id),
+                          icon: const Icon(Icons.playlist_add),
+                          label: Text(l10n.reconciliationAddCatalogItem),
+                        ),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final product in items)
+                        _StockCountRow(
+                          product: product,
+                          value: _actuals[product.productId],
+                          onChanged: (value) => setState(
+                            () => _actuals[product.productId] = value,
+                          ),
+                        ),
+                      TextButton.icon(
+                        onPressed: () => _addCatalogProduct(location.id),
+                        icon: const Icon(Icons.playlist_add),
+                        label: Text(l10n.reconciliationAddCatalogItem),
                       ),
+                      PrimaryButton(
+                        label: l10n.reconciliationSaveStock,
+                        pendingLabel: l10n.actionPrimaryPending,
+                        isPending: _stockPending,
+                        onPressed: () => _saveStock(location.id, items),
+                        icon: Icons.inventory_2_outlined,
+                      ),
+                      if (_stockResult != null &&
+                          _stockResult!.status == 'review') ...[
+                        const SizedBox(height: AppSpacing.s4),
+                        Text(
+                          _stockResult!.canConfirm
+                              ? l10n.reconciliationReadyToConfirm
+                              : l10n.reconciliationReviewHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        TextButton.icon(
+                          onPressed: _stockResult!.canConfirm
+                              ? _confirmStock
+                              : null,
+                          icon: const Icon(Icons.verified_outlined),
+                          label: Text(l10n.reconciliationConfirm),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
               const Divider(height: AppSpacing.s32),
               _sectionTitle(
@@ -254,6 +373,23 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
                       onPressed: _actualCash == null ? null : _saveCash,
                       icon: Icons.payments_outlined,
                     ),
+                    if (_cashResult != null &&
+                        _cashResult!.status == 'review') ...[
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        _cashResult!.canConfirm
+                            ? l10n.reconciliationReadyToConfirm
+                            : l10n.reconciliationReviewHint,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      TextButton.icon(
+                        onPressed: _cashResult!.canConfirm
+                            ? _confirmCash
+                            : null,
+                        icon: const Icon(Icons.verified_outlined),
+                        label: Text(l10n.reconciliationConfirm),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -275,6 +411,99 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
           ],
         ),
       );
+}
+
+class _ReconciliationProductPicker extends ConsumerStatefulWidget {
+  const _ReconciliationProductPicker({required this.locationId});
+
+  final int locationId;
+
+  @override
+  ConsumerState<_ReconciliationProductPicker> createState() =>
+      _ReconciliationProductPickerState();
+}
+
+class _ReconciliationProductPickerState
+    extends ConsumerState<_ReconciliationProductPicker> {
+  Future<ReconciliationProductPage>? _future;
+
+  void _search(String value) {
+    final query = value.trim();
+    setState(() {
+      _future = query.isEmpty ? null : _load(query);
+    });
+  }
+
+  Future<ReconciliationProductPage> _load(String query) async {
+    final session = await ref.read(licensedDatabaseSessionProvider.future);
+    return session.read(
+      (db) => ReconciliationReadRepository(
+        db,
+      ).searchProductsForInlineAdd(locationId: widget.locationId, query: query),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.narrowGutter,
+        AppSpacing.s8,
+        AppSpacing.narrowGutter,
+        AppSpacing.s24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppSearchField(
+            label: l10n.reconciliationCatalogSearch,
+            onChanged: _search,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          if (_future == null)
+            Text(l10n.reconciliationCatalogSearchHint)
+          else
+            FutureBuilder<ReconciliationProductPage>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  if (snapshot.hasError) {
+                    return ErrorBanner(
+                      title: l10n.errorBannerTitle,
+                      body: AppFailureLocalizer.message(l10n, snapshot.error!),
+                    );
+                  }
+                  return const Padding(
+                    padding: EdgeInsets.all(AppSpacing.s16),
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                final items = snapshot.data!.items;
+                if (items.isEmpty) return Text(l10n.reconciliationCatalogEmpty);
+                return SizedBox(
+                  height: 300,
+                  child: ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      return ListTile(
+                        title: Text(item.name),
+                        subtitle: Text(item.code),
+                        trailing: Text(
+                          ArabicNumbers.formatQuantity(item.expectedQuantity),
+                        ),
+                        onTap: () => Navigator.of(context).pop(item),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StockCountRow extends StatelessWidget {

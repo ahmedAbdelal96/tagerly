@@ -67,6 +67,7 @@ class PagedList<T> extends StatelessWidget {
       return Padding(
         padding: padding,
         child: EmptyState(
+          compact: true,
           title: emptyTitle ?? l10n.emptyStateTitle,
           body: emptyBody ?? l10n.emptyStateBody,
           actionLabel: emptyActionLabel,

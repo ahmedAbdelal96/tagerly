@@ -38,8 +38,6 @@ class StickySaveSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final currency = l10n.currencyEgp;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -47,20 +45,27 @@ class StickySaveSummary extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                '${netLabel ?? l10n.purchaseNetLabel} (${paidLabel ?? l10n.purchasePaidAmountLabel}: ${ArabicNumbers.formatMoney(paidAmount, currencyLabel: currency)} • ${remainingLabel ?? l10n.purchaseRemainingLabel}: ${ArabicNumbers.formatMoney(remainingAmount, currencyLabel: currency)})',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall,
+              child: _SummaryMetric(
+                label: netLabel ?? l10n.purchaseNetLabel,
+                value: netTotal,
+                prominent: true,
               ),
             ),
-            Text(
-              ArabicNumbers.formatMoney(netTotal, currencyLabel: currency),
-              style: theme.textTheme.titleLarge,
+            Expanded(
+              child: _SummaryMetric(
+                label: paidLabel ?? l10n.purchasePaidAmountLabel,
+                value: paidAmount,
+              ),
+            ),
+            Expanded(
+              child: _SummaryMetric(
+                label: remainingLabel ?? l10n.purchaseRemainingLabel,
+                value: remainingAmount,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s12),
+        const SizedBox(height: AppSpacing.s8),
         PrimaryButton(
           key: const ValueKey('sticky-save-button'),
           label: saveLabel,
@@ -70,6 +75,50 @@ class StickySaveSummary extends StatelessWidget {
           onPressed: onSave,
         ),
       ],
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.label,
+    required this.value,
+    this.prominent = false,
+  });
+
+  final String label;
+  final Money value;
+  final bool prominent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall,
+          ),
+          Text(
+            ArabicNumbers.formatMoney(
+              value,
+              currencyLabel: AppLocalizations.of(context).currencyEgp,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                (prominent
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.labelLarge)
+                    ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
     );
   }
 }

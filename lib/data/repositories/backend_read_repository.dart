@@ -429,9 +429,19 @@ final class BackendReadRepository {
   Future<PartySearchPage> searchPartiesPage({
     String query = '',
     PartySearchCursor? cursor,
+    String? kind,
+    String? balanceFilter,
     int limit = 20,
   }) async {
     _validateLimit(limit);
+    if (kind != null && kind != 'customer' && kind != 'supplier') {
+      throw ArgumentError.value(kind, 'kind');
+    }
+    if (balanceFilter != null &&
+        balanceFilter != 'outstanding' &&
+        balanceFilter != 'zero') {
+      throw ArgumentError.value(balanceFilter, 'balanceFilter');
+    }
     final prefix = SearchKey.normalize(query);
     final upper = '$prefix\uFFFF';
     final variables = <Variable<Object>>[
@@ -440,10 +450,30 @@ final class BackendReadRepository {
       Variable.withString(prefix),
       Variable.withString(upper),
     ];
-    final cursorWhere = cursor == null
-        ? ''
-        : 'WHERE c.normalized_name > ? OR '
-              '(c.normalized_name = ? AND c.id > ?)';
+    final where = <String>[];
+    if (cursor != null) {
+      where.add(
+        '(c.normalized_name > ? OR '
+        '(c.normalized_name = ? AND c.id > ?))',
+      );
+    }
+    if (kind != null) {
+      where.add("(c.kind = '$kind' OR c.kind = 'both')");
+    }
+    if (balanceFilter == 'outstanding') {
+      where.add(
+        "CASE WHEN c.kind = 'customer' OR c.kind = 'both' "
+        'THEN COALESCE(b.receivable_minor, 0) '
+        'ELSE COALESCE(b.payable_minor, 0) END > 0',
+      );
+    } else if (balanceFilter == 'zero') {
+      where.add(
+        "CASE WHEN c.kind = 'customer' OR c.kind = 'both' "
+        'THEN COALESCE(b.receivable_minor, 0) '
+        'ELSE COALESCE(b.payable_minor, 0) END = 0',
+      );
+    }
+    final cursorWhere = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';
     if (cursor != null) {
       variables.addAll([
         Variable.withString(cursor.normalizedName),
@@ -466,12 +496,13 @@ final class BackendReadRepository {
       )
       SELECT c.id, c.code, c.name, c.normalized_name, c.kind, c.phone, c.active
       FROM candidates c
+      LEFT JOIN party_balances b ON b.party_id = c.id
       $cursorWhere
       ORDER BY c.normalized_name ASC, c.id ASC
       LIMIT ?;
       ''',
           variables: variables,
-          readsFrom: {db.catalogParties},
+          readsFrom: {db.catalogParties, db.partyBalances},
         )
         .get();
     final hasMore = rows.length > limit;
@@ -541,13 +572,23 @@ final class BackendReadRepository {
     DocumentHistoryCursor? cursor,
     String? documentType,
     int? partyId,
+    String query = '',
+    int? fromBusinessDate,
+    int? toBusinessDateInclusive,
     int limit = 20,
   }) async {
     _validateLimit(limit);
+    if (fromBusinessDate != null &&
+        toBusinessDateInclusive != null &&
+        fromBusinessDate > toBusinessDateInclusive) {
+      throw const ValidationFailure('history_range_invalid');
+    }
     final conditions = <String>[];
     final variables = <Variable<Object>>[];
     if (cursor != null) {
-      conditions.add('(effective_at_epoch, posting_sequence, id) < (?, ?, ?)');
+      conditions.add(
+        '(d.effective_at_epoch, d.posting_sequence, d.id) < (?, ?, ?)',
+      );
       variables.addAll([
         Variable.withInt(cursor.effectiveAtEpoch),
         Variable.withInt(cursor.postingSequence),
@@ -555,27 +596,49 @@ final class BackendReadRepository {
       ]);
     }
     if (documentType != null) {
-      conditions.add('document_type = ?');
+      conditions.add('d.document_type = ?');
       variables.add(Variable.withString(documentType));
     }
     if (partyId != null) {
-      conditions.add('party_id = ?');
+      conditions.add('d.party_id = ?');
       variables.add(Variable.withInt(partyId));
+    }
+    if (fromBusinessDate != null) {
+      conditions.add('d.business_date >= ?');
+      variables.add(Variable.withInt(fromBusinessDate));
+    }
+    if (toBusinessDateInclusive != null) {
+      conditions.add('d.business_date <= ?');
+      variables.add(Variable.withInt(toBusinessDateInclusive));
+    }
+    final normalizedQuery = SearchKey.normalize(query);
+    if (normalizedQuery.isNotEmpty) {
+      final pattern = '%$normalizedQuery%';
+      conditions.add(
+        '(LOWER(d.external_id) LIKE ? OR p.normalized_name LIKE ? OR '
+        'p.normalized_code LIKE ?)',
+      );
+      variables.addAll([
+        Variable.withString('%${query.trim().toLowerCase()}%'),
+        Variable.withString(pattern),
+        Variable.withString(pattern),
+      ]);
     }
     variables.add(Variable.withInt(limit + 1));
     final rows = await db
         .customSelect(
           '''
-      SELECT id, external_id, document_type, business_date,
-             effective_at_epoch, posting_sequence, party_id,
-             total_minor, status
-      FROM document_summaries
+      SELECT d.id, d.external_id, d.document_type, d.business_date,
+             d.effective_at_epoch, d.posting_sequence, d.party_id,
+             d.total_minor, d.status
+      FROM document_summaries d
+      LEFT JOIN catalog_parties p ON p.id = d.party_id
       ${conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}'}
-      ORDER BY effective_at_epoch DESC, posting_sequence DESC, id DESC
+      ORDER BY d.effective_at_epoch DESC, d.posting_sequence DESC, d.id DESC
       LIMIT ?;
       ''',
           variables: variables,
-          readsFrom: {db.documentSummaries},
+          readsFrom: {db.documentSummaries, db.catalogParties},
         )
         .get();
     final hasMore = rows.length > limit;

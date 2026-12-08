@@ -8,15 +8,23 @@ import '../../core/money/money.dart';
 import '../../data/repositories/backend_read_contracts.dart';
 import '../../data/repositories/backend_read_repository.dart';
 import '../../design_system/components/app_paged_list.dart';
+import '../../design_system/components/app_inputs.dart';
+import '../../design_system/components/compact_segmented_control.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/theme/tagerly_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/app_failure_localizer.dart';
 
+enum OperationsPeriod { today, yesterday, week, month, custom }
+
 @immutable
 final class OperationsState {
   const OperationsState({
     this.filter,
+    this.query = '',
+    this.period = OperationsPeriod.month,
+    this.fromBusinessDate,
+    this.toBusinessDate,
     this.items = const [],
     this.nextCursor,
     this.hasMore = false,
@@ -26,6 +34,10 @@ final class OperationsState {
   });
 
   final String? filter;
+  final String query;
+  final OperationsPeriod period;
+  final int? fromBusinessDate;
+  final int? toBusinessDate;
   final List<DocumentHistoryEntry> items;
   final DocumentHistoryCursor? nextCursor;
   final bool hasMore;
@@ -36,6 +48,10 @@ final class OperationsState {
   OperationsState copyWith({
     String? filter,
     bool clearFilter = false,
+    String? query,
+    OperationsPeriod? period,
+    int? fromBusinessDate,
+    int? toBusinessDate,
     List<DocumentHistoryEntry>? items,
     DocumentHistoryCursor? nextCursor,
     bool clearCursor = false,
@@ -47,6 +63,10 @@ final class OperationsState {
   }) {
     return OperationsState(
       filter: clearFilter ? null : (filter ?? this.filter),
+      query: query ?? this.query,
+      period: period ?? this.period,
+      fromBusinessDate: fromBusinessDate ?? this.fromBusinessDate,
+      toBusinessDate: toBusinessDate ?? this.toBusinessDate,
       items: items ?? this.items,
       nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
       hasMore: hasMore ?? this.hasMore,
@@ -68,13 +88,38 @@ class OperationsNotifier extends Notifier<OperationsState> {
   @override
   OperationsState build() {
     Future.microtask(loadInitial);
-    return const OperationsState();
+    final range = _periodRange(OperationsPeriod.month);
+    return OperationsState(
+      fromBusinessDate: range.$1,
+      toBusinessDate: range.$2,
+    );
   }
 
   Future<void> setFilter(String? filter) async {
     state = filter == null
         ? state.copyWith(clearFilter: true, items: const [], clearCursor: true)
         : state.copyWith(filter: filter, items: const [], clearCursor: true);
+    await loadInitial();
+  }
+
+  Future<void> setQuery(String query) async {
+    state = state.copyWith(query: query, items: const [], clearCursor: true);
+    await loadInitial();
+  }
+
+  Future<void> setPeriod(
+    OperationsPeriod period, {
+    int? fromBusinessDate,
+    int? toBusinessDate,
+  }) async {
+    final range = _periodRange(period);
+    state = state.copyWith(
+      period: period,
+      fromBusinessDate: fromBusinessDate ?? range.$1,
+      toBusinessDate: toBusinessDate ?? range.$2,
+      items: const [],
+      clearCursor: true,
+    );
     await loadInitial();
   }
 
@@ -88,9 +133,13 @@ class OperationsNotifier extends Notifier<OperationsState> {
     try {
       final session = await ref.read(licensedDatabaseSessionProvider.future);
       final page = await session.read(
-        (db) =>
-            BackendReadRepository(db)
-                .fetchDocumentHistory(documentType: state.filter, limit: 20),
+        (db) => BackendReadRepository(db).fetchDocumentHistory(
+          documentType: state.filter,
+          query: state.query,
+          fromBusinessDate: state.fromBusinessDate,
+          toBusinessDateInclusive: state.toBusinessDate,
+          limit: 20,
+        ),
       );
       if (token != _token) {
         return;
@@ -119,6 +168,9 @@ class OperationsNotifier extends Notifier<OperationsState> {
       final page = await session.read(
         (db) => BackendReadRepository(db).fetchDocumentHistory(
           documentType: state.filter,
+          query: state.query,
+          fromBusinessDate: state.fromBusinessDate,
+          toBusinessDateInclusive: state.toBusinessDate,
           cursor: state.nextCursor,
           limit: 20,
         ),
@@ -153,6 +205,7 @@ class OperationsScreen extends ConsumerWidget {
       'sale': l10n.dashboardDocumentSale,
       'purchase': l10n.dashboardDocumentPurchase,
       'customer_collection': l10n.dashboardDocumentCollection,
+      'supplier_payment': l10n.operationsSupplierPayment,
       'expense': l10n.dashboardDocumentExpense,
       'purchase_return': l10n.dashboardDocumentPurchaseReturn,
       'sale_return': l10n.dashboardDocumentSaleReturn,
@@ -185,6 +238,82 @@ class OperationsScreen extends ConsumerWidget {
                 icon: const Icon(Icons.refresh),
               ),
             ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.narrowGutter,
+            0,
+            AppSpacing.narrowGutter,
+            AppSpacing.s4,
+          ),
+          child: AppSearchField(
+            label: l10n.labelSearchInput,
+            hint: l10n.operationsSearchHint,
+            onChanged: notifier.setQuery,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s4),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.narrowGutter,
+            ),
+            child: SizedBox(
+              width: filters.length * 92.0,
+              child: CompactSegmentedControl<String?>(
+                items: filters.keys.toList(growable: false),
+                selected: state.filter,
+                label: (value) => filters[value]!,
+                onChanged: notifier.setFilter,
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s4),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.narrowGutter,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: CompactSegmentedControl<OperationsPeriod>(
+                    items: const [
+                      OperationsPeriod.today,
+                      OperationsPeriod.yesterday,
+                      OperationsPeriod.week,
+                      OperationsPeriod.month,
+                    ],
+                    selected: state.period == OperationsPeriod.custom
+                        ? OperationsPeriod.month
+                        : state.period,
+                    label: (period) => _periodLabel(l10n, period),
+                    onChanged: notifier.setPeriod,
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.operationsCustomPeriod,
+                  onPressed: () async {
+                    final picked = await showDateRangePicker(
+                      context: context,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime.now(),
+                      initialDateRange: _dateRangeFromState(state),
+                    );
+                    if (picked == null) return;
+                    await notifier.setPeriod(
+                      OperationsPeriod.custom,
+                      fromBusinessDate: _dateValue(picked.start),
+                      toBusinessDate: _dateValue(picked.end),
+                    );
+                  },
+                  icon: const Icon(Icons.date_range_outlined),
+                ),
+              ],
+            ),
           ),
         ),
         SizedBox(
@@ -255,6 +384,58 @@ class OperationsScreen extends ConsumerWidget {
     );
   }
 }
+
+DateTimeRange? _dateRangeFromState(OperationsState state) {
+  final from = state.fromBusinessDate;
+  final to = state.toBusinessDate;
+  if (from == null || to == null) return null;
+  final fromRaw = from.toString().padLeft(8, '0');
+  final toRaw = to.toString().padLeft(8, '0');
+  return DateTimeRange(
+    start: DateTime(
+      int.parse(fromRaw.substring(0, 4)),
+      int.parse(fromRaw.substring(4, 6)),
+      int.parse(fromRaw.substring(6, 8)),
+    ),
+    end: DateTime(
+      int.parse(toRaw.substring(0, 4)),
+      int.parse(toRaw.substring(4, 6)),
+      int.parse(toRaw.substring(6, 8)),
+    ),
+  );
+}
+
+(int, int) _periodRange(OperationsPeriod period, [DateTime? now]) {
+  final today = now ?? DateTime.now();
+  final value = today.year * 10000 + today.month * 100 + today.day;
+  switch (period) {
+    case OperationsPeriod.today:
+      return (value, value);
+    case OperationsPeriod.yesterday:
+      final date = today.subtract(const Duration(days: 1));
+      final yesterday = date.year * 10000 + date.month * 100 + date.day;
+      return (yesterday, yesterday);
+    case OperationsPeriod.week:
+      final start = today.subtract(Duration(days: today.weekday - 1));
+      return (start.year * 10000 + start.month * 100 + start.day, value);
+    case OperationsPeriod.month:
+      return (today.year * 10000 + today.month * 100 + 1, value);
+    case OperationsPeriod.custom:
+      return (value, value);
+  }
+}
+
+int _dateValue(DateTime value) =>
+    value.year * 10000 + value.month * 100 + value.day;
+
+String _periodLabel(AppLocalizations l10n, OperationsPeriod period) =>
+    switch (period) {
+      OperationsPeriod.today => l10n.operationsToday,
+      OperationsPeriod.yesterday => l10n.operationsYesterday,
+      OperationsPeriod.week => l10n.operationsWeek,
+      OperationsPeriod.month => l10n.operationsMonth,
+      OperationsPeriod.custom => l10n.operationsCustomPeriod,
+    };
 
 class _OperationRow extends StatelessWidget {
   const _OperationRow({required this.entry, required this.onTap});

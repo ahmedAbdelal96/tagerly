@@ -7,7 +7,6 @@ import '../../core/formatting/arabic_numbers.dart';
 import '../../core/money/money.dart';
 import '../../data/repositories/backend_read_contracts.dart';
 import '../../data/repositories/backend_read_repository.dart';
-import '../../design_system/components/app_buttons.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
 import '../../design_system/components/discount_editor.dart';
@@ -66,7 +65,12 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
     return EditorScaffold(
       title: l10n.purchaseTitle,
       body: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.gutter),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.narrowGutter,
+          AppSpacing.s8,
+          AppSpacing.narrowGutter,
+          AppSpacing.s20,
+        ),
         children: [
           if (state.insufficientCash) ...[
             ErrorBanner(
@@ -95,7 +99,7 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
           // that are actually persisted by the purchase command.
           Card(
             child: Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+              padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
               child: Row(
                 children: [
                   Container(
@@ -160,7 +164,7 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
             ),
           ),
 
-          const SizedBox(height: AppSpacing.s16),
+          const SizedBox(height: AppSpacing.s8),
 
           TextField(
             key: const ValueKey('purchase-product-search'),
@@ -172,7 +176,7 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
             ),
           ),
 
-          const SizedBox(height: AppSpacing.s16),
+          const SizedBox(height: AppSpacing.s8),
 
           // Lines list
           if (state.lines.isEmpty)
@@ -200,19 +204,11 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
                 ),
                 onRemove: () => controller.removeLine(line.sourceLineId),
               ),
-              const SizedBox(height: AppSpacing.s12),
+              const SizedBox(height: AppSpacing.s8),
             ],
-            SecondaryButton(
-              label: l10n.purchaseAddLine,
-              icon: Icons.add,
-              expand: true,
-              onPressed: state.isSubmitting
-                  ? null
-                  : () => _pickProduct(context, ref),
-            ),
           ],
 
-          const SizedBox(height: AppSpacing.s20),
+          const SizedBox(height: AppSpacing.s12),
 
           Card(
             child: Column(
@@ -251,7 +247,7 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.s16),
+          const SizedBox(height: AppSpacing.s8),
         ],
       ),
       bottomBar: StickySaveSummary(
@@ -305,7 +301,7 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -342,7 +338,7 @@ class _PurchaseLineCardState extends State<_PurchaseLineCard> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.s12),
+            const SizedBox(height: AppSpacing.s8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

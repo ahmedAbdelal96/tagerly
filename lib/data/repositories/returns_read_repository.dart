@@ -13,6 +13,7 @@ final class ReturnsReadRepository {
   Future<ReturnSourcePage> searchSourceDocuments({
     required String documentType,
     int? partyId,
+    String query = '',
     ReturnSourceCursor? cursor,
     int limit = 50,
   }) async {
@@ -20,11 +21,15 @@ final class ReturnsReadRepository {
       throw ArgumentError.value(documentType, 'documentType');
     }
     final safeLimit = limit.clamp(1, 100);
+    final normalizedQuery = query.trim();
     final rows =
         await (db.select(db.documentSummaries)
               ..where((t) {
                 var predicate = t.documentType.equals(documentType);
                 if (partyId != null) predicate &= t.partyId.equals(partyId);
+                if (normalizedQuery.isNotEmpty) {
+                  predicate &= t.externalId.contains(normalizedQuery);
+                }
                 if (cursor != null) {
                   predicate &=
                       t.effectiveAtEpoch.isSmallerThanValue(

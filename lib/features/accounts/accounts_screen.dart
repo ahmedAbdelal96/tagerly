@@ -12,6 +12,7 @@ import '../../data/repositories/sales_read_repository.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/components/app_inputs.dart';
 import '../../design_system/components/app_paged_list.dart';
+import '../../design_system/components/compact_segmented_control.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/theme/tagerly_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ final class AccountsListState {
     this.kind = AccountsPartyKind.customer,
     this.items = const [],
     this.query = '',
+    this.balanceFilter,
     this.nextCursor,
     this.hasMore = false,
     this.isLoading = true,
@@ -35,6 +37,7 @@ final class AccountsListState {
   final AccountsPartyKind kind;
   final List<PartySummary> items;
   final String query;
+  final String? balanceFilter;
   final PartySearchCursor? nextCursor;
   final bool hasMore;
   final bool isLoading;
@@ -45,6 +48,8 @@ final class AccountsListState {
     AccountsPartyKind? kind,
     List<PartySummary>? items,
     String? query,
+    String? balanceFilter,
+    bool clearBalanceFilter = false,
     PartySearchCursor? nextCursor,
     bool clearCursor = false,
     bool? hasMore,
@@ -57,6 +62,9 @@ final class AccountsListState {
       kind: kind ?? this.kind,
       items: items ?? this.items,
       query: query ?? this.query,
+      balanceFilter: clearBalanceFilter
+          ? null
+          : (balanceFilter ?? this.balanceFilter),
       nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
@@ -129,6 +137,21 @@ class AccountsListNotifier extends Notifier<AccountsListState> {
     await loadInitial();
   }
 
+  Future<void> setBalanceFilter(String? value) async {
+    state = value == null
+        ? state.copyWith(
+            clearBalanceFilter: true,
+            items: const [],
+            clearCursor: true,
+          )
+        : state.copyWith(
+            balanceFilter: value,
+            items: const [],
+            clearCursor: true,
+          );
+    await loadInitial();
+  }
+
   Future<void> loadInitial() async {
     final token = ++_requestToken;
     state = state.copyWith(
@@ -139,18 +162,18 @@ class AccountsListNotifier extends Notifier<AccountsListState> {
     try {
       final session = await ref.read(licensedDatabaseSessionProvider.future);
       final page = await session.read(
-        (db) =>
-            BackendReadRepository(db)
-                .searchPartiesPage(query: state.query, limit: 20),
+        (db) => BackendReadRepository(db).searchPartiesPage(
+          query: state.query,
+          kind: state.kind == AccountsPartyKind.customer
+              ? 'customer'
+              : 'supplier',
+          balanceFilter: state.balanceFilter,
+          limit: 20,
+        ),
       );
       if (token != _requestToken) return;
-      final kind = state.kind == AccountsPartyKind.customer
-          ? 'customer'
-          : 'supplier';
       state = state.copyWith(
-        items: page.items
-            .where((party) => party.kind == kind || party.kind == 'both')
-            .toList(growable: false),
+        items: page.items.toList(growable: false),
         nextCursor: page.nextCursor,
         hasMore: page.hasMore,
         isLoading: false,
@@ -174,20 +197,16 @@ class AccountsListNotifier extends Notifier<AccountsListState> {
         (db) => BackendReadRepository(db).searchPartiesPage(
           query: state.query,
           cursor: state.nextCursor,
+          kind: state.kind == AccountsPartyKind.customer
+              ? 'customer'
+              : 'supplier',
+          balanceFilter: state.balanceFilter,
           limit: 20,
         ),
       );
       if (token != _requestToken) return;
-      final kind = state.kind == AccountsPartyKind.customer
-          ? 'customer'
-          : 'supplier';
       state = state.copyWith(
-        items: [
-          ...state.items,
-          ...page.items.where(
-            (party) => party.kind == kind || party.kind == 'both',
-          ),
-        ],
+        items: [...state.items, ...page.items],
         nextCursor: page.nextCursor,
         hasMore: page.hasMore,
         isLoadingMore: false,
@@ -231,6 +250,24 @@ class AccountsScreen extends ConsumerWidget {
                 label: Text(l10n.quickActionCollect),
               ),
             ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.narrowGutter,
+            0,
+            AppSpacing.narrowGutter,
+            AppSpacing.s4,
+          ),
+          child: CompactSegmentedControl<String?>(
+            items: const <String?>[null, 'outstanding', 'zero'],
+            selected: state.balanceFilter,
+            label: (value) => switch (value) {
+              'outstanding' => l10n.accountsBalanceOutstanding,
+              'zero' => l10n.accountsBalanceZero,
+              _ => l10n.accountsBalanceAll,
+            },
+            onChanged: notifier.setBalanceFilter,
           ),
         ),
         Padding(
@@ -373,9 +410,11 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    kind == AccountsPartyKind.customer
-                        ? l10n.accountsCustomerBalance
-                        : l10n.accountsSupplierBalance,
+                    amount == 0
+                        ? l10n.accountsNoBalance
+                        : (kind == AccountsPartyKind.customer
+                              ? l10n.accountsCustomerBalance
+                              : l10n.accountsSupplierBalance),
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ],
