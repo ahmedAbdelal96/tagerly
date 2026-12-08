@@ -254,85 +254,70 @@ class OperationsScreen extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s4),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.narrowGutter,
-            ),
-            child: SizedBox(
-              width: filters.length * 92.0,
-              child: CompactSegmentedControl<String?>(
-                items: filters.keys.toList(growable: false),
-                selected: state.filter,
-                label: (value) => filters[value]!,
-                onChanged: notifier.setFilter,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.narrowGutter,
+            0,
+            AppSpacing.narrowGutter,
+            AppSpacing.s4,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: CompactSegmentedControl<OperationsPeriod>(
+                  items: const [
+                    OperationsPeriod.today,
+                    OperationsPeriod.yesterday,
+                    OperationsPeriod.week,
+                    OperationsPeriod.month,
+                  ],
+                  selected: state.period == OperationsPeriod.custom
+                      ? OperationsPeriod.month
+                      : state.period,
+                  label: (period) => _periodLabel(l10n, period),
+                  onChanged: notifier.setPeriod,
+                ),
               ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s4),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.narrowGutter,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CompactSegmentedControl<OperationsPeriod>(
-                    items: const [
-                      OperationsPeriod.today,
-                      OperationsPeriod.yesterday,
-                      OperationsPeriod.week,
-                      OperationsPeriod.month,
-                    ],
-                    selected: state.period == OperationsPeriod.custom
-                        ? OperationsPeriod.month
-                        : state.period,
-                    label: (period) => _periodLabel(l10n, period),
-                    onChanged: notifier.setPeriod,
-                  ),
+              IconButton(
+                tooltip: filters[state.filter]!,
+                onPressed: () async {
+                  final selected =
+                      await showModalBottomSheet<_OperationFilterSelection>(
+                        context: context,
+                        showDragHandle: true,
+                        builder: (_) => _OperationTypeFilterSheet(
+                          filters: filters,
+                          selected: state.filter,
+                        ),
+                      );
+                  if (selected != null) {
+                    await notifier.setFilter(selected.value);
+                  }
+                },
+                icon: Badge(
+                  isLabelVisible: state.filter != null,
+                  smallSize: 8,
+                  child: const Icon(Icons.tune_outlined),
                 ),
-                IconButton(
-                  tooltip: l10n.operationsCustomPeriod,
-                  onPressed: () async {
-                    final picked = await showDateRangePicker(
-                      context: context,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime.now(),
-                      initialDateRange: _dateRangeFromState(state),
-                    );
-                    if (picked == null) return;
-                    await notifier.setPeriod(
-                      OperationsPeriod.custom,
-                      fromBusinessDate: _dateValue(picked.start),
-                      toBusinessDate: _dateValue(picked.end),
-                    );
-                  },
-                  icon: const Icon(Icons.date_range_outlined),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(
-          height: 52,
-          child: ListView.separated(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.narrowGutter,
-            ),
-            scrollDirection: Axis.horizontal,
-            itemCount: filters.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s4),
-            itemBuilder: (context, index) {
-              final entry = filters.entries.elementAt(index);
-              return ChoiceChip(
-                label: Text(entry.value),
-                selected: state.filter == entry.key,
-                onSelected: (_) => notifier.setFilter(entry.key),
-              );
-            },
+              ),
+              IconButton(
+                tooltip: l10n.operationsCustomPeriod,
+                onPressed: () async {
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime.now(),
+                    initialDateRange: _dateRangeFromState(state),
+                  );
+                  if (picked == null) return;
+                  await notifier.setPeriod(
+                    OperationsPeriod.custom,
+                    fromBusinessDate: _dateValue(picked.start),
+                    toBusinessDate: _dateValue(picked.end),
+                  );
+                },
+                icon: const Icon(Icons.date_range_outlined),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -383,6 +368,50 @@ class OperationsScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _OperationTypeFilterSheet extends StatelessWidget {
+  const _OperationTypeFilterSheet({
+    required this.filters,
+    required this.selected,
+  });
+
+  final Map<String?, String> filters;
+  final String? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.narrowGutter,
+          0,
+          AppSpacing.narrowGutter,
+          AppSpacing.s24,
+        ),
+        child: Wrap(
+          spacing: AppSpacing.s8,
+          runSpacing: AppSpacing.s8,
+          children: [
+            for (final entry in filters.entries)
+              ChoiceChip(
+                label: Text(entry.value),
+                selected: selected == entry.key,
+                onSelected: (_) =>
+                    Navigator.of(context)
+                        .pop(_OperationFilterSelection(entry.key)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _OperationFilterSelection {
+  const _OperationFilterSelection(this.value);
+
+  final String? value;
 }
 
 DateTimeRange? _dateRangeFromState(OperationsState state) {

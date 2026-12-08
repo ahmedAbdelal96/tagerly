@@ -109,21 +109,48 @@ class ReturnEditorScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
-            for (final line in state.source!.lines) ...[
-              _ReturnLineCard(
-                line: line,
-                name:
-                    state.productNames[line.productId] ??
-                    l10n.returnProductUnavailable,
-                quantity: state.quantities[line.sourceLineId] ?? Quantity.zero,
-                enabled: !state.isSubmitting,
-                onChanged: (quantity) => controller.setQuantity(
-                  line.sourceLineId,
-                  quantity ?? Quantity.zero,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
                 ),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
               ),
-              const SizedBox(height: AppSpacing.s8),
-            ],
+              child: Column(
+                children: [
+                  const _ReturnLineHeadings(),
+                  for (
+                    var index = 0;
+                    index < state.source!.lines.length;
+                    index++
+                  ) ...[
+                    _ReturnLineCard(
+                      line: state.source!.lines[index],
+                      name:
+                          state.productNames[state
+                              .source!
+                              .lines[index]
+                              .productId] ??
+                          l10n.returnProductUnavailable,
+                      quantity:
+                          state.quantities[state
+                              .source!
+                              .lines[index]
+                              .sourceLineId] ??
+                          Quantity.zero,
+                      enabled: !state.isSubmitting,
+                      onChanged: (quantity) => controller.setQuantity(
+                        state.source!.lines[index].sourceLineId,
+                        quantity ?? Quantity.zero,
+                      ),
+                    ),
+                    if (index < state.source!.lines.length - 1)
+                      const Divider(height: 1),
+                  ],
+                ],
+              ),
+            ),
             Card(
               child: SwitchListTile.adaptive(
                 value: state.cashRefund,
@@ -288,36 +315,64 @@ class _ReturnLineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: theme.textTheme.titleMedium),
-                  Text(
-                    '${l10n.returnAvailablePrefix} ${ArabicNumbers.formatQuantity(line.remainingQuantity)} • ${l10n.returnUnitCostPrefix} ${ArabicNumbers.formatMoney(line.originalUnitPrice, currencyLabel: l10n.currencyEgp)}',
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ],
-              ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s8,
+        AppSpacing.s4,
+        AppSpacing.s8,
+        AppSpacing.s4,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.titleMedium),
+                Text(
+                  '${l10n.returnAvailablePrefix} ${ArabicNumbers.formatQuantity(line.remainingQuantity)} • ${l10n.returnUnitCostPrefix} ${ArabicNumbers.formatMoney(line.originalUnitPrice, currencyLabel: l10n.currencyEgp)}',
+                  style: theme.textTheme.labelSmall,
+                ),
+              ],
             ),
-            SizedBox(
-              width: 104,
-              child: QuantityInput(
-                key: ValueKey('${line.sourceLineId}-${quantity.milliUnits}'),
-                label: l10n.returnQuantityLabel,
-                initialValue: quantity.isZero ? null : quantity,
-                enabled: enabled,
-                showSteppers: false,
-                onChanged: onChanged,
-              ),
+          ),
+          SizedBox(
+            width: 96,
+            child: QuantityInput(
+              label: l10n.returnQuantityLabel,
+              initialValue: quantity.isZero ? null : quantity,
+              enabled: enabled,
+              showSteppers: false,
+              compact: true,
+              showLabel: false,
+              onChanged: onChanged,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReturnLineHeadings extends StatelessWidget {
+  const _ReturnLineHeadings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.labelSmall;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s8,
+        AppSpacing.s8,
+        AppSpacing.s8,
+        AppSpacing.s4,
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(l10n.returnEligibleTitle, style: style)),
+          Text(l10n.returnQuantityLabel, style: style),
+        ],
       ),
     );
   }

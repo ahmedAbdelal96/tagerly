@@ -249,7 +249,7 @@ void main() {
         ),
       );
       await _wait(tester, 16);
-      expect(find.text('بيع جديد'), findsWidgets);
+      expect(find.text('بيع'), findsWidgets);
       await expectLater(
         find.byType(TagerlyApp),
         matchesGoldenFile(

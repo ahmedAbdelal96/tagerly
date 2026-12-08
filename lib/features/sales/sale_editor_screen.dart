@@ -128,25 +128,52 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                 actionLabel: l10n.saleAddLine,
                 onAction: state.isSubmitting ? null : _pickProduct,
               )
-            else ...[
-              for (final line in state.lines) ...[
-                _SaleLineCard(
-                  key: ValueKey(line.sourceLineId),
-                  line: line,
-                  enabled: !state.isSubmitting,
-                  onUpdate: (quantity, price) => controller.updateLine(
-                    line.sourceLineId,
-                    quantity: quantity,
-                    unitPrice: price,
+            else
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
-                  onRemove: () => controller.removeLine(line.sourceLineId),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
                 ),
-                const SizedBox(height: AppSpacing.s8),
-              ],
-            ],
+                child: Column(
+                  children: [
+                    const _SaleLineHeadings(),
+                    for (
+                      var index = 0;
+                      index < state.lines.length;
+                      index++
+                    ) ...[
+                      _SaleLineCard(
+                        key: ValueKey(state.lines[index].sourceLineId),
+                        line: state.lines[index],
+                        enabled: !state.isSubmitting,
+                        onUpdate: (quantity, price) => controller.updateLine(
+                          state.lines[index].sourceLineId,
+                          quantity: quantity,
+                          unitPrice: price,
+                        ),
+                        onRemove: () => controller.removeLine(
+                          state.lines[index].sourceLineId,
+                        ),
+                      ),
+                      if (index < state.lines.length - 1)
+                        const Divider(height: 1),
+                    ],
+                  ],
+                ),
+              ),
             const SizedBox(height: AppSpacing.s12),
             Card(
-              child: Column(
+              child: ExpansionTile(
+                initiallyExpanded:
+                    state.discountMode != DiscountMode.none ||
+                    state.paymentMode == PaymentMode.partial,
+                title: Text(l10n.saleDiscountSection),
+                subtitle: Text(
+                  '${_saleDiscountSummary(l10n, state)} • ${_paymentSummary(l10n, state.paymentMode)}',
+                ),
                 children: [
                   DiscountEditor(
                     mode: state.discountMode,
@@ -323,86 +350,114 @@ class _SaleLineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        line.product.name,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      Text(
-                        '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.product.unitCode} • ${l10n.saleAvailablePrefix} ${ArabicNumbers.formatQuantity(line.product.availableQuantity)}',
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s8,
+        AppSpacing.s4,
+        AppSpacing.s8,
+        AppSpacing.s4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(line.product.name, style: theme.textTheme.titleMedium),
+                    Text(
+                      '${ArabicNumbers.bidiIsolate(line.product.code)} • ${line.product.unitCode} • ${l10n.saleAvailablePrefix} ${ArabicNumbers.formatQuantity(line.product.availableQuantity)}',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: l10n.purchaseRemoveLineTooltip,
-                  onPressed: enabled ? onRemove : null,
-                  icon: Icon(
-                    Icons.delete_outline,
-                    color: theme.colorScheme.error,
-                  ),
+              ),
+              IconButton(
+                tooltip: l10n.purchaseRemoveLineTooltip,
+                onPressed: enabled ? onRemove : null,
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: theme.colorScheme.error,
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: QuantityInput(
-                    label: l10n.labelQuantityInput,
-                    initialValue: line.quantity,
-                    enabled: enabled,
-                    showSteppers: false,
-                    compact: true,
-                    onChanged: (value) => onUpdate(value, null),
-                  ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: QuantityInput(
+                  label: l10n.labelQuantityInput,
+                  showLabel: false,
+                  initialValue: line.quantity,
+                  enabled: enabled,
+                  showSteppers: false,
+                  compact: true,
+                  onChanged: (value) => onUpdate(value, null),
                 ),
-                const SizedBox(width: AppSpacing.s8),
-                Expanded(
-                  child: MoneyInput(
-                    label: l10n.saleUnitPriceLabel,
-                    initialValue: line.unitPrice,
-                    currencyLabel: '',
-                    enabled: enabled,
-                    compact: true,
-                    onChanged: (value) => onUpdate(null, value),
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.s8),
+              Expanded(
+                child: MoneyInput(
+                  label: l10n.saleUnitPriceLabel,
+                  showLabel: false,
+                  initialValue: line.unitPrice,
+                  currencyLabel: '',
+                  enabled: enabled,
+                  compact: true,
+                  onChanged: (value) => onUpdate(null, value),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.saleLineTotalLabel,
-                    style: theme.textTheme.labelSmall,
-                  ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.saleLineTotalLabel,
+                  style: theme.textTheme.labelSmall,
                 ),
-                Text(
-                  ArabicNumbers.formatMoney(
-                    line.displayGross,
-                    currencyLabel: l10n.currencyEgp,
-                  ),
-                  style: theme.textTheme.titleMedium,
+              ),
+              Text(
+                ArabicNumbers.formatMoney(
+                  line.displayGross,
+                  currencyLabel: l10n.currencyEgp,
                 ),
-              ],
-            ),
-          ],
-        ),
+                style: theme.textTheme.titleMedium,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SaleLineHeadings extends StatelessWidget {
+  const _SaleLineHeadings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.labelSmall;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s8,
+        AppSpacing.s8,
+        AppSpacing.s8,
+        AppSpacing.s4,
+      ),
+      child: Row(
+        children: [
+          const Expanded(flex: 2, child: SizedBox()),
+          Expanded(child: Text(l10n.labelQuantityInput, style: style)),
+          const SizedBox(width: AppSpacing.s8),
+          Expanded(child: Text(l10n.saleUnitPriceLabel, style: style)),
+        ],
       ),
     );
   }
@@ -517,3 +572,17 @@ class _SaleProductPickerSheetState
     );
   }
 }
+
+String _saleDiscountSummary(AppLocalizations l10n, SaleEditorState state) =>
+    switch (state.discountMode) {
+      DiscountMode.none => l10n.saleDiscountNone,
+      DiscountMode.fixed => l10n.saleDiscountFixed,
+      DiscountMode.percent => l10n.saleDiscountPercent,
+    };
+
+String _paymentSummary(AppLocalizations l10n, PaymentMode mode) =>
+    switch (mode) {
+      PaymentMode.cashFull => l10n.paymentCashFull,
+      PaymentMode.creditFull => l10n.paymentCreditFull,
+      PaymentMode.partial => l10n.paymentPartial,
+    };

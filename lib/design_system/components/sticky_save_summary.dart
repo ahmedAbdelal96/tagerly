@@ -100,22 +100,25 @@ class _SummaryMetric extends StatelessWidget {
         children: [
           Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            softWrap: true,
             style: theme.textTheme.labelSmall,
           ),
-          Text(
-            ArabicNumbers.formatMoney(
-              value,
-              currencyLabel: AppLocalizations.of(context).currencyEgp,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              ArabicNumbers.formatMoney(
+                value,
+                currencyLabel: AppLocalizations.of(context).currencyEgp,
+              ),
+              maxLines: 1,
+              style:
+                  (prominent
+                          ? theme.textTheme.titleMedium
+                          : theme.textTheme.labelLarge)
+                      ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style:
-                (prominent
-                        ? theme.textTheme.titleMedium
-                        : theme.textTheme.labelLarge)
-                    ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),

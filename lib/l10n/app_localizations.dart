@@ -415,6 +415,42 @@ abstract class AppLocalizations {
   /// **'تحصيل فلوس'**
   String get quickActionCollect;
 
+  /// No description provided for @quickActionShortSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع'**
+  String get quickActionShortSale;
+
+  /// No description provided for @quickActionShortPurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء'**
+  String get quickActionShortPurchase;
+
+  /// No description provided for @quickActionShortCollection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل'**
+  String get quickActionShortCollection;
+
+  /// No description provided for @quickActionShortExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get quickActionShortExpense;
+
+  /// No description provided for @quickActionShortReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع'**
+  String get quickActionShortReturn;
+
+  /// No description provided for @quickActionShortCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد'**
+  String get quickActionShortCount;
+
   /// No description provided for @quickActionPaySupplier.
   ///
   /// In ar, this message translates to:

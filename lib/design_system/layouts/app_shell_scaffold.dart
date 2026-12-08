@@ -107,7 +107,7 @@ class EditorScaffold extends StatelessWidget {
                     top: BorderSide(color: theme.colorScheme.outlineVariant),
                   ),
                 ),
-                padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
+                padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
                 child: bottomBar,
               ),
             ),

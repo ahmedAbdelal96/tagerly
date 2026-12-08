@@ -68,6 +68,7 @@ class MoneyInput extends StatefulWidget {
     this.currencyLabel,
     this.compact = false,
     this.fillColor,
+    this.showLabel = true,
   });
 
   final String label;
@@ -78,6 +79,7 @@ class MoneyInput extends StatefulWidget {
   final String? currencyLabel;
   final bool compact;
   final Color? fillColor;
+  final bool showLabel;
 
   @override
   State<MoneyInput> createState() => _MoneyInputState();
@@ -146,7 +148,7 @@ class _MoneyInputState extends State<MoneyInput> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return TextField(
+    final field = TextField(
       controller: _controller,
       enabled: widget.enabled,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -164,12 +166,21 @@ class _MoneyInputState extends State<MoneyInput> {
               )
             : null,
         filled: true,
-        fillColor: widget.fillColor,
-        labelText: widget.label,
+        fillColor:
+            widget.fillColor ??
+            Theme.of(context).colorScheme.surfaceContainerHighest,
+        labelText: widget.showLabel ? widget.label : null,
+        hintText: widget.showLabel ? null : widget.label,
+        border: _compactBorder(context),
+        enabledBorder: _compactBorder(context),
+        focusedBorder: _compactBorder(context, focused: true),
         errorText: widget.errorText ?? _localError,
         suffixText: widget.currencyLabel ?? l10n.currencyEgp,
       ),
     );
+    return widget.showLabel
+        ? field
+        : Semantics(label: widget.label, textField: true, child: field);
   }
 }
 
@@ -187,6 +198,7 @@ class QuantityInput extends StatefulWidget {
     this.showSteppers = true,
     this.compact = false,
     this.fillColor,
+    this.showLabel = true,
   });
 
   final String label;
@@ -197,6 +209,7 @@ class QuantityInput extends StatefulWidget {
   final bool showSteppers;
   final bool compact;
   final Color? fillColor;
+  final bool showLabel;
 
   @override
   State<QuantityInput> createState() => _QuantityInputState();
@@ -300,12 +313,21 @@ class _QuantityInputState extends State<QuantityInput> {
               )
             : null,
         filled: true,
-        fillColor: widget.fillColor,
-        labelText: widget.label,
+        fillColor:
+            widget.fillColor ??
+            Theme.of(context).colorScheme.surfaceContainerHighest,
+        labelText: widget.showLabel ? widget.label : null,
+        hintText: widget.showLabel ? null : widget.label,
+        border: _compactBorder(context),
+        enabledBorder: _compactBorder(context),
+        focusedBorder: _compactBorder(context, focused: true),
         errorText: widget.errorText ?? _localError,
       ),
     );
-    if (!widget.showSteppers) return field;
+    final accessibleField = widget.showLabel
+        ? field
+        : Semantics(label: widget.label, textField: true, child: field);
+    if (!widget.showSteppers) return accessibleField;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,7 +342,7 @@ class _QuantityInputState extends State<QuantityInput> {
           icon: const Icon(Icons.remove),
         ),
         const SizedBox(width: AppSpacing.s8),
-        Expanded(child: field),
+        Expanded(child: accessibleField),
         const SizedBox(width: AppSpacing.s8),
         IconButton.outlined(
           tooltip: l10n.increaseQuantityTooltip,
@@ -334,6 +356,17 @@ class _QuantityInputState extends State<QuantityInput> {
       ],
     );
   }
+}
+
+InputBorder _compactBorder(BuildContext context, {bool focused = false}) {
+  final colors = Theme.of(context).colorScheme;
+  return OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppSpacing.radiusSmall),
+    borderSide: BorderSide(
+      color: focused ? colors.primary : colors.outlineVariant,
+      width: focused ? 1.5 : 1,
+    ),
+  );
 }
 
 /// Search field with clear button and minimum 48dp touch targets.

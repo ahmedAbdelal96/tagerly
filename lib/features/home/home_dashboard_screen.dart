@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/bootstrap/app_providers.dart';
 import '../../core/formatting/arabic_numbers.dart';
 import '../../core/money/money.dart';
 import '../../data/repositories/backend_read_contracts.dart';
 import '../../data/repositories/reconciliation_read_contracts.dart';
 import '../../data/repositories/report_contracts.dart';
-import '../../design_system/components/app_buttons.dart';
 import '../../design_system/components/app_indicators.dart';
 import '../../design_system/theme/tagerly_theme.dart';
 import '../../design_system/tokens/app_colors.dart';
@@ -28,7 +26,6 @@ class HomeDashboardScreen extends ConsumerWidget {
     final dashboardAsync = ref.watch(dashboardReportProvider);
     final recentAsync = ref.watch(recentDashboardDocumentsProvider);
     final cashCountAsync = ref.watch(latestCashReconciliationProvider);
-    final devEnabled = ref.watch(devRoutesEnabledProvider);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -107,15 +104,6 @@ class HomeDashboardScreen extends ConsumerWidget {
               cashCountAsync: cashCountAsync,
             ),
           ),
-          if (devEnabled) ...[
-            const SizedBox(height: AppSpacing.s16),
-            SecondaryButton(
-              label: l10n.openComponentShowcase,
-              icon: Icons.widgets_outlined,
-              expand: true,
-              onPressed: () => context.push('/dev/showcase'),
-            ),
-          ],
         ],
       ),
     );
@@ -267,11 +255,22 @@ class _CashSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currency = l10n.currencyEgp;
+    final gradient = LinearGradient(
+      begin: AlignmentDirectional.topStart,
+      end: AlignmentDirectional.bottomEnd,
+      colors: [AppColors.deepNavy, theme.colorScheme.primary],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.deepNavy.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
@@ -284,14 +283,11 @@ class _CashSummaryCard extends StatelessWidget {
                   child: Text(
                     l10n.dashboardCashOnHand,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: AppColors.surface.withValues(alpha: 0.88),
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.visibility_outlined,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(Icons.visibility_outlined, color: AppColors.surface),
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
@@ -301,12 +297,12 @@ class _CashSummaryCard extends StatelessWidget {
                 currencyLabel: currency,
               ),
               style: theme.textTheme.headlineMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
+                color: AppColors.surface,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.s12),
-            Divider(height: 1, color: theme.colorScheme.outlineVariant),
+            Divider(height: 1, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
@@ -376,61 +372,61 @@ class _QuickActions extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final actions = [
       QuickActionTile(
-        label: l10n.quickActionNewSale,
-        subtitle: l10n.dashboardSaleSubtitle,
+        label: l10n.quickActionShortSale,
         icon: Icons.point_of_sale_outlined,
         emphasized: true,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.sales.accent,
         accentContainer: context.semanticColors.sales.container,
         accentOnContainer: context.semanticColors.sales.onContainer,
         onTap: () => context.push('/sales/new'),
       ),
       QuickActionTile(
-        label: l10n.quickActionNewPurchase,
-        subtitle: l10n.dashboardPurchaseSubtitle,
+        label: l10n.quickActionShortPurchase,
         icon: Icons.add_shopping_cart_outlined,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.purchases.accent,
         accentContainer: context.semanticColors.purchases.container,
         accentOnContainer: context.semanticColors.purchases.onContainer,
         onTap: () => context.push('/purchases/new'),
       ),
       QuickActionTile(
-        label: l10n.dashboardExpenseAndSupply,
-        subtitle: l10n.dashboardExpenseSubtitle,
+        label: l10n.quickActionShortExpense,
         icon: Icons.receipt_long_outlined,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.expenses.accent,
         accentContainer: context.semanticColors.expenses.container,
         accentOnContainer: context.semanticColors.expenses.onContainer,
         onTap: () => context.go('/operations'),
       ),
       QuickActionTile(
-        label: l10n.quickActionCollect,
-        subtitle: l10n.dashboardCollectionSubtitle,
+        label: l10n.quickActionShortCollection,
         icon: Icons.payments_outlined,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.collections.accent,
         accentContainer: context.semanticColors.collections.container,
         accentOnContainer: context.semanticColors.collections.onContainer,
         onTap: () => context.push('/collections/new'),
       ),
       QuickActionTile(
-        label: l10n.dashboardReturnToSupplier,
-        subtitle: l10n.dashboardReturnSubtitle,
+        label: l10n.quickActionShortReturn,
         icon: Icons.assignment_return_outlined,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.returns.accent,
         accentContainer: context.semanticColors.returns.container,
         accentOnContainer: context.semanticColors.returns.onContainer,
         onTap: () => context.push('/returns/new'),
       ),
       QuickActionTile(
-        label: l10n.dashboardVehicleCount,
-        subtitle: l10n.dashboardCountSubtitle,
+        label: l10n.quickActionShortCount,
         icon: Icons.fact_check_outlined,
         compact: true,
+        vertical: true,
         accent: context.semanticColors.reconciliation.accent,
         accentContainer: context.semanticColors.reconciliation.container,
         accentOnContainer: context.semanticColors.reconciliation.onContainer,

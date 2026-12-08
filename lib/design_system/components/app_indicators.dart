@@ -169,44 +169,24 @@ class QuickActionTile extends StatelessWidget {
               compact ? AppSpacing.s8 : AppSpacing.s12,
             ),
             child: compact
-                ? Row(
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _QuickActionIcon(
                         icon: icon,
                         emphasized: emphasized,
                         accent: actionColor,
                       ),
-                      const SizedBox(width: AppSpacing.s8),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              label,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: emphasized
-                                    ? scheme.onPrimary
-                                    : actionOnContainer,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (subtitle != null)
-                              Text(
-                                subtitle!,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: emphasized
-                                      ? scheme.onPrimary.withValues(alpha: 0.88)
-                                      : actionOnContainer.withValues(
-                                          alpha: 0.8,
-                                        ),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                          ],
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: emphasized
+                              ? scheme.onPrimary
+                              : actionOnContainer,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],

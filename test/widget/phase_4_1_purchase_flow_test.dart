@@ -144,7 +144,7 @@ void main() {
       );
       await _pumpFrames(tester, 8);
       expect(find.text('الفلوس اللي معاك'), findsWidgets);
-      expect(find.text('شراء جديد'), findsWidgets);
+      expect(find.text('شراء'), findsWidgets);
 
       // 2. Navigate to Inventory (Products) tab and create a product.
       await tester.tap(find.text('البضاعة'));

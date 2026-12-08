@@ -125,5 +125,13 @@ The purchase reference is `design/references/stitch/08_purchase.png`. The Flutte
 - Home, purchase, sale and return refreshed artifacts plus the new operations, accounts, reports, reconciliation and settings captures are under `artifacts/visual_qa/v2/`.
 - The v2 captures use the corresponding Stitch references for hierarchy comparison. The new routes are validated for compact RTL layout and real repository states; Android/profile device parity remains unverified because no Android device is connected.
 
+## Phase 3.2 compact density artifacts
+
+- Final compact-v4 captures are intentionally flat in one folder: `artifacts/visual_qa/compact-v4/`.
+- Home: `home-320x884.png`, `home-360x884.png`, `home-390x884.png`, `home-430x884.png`.
+- Operations: `operations-390x884.png`.
+- Editors: `purchase-390x884.png`, `sale-390x884.png`.
+- The Phase 3.2 widget evidence uses real bounded repository fixtures, including 20 operation rows and ten-line purchase/sale editors. It is evidence of the rendered Flutter implementation, not a claim of final Stitch pixel approval.
+
 The captures use deterministic fixtures posted through the production repositories. The visual test explicitly loads the bundled Cairo weights and local Material icon font so golden output cannot silently replace glyphs with tofu squares.
 - The core-screen widget test loads the committed Cairo font assets before capture. The deterministic return capture intentionally stops before source selection because no posted source document is fabricated.

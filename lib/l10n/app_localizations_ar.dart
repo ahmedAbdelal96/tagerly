@@ -181,6 +181,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickActionCollect => 'تحصيل فلوس';
 
   @override
+  String get quickActionShortSale => 'بيع';
+
+  @override
+  String get quickActionShortPurchase => 'شراء';
+
+  @override
+  String get quickActionShortCollection => 'تحصيل';
+
+  @override
+  String get quickActionShortExpense => 'مصروف';
+
+  @override
+  String get quickActionShortReturn => 'مرتجع';
+
+  @override
+  String get quickActionShortCount => 'جرد';
+
+  @override
   String get quickActionPaySupplier => 'دفع للمورد';
 
   @override
