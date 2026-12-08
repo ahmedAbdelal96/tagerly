@@ -36,6 +36,18 @@ abstract final class AppFailureLocalizer {
         'activation_required' => l10n.activationRequiredNotice,
         'license_public_key_unconfigured' => l10n.activationPublicKeyMissing,
         'activation_storage_unavailable' => l10n.activationStorageUnavailable,
+        'recovery_secret_too_short' => l10n.backupSecretTooShort,
+        'recovery_secret_required' => l10n.backupRecoverySecretRequired,
+        'recovery_secret_already_configured' =>
+          l10n.backupRecoverySecretAlreadyConfigured,
+        'backup_authentication_failed' => l10n.backupWrongSecret,
+        'backup_invalid' => l10n.backupInvalidLabel,
+        'backup_truncated' => l10n.backupCorrupted,
+        'backup_version_unsupported' => l10n.backupUnsupportedVersion,
+        'backup_schema_newer_than_app' => l10n.backupNewerSchema,
+        'restore_failed' => l10n.restoreFailed,
+        'lock_pin_invalid' => l10n.lockPinInvalid,
+        'lock_throttled' => l10n.lockThrottled,
         _ => l10n.errorGenericAction,
       };
     }

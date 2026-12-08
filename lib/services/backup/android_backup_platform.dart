@@ -33,4 +33,25 @@ final class AndroidBackupPlatform {
       return false;
     }
   }
+
+  Future<bool> save(File backup) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>('saveBackup', <String, Object>{
+            'path': backup.path,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<String?> pickBackup() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      return await _channel.invokeMethod<String>('pickBackup');
+    } on MissingPluginException {
+      return null;
+    }
+  }
 }

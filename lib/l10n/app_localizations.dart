@@ -1417,6 +1417,24 @@ abstract class AppLocalizations {
   /// **'صافي الربح'**
   String get reportsNetProfit;
 
+  /// No description provided for @reportsPeriodMetricsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤشرات الفترة'**
+  String get reportsPeriodMetricsTitle;
+
+  /// No description provided for @reportsOperationalTotalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجماليات العمليات في الفترة'**
+  String get reportsOperationalTotalsTitle;
+
+  /// No description provided for @reportsCurrentBalancesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرصدة الحالية وقيمة المخزون'**
+  String get reportsCurrentBalancesTitle;
+
   /// No description provided for @reportsPurchases.
   ///
   /// In ar, this message translates to:
@@ -1618,8 +1636,302 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupBody.
   ///
   /// In ar, this message translates to:
-  /// **'خدمة النسخ الاحتياطي تظهر هنا بعد تجهيز صلاحيات الجهاز.'**
+  /// **'إنشاء واستعادة نسخة مشفرة من بياناتك.'**
   String get settingsBackupBody;
+
+  /// No description provided for @settingsBackupSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة تلقائية يومياً على أندرويد'**
+  String get settingsBackupSchedule;
+
+  /// No description provided for @settingsLockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حماية التطبيق'**
+  String get settingsLockTitle;
+
+  /// No description provided for @settingsLockEnabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق مفعل'**
+  String get settingsLockEnabled;
+
+  /// No description provided for @settingsLockDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق غير مفعل'**
+  String get settingsLockDisabled;
+
+  /// No description provided for @settingsVersionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق'**
+  String get settingsVersionTitle;
+
+  /// No description provided for @lockSetupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل قفل التطبيق'**
+  String get lockSetupTitle;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق مقفول'**
+  String get lockTitle;
+
+  /// No description provided for @lockPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري'**
+  String get lockPinLabel;
+
+  /// No description provided for @lockConfirmPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الرقم السري'**
+  String get lockConfirmPinLabel;
+
+  /// No description provided for @lockTimeoutLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القفل بعد غيابك'**
+  String get lockTimeoutLabel;
+
+  /// No description provided for @lockMinutesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get lockMinutesLabel;
+
+  /// No description provided for @lockUnlockAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح التطبيق'**
+  String get lockUnlockAction;
+
+  /// No description provided for @lockSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الحماية'**
+  String get lockSaveAction;
+
+  /// No description provided for @lockDisableAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء القفل'**
+  String get lockDisableAction;
+
+  /// No description provided for @lockPinInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري غير صحيح'**
+  String get lockPinInvalid;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي'**
+  String get backupTitle;
+
+  /// No description provided for @backupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة مشفرة وقابلة للاستعادة على جهاز آخر بكلمة الاسترداد.'**
+  String get backupSubtitle;
+
+  /// No description provided for @backupCreateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء نسخة احتياطية'**
+  String get backupCreateAction;
+
+  /// No description provided for @backupSetRecoverySecretTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين كلمة استرداد النسخة'**
+  String get backupSetRecoverySecretTitle;
+
+  /// No description provided for @backupRecoverySecretTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة استرداد النسخة'**
+  String get backupRecoverySecretTitle;
+
+  /// No description provided for @backupSaveSecretAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كلمة الاسترداد'**
+  String get backupSaveSecretAction;
+
+  /// No description provided for @backupPreviewAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص النسخة'**
+  String get backupPreviewAction;
+
+  /// No description provided for @backupSecretLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة الاسترداد (12 حرفاً على الأقل)'**
+  String get backupSecretLabel;
+
+  /// No description provided for @backupSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ النسخة في المكان الذي اخترته.'**
+  String get backupSavedSuccess;
+
+  /// No description provided for @backupShareHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة اتعملت داخل التطبيق. اختار مشاركة من جهاز أندرويد لحفظها خارج التطبيق.'**
+  String get backupShareHint;
+
+  /// No description provided for @backupShareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة آخر نسخة'**
+  String get backupShareAction;
+
+  /// No description provided for @backupSharedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم فتح خيارات المشاركة.'**
+  String get backupSharedSuccess;
+
+  /// No description provided for @backupAndroidOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار الملفات متاح على جهاز أندرويد فقط حالياً.'**
+  String get backupAndroidOnly;
+
+  /// No description provided for @backupHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل النسخ'**
+  String get backupHistoryTitle;
+
+  /// No description provided for @backupHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش نسخ احتياطية ناجحة.'**
+  String get backupHistoryEmpty;
+
+  /// No description provided for @backupAutomaticLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة تلقائية'**
+  String get backupAutomaticLabel;
+
+  /// No description provided for @backupManualLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة يدوية'**
+  String get backupManualLabel;
+
+  /// No description provided for @backupInvalidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة غير صالحة أو كلمة الاسترداد غير متاحة'**
+  String get backupInvalidLabel;
+
+  /// No description provided for @backupSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم النسخة'**
+  String get backupSizeLabel;
+
+  /// No description provided for @backupRecoveryNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ بكلمة الاسترداد خارج الهاتف. من غيرها لا يمكن فك تشفير النسخة على جهاز جديد.'**
+  String get backupRecoveryNote;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة نسخة احتياطية'**
+  String get restoreAction;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد استعادة البيانات'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم فحص النسخة أولاً، مع الاحتفاظ بنسخة قابلة للاسترجاع من البيانات الحالية قبل الاستبدال.'**
+  String get restoreConfirmBody;
+
+  /// No description provided for @restoreConfirmAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الآن'**
+  String get restoreConfirmAction;
+
+  /// No description provided for @restoreSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة البيانات بعد فحص النسخة.'**
+  String get restoreSuccess;
+
+  /// No description provided for @backupSecretTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة الاسترداد لازم تكون 12 حرفاً على الأقل.'**
+  String get backupSecretTooShort;
+
+  /// No description provided for @backupRecoverySecretRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيّن كلمة استرداد قبل إنشاء نسخة يدوية.'**
+  String get backupRecoverySecretRequired;
+
+  /// No description provided for @backupRecoverySecretAlreadyConfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة الاسترداد اتحددت قبل كده.'**
+  String get backupRecoverySecretAlreadyConfigured;
+
+  /// No description provided for @backupWrongSecret.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة الاسترداد غير صحيحة أو النسخة اتعدلت.'**
+  String get backupWrongSecret;
+
+  /// No description provided for @backupCorrupted.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف النسخة ناقص أو تالف.'**
+  String get backupCorrupted;
+
+  /// No description provided for @backupUnsupportedVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار ملف النسخة أحدث من التطبيق.'**
+  String get backupUnsupportedVersion;
+
+  /// No description provided for @backupNewerSchema.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة محتاجة إصدار أحدث من التطبيق.'**
+  String get backupNewerSchema;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستعادة فشلت، وبياناتك الحالية لم تتغير.'**
+  String get restoreFailed;
+
+  /// No description provided for @lockThrottled.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. جرّب بعد 30 ثانية.'**
+  String get lockThrottled;
 
   /// No description provided for @productsTitle.
   ///

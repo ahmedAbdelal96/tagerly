@@ -140,6 +140,79 @@ final class EncryptedBackupService {
     }
   }
 
+  Future<List<BackupHistoryEntry>> history() async {
+    final files = <File>[];
+    if (await automaticFile.exists()) files.add(automaticFile);
+    final manualDirectory = Directory(
+      p.join(privateDirectory.path, 'manual_exports'),
+    );
+    if (await manualDirectory.exists()) {
+      await for (final entity in manualDirectory.list()) {
+        if (entity is File && entity.path.endsWith('.tagerlybackup')) {
+          files.add(entity);
+        }
+      }
+    }
+    final automaticSecret = await storage.read(_automaticSecretKey);
+    final recoverySecret = await storage.read(_recoverySecretKey);
+    final entries = <BackupHistoryEntry>[];
+    for (final file in files) {
+      final secret = file.path == automaticFile.path
+          ? automaticSecret
+          : recoverySecret;
+      if (secret == null) {
+        entries.add(
+          BackupHistoryEntry(
+            file: file,
+            kind: file.path == automaticFile.path
+                ? BackupKind.automatic
+                : BackupKind.manual,
+            bytes: await file.length(),
+            createdAtEpoch: null,
+            schemaVersion: null,
+            valid: false,
+            failureCode: 'backup_secret_unavailable',
+          ),
+        );
+        continue;
+      }
+      try {
+        final parsed = await _readAndVerify(file, secret);
+        entries.add(
+          BackupHistoryEntry(
+            file: file,
+            kind: file.path == automaticFile.path
+                ? BackupKind.automatic
+                : BackupKind.manual,
+            bytes: parsed.bytes,
+            createdAtEpoch: parsed.createdAtEpoch,
+            schemaVersion: parsed.schemaVersion,
+            valid: true,
+          ),
+        );
+      } on Object catch (error) {
+        entries.add(
+          BackupHistoryEntry(
+            file: file,
+            kind: file.path == automaticFile.path
+                ? BackupKind.automatic
+                : BackupKind.manual,
+            bytes: await file.length(),
+            createdAtEpoch: null,
+            schemaVersion: null,
+            valid: false,
+            failureCode: _failureCode(error),
+          ),
+        );
+      }
+    }
+    entries.sort(
+      (left, right) =>
+          (right.createdAtEpoch ?? 0).compareTo(left.createdAtEpoch ?? 0),
+    );
+    return entries;
+  }
+
   Future<RestorePreview> previewAutomatic() async {
     final secret = await storage.read(_automaticSecretKey);
     if (secret == null) {

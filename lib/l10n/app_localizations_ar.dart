@@ -700,6 +700,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportsNetProfit => 'صافي الربح';
 
   @override
+  String get reportsPeriodMetricsTitle => 'مؤشرات الفترة';
+
+  @override
+  String get reportsOperationalTotalsTitle => 'إجماليات العمليات في الفترة';
+
+  @override
+  String get reportsCurrentBalancesTitle => 'الأرصدة الحالية وقيمة المخزون';
+
+  @override
   String get reportsPurchases => 'المشتريات';
 
   @override
@@ -804,8 +813,163 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsBackupTitle => 'النسخ الاحتياطي';
 
   @override
-  String get settingsBackupBody =>
-      'خدمة النسخ الاحتياطي تظهر هنا بعد تجهيز صلاحيات الجهاز.';
+  String get settingsBackupBody => 'إنشاء واستعادة نسخة مشفرة من بياناتك.';
+
+  @override
+  String get settingsBackupSchedule => 'نسخة تلقائية يومياً على أندرويد';
+
+  @override
+  String get settingsLockTitle => 'حماية التطبيق';
+
+  @override
+  String get settingsLockEnabled => 'قفل التطبيق مفعل';
+
+  @override
+  String get settingsLockDisabled => 'قفل التطبيق غير مفعل';
+
+  @override
+  String get settingsVersionTitle => 'إصدار التطبيق';
+
+  @override
+  String get lockSetupTitle => 'تفعيل قفل التطبيق';
+
+  @override
+  String get lockTitle => 'التطبيق مقفول';
+
+  @override
+  String get lockPinLabel => 'الرقم السري';
+
+  @override
+  String get lockConfirmPinLabel => 'تأكيد الرقم السري';
+
+  @override
+  String get lockTimeoutLabel => 'القفل بعد غيابك';
+
+  @override
+  String get lockMinutesLabel => 'دقيقة';
+
+  @override
+  String get lockUnlockAction => 'فتح التطبيق';
+
+  @override
+  String get lockSaveAction => 'حفظ الحماية';
+
+  @override
+  String get lockDisableAction => 'إلغاء القفل';
+
+  @override
+  String get lockPinInvalid => 'الرقم السري غير صحيح';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupSubtitle =>
+      'النسخة مشفرة وقابلة للاستعادة على جهاز آخر بكلمة الاسترداد.';
+
+  @override
+  String get backupCreateAction => 'إنشاء نسخة احتياطية';
+
+  @override
+  String get backupSetRecoverySecretTitle => 'تعيين كلمة استرداد النسخة';
+
+  @override
+  String get backupRecoverySecretTitle => 'كلمة استرداد النسخة';
+
+  @override
+  String get backupSaveSecretAction => 'حفظ كلمة الاسترداد';
+
+  @override
+  String get backupPreviewAction => 'فحص النسخة';
+
+  @override
+  String get backupSecretLabel => 'كلمة الاسترداد (12 حرفاً على الأقل)';
+
+  @override
+  String get backupSavedSuccess => 'تم حفظ النسخة في المكان الذي اخترته.';
+
+  @override
+  String get backupShareHint =>
+      'النسخة اتعملت داخل التطبيق. اختار مشاركة من جهاز أندرويد لحفظها خارج التطبيق.';
+
+  @override
+  String get backupShareAction => 'مشاركة آخر نسخة';
+
+  @override
+  String get backupSharedSuccess => 'تم فتح خيارات المشاركة.';
+
+  @override
+  String get backupAndroidOnly =>
+      'اختيار الملفات متاح على جهاز أندرويد فقط حالياً.';
+
+  @override
+  String get backupHistoryTitle => 'سجل النسخ';
+
+  @override
+  String get backupHistoryEmpty => 'لسه مفيش نسخ احتياطية ناجحة.';
+
+  @override
+  String get backupAutomaticLabel => 'نسخة تلقائية';
+
+  @override
+  String get backupManualLabel => 'نسخة يدوية';
+
+  @override
+  String get backupInvalidLabel =>
+      'النسخة غير صالحة أو كلمة الاسترداد غير متاحة';
+
+  @override
+  String get backupSizeLabel => 'حجم النسخة';
+
+  @override
+  String get backupRecoveryNote =>
+      'احتفظ بكلمة الاسترداد خارج الهاتف. من غيرها لا يمكن فك تشفير النسخة على جهاز جديد.';
+
+  @override
+  String get restoreAction => 'استعادة نسخة احتياطية';
+
+  @override
+  String get restoreConfirmTitle => 'تأكيد استعادة البيانات';
+
+  @override
+  String get restoreConfirmBody =>
+      'سيتم فحص النسخة أولاً، مع الاحتفاظ بنسخة قابلة للاسترجاع من البيانات الحالية قبل الاستبدال.';
+
+  @override
+  String get restoreConfirmAction => 'استعادة الآن';
+
+  @override
+  String get restoreSuccess => 'تمت استعادة البيانات بعد فحص النسخة.';
+
+  @override
+  String get backupSecretTooShort =>
+      'كلمة الاسترداد لازم تكون 12 حرفاً على الأقل.';
+
+  @override
+  String get backupRecoverySecretRequired =>
+      'عيّن كلمة استرداد قبل إنشاء نسخة يدوية.';
+
+  @override
+  String get backupRecoverySecretAlreadyConfigured =>
+      'كلمة الاسترداد اتحددت قبل كده.';
+
+  @override
+  String get backupWrongSecret => 'كلمة الاسترداد غير صحيحة أو النسخة اتعدلت.';
+
+  @override
+  String get backupCorrupted => 'ملف النسخة ناقص أو تالف.';
+
+  @override
+  String get backupUnsupportedVersion => 'إصدار ملف النسخة أحدث من التطبيق.';
+
+  @override
+  String get backupNewerSchema => 'النسخة محتاجة إصدار أحدث من التطبيق.';
+
+  @override
+  String get restoreFailed => 'الاستعادة فشلت، وبياناتك الحالية لم تتغير.';
+
+  @override
+  String get lockThrottled => 'محاولات كثيرة. جرّب بعد 30 ثانية.';
 
   @override
   String get productsTitle => 'البضاعة والأصناف';

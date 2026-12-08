@@ -21,6 +21,7 @@ import '../../features/reports/reports_screen.dart';
 import '../../features/sales/sale_editor_screen.dart';
 import '../../features/quick_money/quick_money_editor.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/settings/backup_restore_screen.dart';
 import '../../features/showcase/component_showcase_screen.dart';
 import '../../features/showcase/database_proof_screen.dart';
 import '../../features/showcase/editor_preview_screen.dart';
@@ -53,7 +54,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           .asData
           ?.value
           .isActive;
-      if (isActive != true && location != '/activation') {
+      final recoveryRoute = location == '/settings' || location == '/backup';
+      if (isActive != true && location != '/activation' && !recoveryRoute) {
         return '/activation';
       }
       if (isActive == true && location == '/activation') {
@@ -172,6 +174,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         path: '/reports',
         builder: (context, state) => const ReportsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/backup',
+        builder: (context, state) => const BackupRestoreScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

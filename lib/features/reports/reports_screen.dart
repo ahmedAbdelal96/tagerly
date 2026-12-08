@@ -207,6 +207,11 @@ class _ReportBody extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.s8),
+        Text(
+          l10n.reportsPeriodMetricsTitle,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: AppSpacing.s4),
         Wrap(
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s8,
@@ -261,6 +266,10 @@ class _ReportBody extends StatelessWidget {
               ),
             ),
         const Divider(height: AppSpacing.s24),
+        Text(
+          l10n.reportsOperationalTotalsTitle,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         _ReportLine(
           label: l10n.reportsPurchases,
           value: data.operations.purchasesNet,
@@ -272,6 +281,11 @@ class _ReportBody extends StatelessWidget {
         _ReportLine(
           label: l10n.reportsCollections,
           value: data.dashboard.customerCollections,
+        ),
+        const Divider(height: AppSpacing.s24),
+        Text(
+          l10n.reportsCurrentBalancesTitle,
+          style: Theme.of(context).textTheme.titleSmall,
         ),
         _ReportLine(
           label: l10n.reportsCashOnHand,
@@ -395,8 +409,15 @@ DateTimeRange _dateRangeFor(ReportPeriod period) {
   );
 }
 
-String _periodLabel(AppLocalizations l10n, ReportPeriod period) =>
-    '${l10n.reportsTitle}: ${period.startBusinessDate} - ${_dateValue(_dateToDateTime(period.endBusinessDateExclusive).subtract(const Duration(days: 1)))}';
+String _periodLabel(AppLocalizations l10n, ReportPeriod period) {
+  final end = _dateToDateTime(period.endBusinessDateExclusive)
+      .subtract(const Duration(days: 1));
+  return '${l10n.reportsTitle}: ${_formatReportDate(_dateToDateTime(period.startBusinessDate))} - ${_formatReportDate(end)}';
+}
+
+String _formatReportDate(DateTime value) => ArabicNumbers.bidiIsolate(
+  '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year}',
+);
 
 DateTime _dateToDateTime(int value) {
   final raw = value.toString().padLeft(8, '0');

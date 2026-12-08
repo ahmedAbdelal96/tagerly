@@ -12,8 +12,10 @@ import '../../data/database/production_database_bootstrap.dart';
 import '../../data/database/proof_database.dart';
 import '../../services/security/android_secure_storage.dart';
 import '../../services/security/activation_service.dart';
+import '../../services/security/app_lock_service.dart';
 import '../../services/security/licensed_database_session.dart';
 import '../../services/security/security_contracts.dart';
+import '../../services/backup/encrypted_backup_service.dart';
 
 /// Whether development-only inspection routes are enabled.
 final devRoutesEnabledProvider = Provider<bool>((ref) => kDebugMode);
@@ -38,6 +40,14 @@ final activationServiceProvider = Provider<ActivationService>((ref) {
   );
 });
 
+final appLockServiceProvider = Provider<AppLockService>((ref) {
+  return AppLockService(storage: ref.read(secureStorageProvider));
+});
+
+final appLockStatusProvider = FutureProvider<AppLockStatus>((ref) {
+  return ref.read(appLockServiceProvider).status();
+});
+
 /// Opens the durable encrypted production database. The existing proof
 /// database below remains an isolated development diagnostic database.
 final productionDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
@@ -60,6 +70,18 @@ final licensedDatabaseSessionProvider = FutureProvider<LicensedDatabaseSession>(
     );
   },
 );
+
+final backupServiceProvider = FutureProvider<EncryptedBackupService>((
+  ref,
+) async {
+  final supportDir = await getApplicationSupportDirectory();
+  final database = await ref.watch(productionDatabaseProvider.future);
+  return EncryptedBackupService(
+    database: database,
+    storage: ref.read(secureStorageProvider),
+    privateDirectory: Directory(p.join(supportDir.path, 'backups')),
+  );
+});
 
 /// Single managed [ProofDatabase] lifetime for the Phase 1 database proof.
 ///

@@ -62,3 +62,23 @@ final class RecoverySecretStatus {
 
   final bool configured;
 }
+
+final class BackupHistoryEntry {
+  const BackupHistoryEntry({
+    required this.file,
+    required this.kind,
+    required this.bytes,
+    required this.createdAtEpoch,
+    required this.schemaVersion,
+    required this.valid,
+    this.failureCode,
+  });
+
+  final File file;
+  final BackupKind kind;
+  final int bytes;
+  final int? createdAtEpoch;
+  final int? schemaVersion;
+  final bool valid;
+  final String? failureCode;
+}
