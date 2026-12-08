@@ -1681,6 +1681,36 @@ abstract class AppLocalizations {
   /// **'إصدار التطبيق'**
   String get settingsVersionTitle;
 
+  /// No description provided for @diagnosticsShareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة تقرير الأعطال'**
+  String get diagnosticsShareAction;
+
+  /// No description provided for @diagnosticsShareHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال ملف تشخيصي للدعم الفني'**
+  String get diagnosticsShareHint;
+
+  /// No description provided for @diagnosticsSharedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم فتح خيارات مشاركة التقرير.'**
+  String get diagnosticsSharedSuccess;
+
+  /// No description provided for @diagnosticsAndroidOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة التقرير متاحة من جهاز أندرويد فقط حالياً.'**
+  String get diagnosticsAndroidOnly;
+
+  /// No description provided for @diagnosticsExportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تجهيز تقرير الأعطال. حاول مرة أخرى.'**
+  String get diagnosticsExportFailed;
+
   /// No description provided for @lockSetupTitle.
   ///
   /// In ar, this message translates to:

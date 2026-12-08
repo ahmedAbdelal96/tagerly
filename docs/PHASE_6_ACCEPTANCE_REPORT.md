@@ -379,3 +379,69 @@ resolve the trusted certificate chain, the owner to authorize/provide an
 isolated test signing identity, and a physical Android device (including a
 low-end acceptance target). No APK was published, no production credentials
 were generated, and no application data was removed or reset.
+
+## Production diagnostic logging system
+
+**Review date:** 2026-12-09 (Africa/Cairo)
+**Baseline:** `9393b7a`
+**Scope:** Backend & Release implementation with one narrow Settings export
+action; no accounting rule or database schema change.
+
+### Architecture and privacy contract
+
+- Added one `DiagnosticLogService` under `lib/services/diagnostics`. It is
+  independent of Drift, can be created before database initialization, uses
+  asynchronous bounded buffering and treats all filesystem failures as dropped
+  diagnostics.
+- Events are JSON Lines with local ISO-8601 offset time, UTC time, severity,
+  event code, module, opaque correlation/session IDs, app/build/schema metadata,
+  safe result/error fields, duration and sanitized exception details.
+- Metadata is an explicit allowlist. Customer/party names, phones, addresses,
+  invoice/product text, money, balances, keys, credentials, tokens, SQL and
+  raw records are not logged. Logs are not the accounting audit trail.
+- Logs live under the private application-support `diagnostics` directory,
+  separate from the database and backup directories. Segments rotate at
+  512 KB, total diagnostic storage is bounded at 10 MB, history is retained up
+  to 14 days, events are capped at 8 KB and the in-memory queue at 128 events.
+  Partial final lines are ignored during export; export files are separately
+  bounded and cleaned.
+- A shared OS lock protects append/rotation across independent logger owners.
+  No automatic remote transmission is implemented.
+
+### Instrumented boundaries
+
+Startup/lifecycle, global Flutter/Dart errors, database discovery/key/schema/
+health/migration/recovery/integrity, activation, licensed reads/writes,
+purchase/sale/collection/payment/return/reconciliation/expense/product/party
+operation codes, backup worker scheduling/execution, backup snapshot stages,
+manual/automatic backup, restore and platform export failures are covered at
+their existing boundaries. No widget rebuild, keystroke, scroll or raw SQL
+logging was added.
+
+### Support export
+
+Settings now contains the localized action **`مشاركة تقرير الأعطال`** with
+supporting text **`إرسال ملف تشخيصي للدعم الفني`**. It flushes the retained
+JSONL history, creates one sanitized `.log` file and uses the existing Android
+FileProvider/share sheet. The platform path is restricted to
+`files/diagnostics/exports`; cancellation and non-Android execution do not
+change business state. WhatsApp is handled only through the Android chooser.
+
+### Verification
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Structured serialization, timestamps, UTC/local time and correlation IDs | **PASS** | Focused diagnostic service tests. |
+| Persistence/reopen, incomplete-line handling and sanitized export | **PASS** | Focused diagnostic service tests. |
+| Queue/event/segment/age/size bounds | **PASS** | Focused tests cover queue 128-policy behavior, 8 KB event cap, rotation, 14-day age and 10 MB policy. |
+| Concurrent logging and storage-write failure isolation | **PASS** | Two independent logger instances serialize; invalid directory does not throw to the caller. |
+| Startup/migration failure and backup/restore logging | **PASS on Windows host** | Lifecycle failure logging plus Phase 3.9 manual backup/restore event assertions. |
+| Logging latency | **PASS on Windows host** | 100-event boundary measurement: p50 **35 µs**, p95 **105 µs**, max **357 µs**; disabled p50 **0 µs**. This measures enqueue overhead, not Android disk performance. |
+| Full sequential Flutter suite | **PASS on Windows host** | `flutter test --reporter expanded`: **114 tests passed**. The run also measured diagnostic enqueue overhead at p50 **53 µs**, p95 **196 µs**, max **328 µs**, disabled p50 **0 µs**. |
+| Changed Dart formatting and diff integrity | **PASS** | Changed Dart files were formatted and the targeted no-change format check passed; `git diff --check` passed. |
+| Flutter static analysis | **PASS with existing infos** | `flutter analyze --no-pub` reported **66 informational deprecation findings**, no errors or warnings; no new diagnostics-specific analyzer issue was introduced. |
+| Full Android share sheet, closed-app worker and native crash capture | **NOT TESTED/BLOCKED** | Existing Android TLS/device blocker remains; abrupt process/power/native crash capture is not claimed. |
+
+The permanent engineering rules now require meaningful diagnostic events for
+future business operations, migrations, background tasks and critical error
+paths while keeping logging failures outside accounting outcomes.

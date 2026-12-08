@@ -125,32 +125,39 @@ class QuickMoneyEditorController extends StateNotifier<QuickMoneyEditorState> {
       final date = now.year * 10000 + now.month * 100 + now.day;
       final epoch = now.millisecondsSinceEpoch;
       final session = await ref.read(licensedDatabaseSessionProvider.future);
-      final documentId = await session.write((db) async {
-        if (state.kind == QuickMoneyKind.customerCollection) {
-          final result = await SalePostingRepository(db).postCustomerCollection(
-            CustomerCollectionCommand(
-              operationId: operationId,
-              customerId: party.id,
-              amount: amount,
-              businessDate: date,
-              effectiveAtEpoch: epoch,
-              postedAtEpoch: epoch,
-            ),
-          );
+      final documentId = await session.write(
+        (db) async {
+          if (state.kind == QuickMoneyKind.customerCollection) {
+            final result = await SalePostingRepository(db)
+                .postCustomerCollection(
+                  CustomerCollectionCommand(
+                    operationId: operationId,
+                    customerId: party.id,
+                    amount: amount,
+                    businessDate: date,
+                    effectiveAtEpoch: epoch,
+                    postedAtEpoch: epoch,
+                  ),
+                );
+            return result.documentId;
+          }
+          final result = await PurchasePostingRepository(db)
+              .postSupplierPayment(
+                SupplierPaymentCommand(
+                  operationId: operationId,
+                  supplierId: party.id,
+                  amount: amount,
+                  businessDate: date,
+                  effectiveAtEpoch: epoch,
+                  postedAtEpoch: epoch,
+                ),
+              );
           return result.documentId;
-        }
-        final result = await PurchasePostingRepository(db).postSupplierPayment(
-          SupplierPaymentCommand(
-            operationId: operationId,
-            supplierId: party.id,
-            amount: amount,
-            businessDate: date,
-            effectiveAtEpoch: epoch,
-            postedAtEpoch: epoch,
-          ),
-        );
-        return result.documentId;
-      });
+        },
+        operationCode: state.kind == QuickMoneyKind.customerCollection
+            ? 'customer.collection.post'
+            : 'supplier.payment.post',
+      );
       ref.invalidate(dashboardReportProvider);
       ref.invalidate(recentDashboardDocumentsProvider);
       state = state.copyWith(isSubmitting: false);

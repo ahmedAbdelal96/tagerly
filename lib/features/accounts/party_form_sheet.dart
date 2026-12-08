@@ -92,6 +92,7 @@ class _PartyFormSheetState extends ConsumerState<_PartyFormSheet> {
                 address: _address.text,
                 nowEpoch: now,
               ),
+              operationCode: 'party.create',
             )
           : party.party.id;
       if (party != null) {
@@ -102,6 +103,7 @@ class _PartyFormSheetState extends ConsumerState<_PartyFormSheet> {
             phone: _phone.text,
             address: _address.text,
           ),
+          operationCode: 'party.update',
         );
       }
       if (!mounted) return;

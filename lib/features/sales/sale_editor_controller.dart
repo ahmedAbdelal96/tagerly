@@ -357,6 +357,7 @@ class SaleEditorController extends Notifier<SaleEditorState> {
       final session = await ref.read(licensedDatabaseSessionProvider.future);
       final result = await session.write(
         (db) => SalePostingRepository(db).postSale(command),
+        operationCode: 'sale.post',
       );
       ref.invalidate(dashboardReportProvider);
       state = state.copyWith(isSubmitting: false, clearOperationId: true);

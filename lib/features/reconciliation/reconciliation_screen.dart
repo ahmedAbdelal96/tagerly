@@ -109,6 +109,7 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
             postedAtEpoch: now.millisecondsSinceEpoch,
           ),
         ),
+        operationCode: 'stock.reconciliation.save',
       );
       if (!mounted) return;
       setState(() => _stockResult = result);
@@ -140,6 +141,7 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
             postedAtEpoch: now.millisecondsSinceEpoch,
           ),
         ),
+        operationCode: 'stock.reconciliation.confirm',
       );
       if (!mounted) return;
       setState(() => _stockResult = confirmed);
@@ -176,6 +178,7 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
             postedAtEpoch: now.millisecondsSinceEpoch,
           ),
         ),
+        operationCode: 'cash.reconciliation.save',
       );
       if (!mounted) return;
       setState(() => _cashResult = result);
@@ -207,6 +210,7 @@ class _ReconciliationScreenState extends ConsumerState<ReconciliationScreen> {
             postedAtEpoch: now.millisecondsSinceEpoch,
           ),
         ),
+        operationCode: 'cash.reconciliation.confirm',
       );
       if (!mounted) return;
       setState(() => _cashResult = confirmed);

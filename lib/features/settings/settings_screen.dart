@@ -6,6 +6,7 @@ import '../../features/activation/activation_providers.dart';
 import '../../app/bootstrap/app_providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../design_system/tokens/app_spacing.dart';
+import '../../services/backup/android_backup_platform.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -54,6 +55,13 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_left),
             onTap: () => context.push('/backup'),
           ),
+          ListTile(
+            leading: const Icon(Icons.bug_report_outlined),
+            title: Text(l10n.diagnosticsShareAction),
+            subtitle: Text(l10n.diagnosticsShareHint),
+            trailing: const Icon(Icons.share_outlined),
+            onTap: () => _shareDiagnostics(context, ref),
+          ),
           Consumer(
             builder: (context, ref, _) {
               final lock = ref.watch(appLockStatusProvider);
@@ -78,6 +86,26 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _shareDiagnostics(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    final log = await ref.read(diagnosticLogServiceProvider).export();
+    final shared = await AndroidBackupPlatform().shareDiagnostics(log);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          shared ? l10n.diagnosticsSharedSuccess : l10n.diagnosticsAndroidOnly,
+        ),
+      ),
+    );
+  } on Object {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.diagnosticsExportFailed)));
   }
 }
 

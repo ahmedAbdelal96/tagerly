@@ -170,7 +170,7 @@ class ProductsListNotifier extends Notifier<ProductsListState> {
             purchasePriceMinor: defaultPurchasePrice?.minorUnits,
             purchasePriceUnitCode: baseUnitCode,
           );
-    });
+    }, operationCode: 'product.create');
 
     await loadInitial();
     return snapshot;
@@ -190,6 +190,7 @@ class ProductsListNotifier extends Notifier<ProductsListState> {
         name: name,
         defaultPurchasePriceMinor: defaultPurchasePrice?.minorUnits,
       ),
+      operationCode: 'product.update',
     );
     await loadInitial();
     return ProductPriceSnapshot(

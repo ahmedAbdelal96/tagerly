@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -16,9 +17,28 @@ import '../../services/security/app_lock_service.dart';
 import '../../services/security/licensed_database_session.dart';
 import '../../services/security/security_contracts.dart';
 import '../../services/backup/encrypted_backup_service.dart';
+import '../../services/diagnostics/diagnostic_log_service.dart';
 
 /// Whether development-only inspection routes are enabled.
 final devRoutesEnabledProvider = Provider<bool>((ref) => kDebugMode);
+
+/// One diagnostic service is composed at the application boundary and is
+/// available before the production database provider is evaluated.
+final diagnosticLogServiceProvider = Provider<DiagnosticLogService>((ref) {
+  final logger = DiagnosticLogService(debugEnabled: kDebugMode);
+
+  Future<void> initialize() async {
+    try {
+      await logger.initialize(await getApplicationSupportDirectory());
+    } on Object {
+      // Logging is best effort and cannot make provider composition fail.
+    }
+  }
+
+  unawaited(initialize());
+  ref.onDispose(logger.dispose);
+  return logger;
+});
 
 /// The only production secret boundary. The UI never receives keys.
 final secureStorageProvider = Provider<SecureStorage>(
@@ -37,6 +57,7 @@ final activationServiceProvider = Provider<ActivationService>((ref) {
   return ActivationService(
     storage: ref.read(secureStorageProvider),
     verifier: ref.read(licenseVerifierProvider),
+    diagnostics: ref.read(diagnosticLogServiceProvider),
   );
 });
 
@@ -53,8 +74,10 @@ final appLockStatusProvider = FutureProvider<AppLockStatus>((ref) {
 final productionDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
   final supportDir = await getApplicationSupportDirectory();
   final dbFile = File(p.join(supportDir.path, 'tagerly.db'));
-  final db = await ProductionDatabaseBootstrap(ref.read(secureStorageProvider))
-      .open(dbFile);
+  final db = await ProductionDatabaseBootstrap(
+    ref.read(secureStorageProvider),
+    diagnostics: ref.read(diagnosticLogServiceProvider),
+  ).open(dbFile);
   ref.onDispose(db.close);
   return db;
 });
@@ -80,6 +103,7 @@ final backupServiceProvider = FutureProvider<EncryptedBackupService>((
     database: database,
     storage: ref.read(secureStorageProvider),
     privateDirectory: Directory(p.join(supportDir.path, 'backups')),
+    diagnostics: ref.read(diagnosticLogServiceProvider),
   );
 });
 

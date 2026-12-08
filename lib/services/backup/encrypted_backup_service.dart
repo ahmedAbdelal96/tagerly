@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import '../../core/errors/app_error.dart';
 import '../../data/database/app_database.dart';
 import '../../data/database/database_lifecycle_lock.dart';
+import '../diagnostics/diagnostic_log_service.dart';
 import '../security/security_contracts.dart';
 import 'backup_contracts.dart';
 import 'backup_crypto.dart';
@@ -26,6 +27,7 @@ final class EncryptedBackupService {
     required this.privateDirectory,
     DateTime Function()? now,
     Random? random,
+    this.diagnostics,
   }) : _now = now ?? DateTime.now,
        _random = random ?? Random.secure();
 
@@ -40,6 +42,7 @@ final class EncryptedBackupService {
   final Directory privateDirectory;
   final DateTime Function() _now;
   final Random _random;
+  final DiagnosticLogService? diagnostics;
   Future<void> _serial = Future<void>.value();
   bool _maintenanceLockHeld = false;
 
@@ -119,58 +122,74 @@ final class EncryptedBackupService {
     });
   }
 
-  Future<BackupResult> createAutomatic() async => _withLock(() async {
-    final secret = await _automaticSecret();
-    await _ensureDirectory(privateDirectory);
-    if (await automaticFile.exists()) {
-      final existing = await _readAndVerify(automaticFile, secret);
-      if (existing.localDate == _localDate(_now())) {
-        return BackupResult(
-          file: automaticFile,
-          kind: BackupKind.automatic,
-          createdAtEpoch: existing.createdAtEpoch,
-          schemaVersion: existing.schemaVersion,
-          bytes: existing.bytes,
-        );
+  Future<BackupResult> createAutomatic() {
+    Future<BackupResult> action() async {
+      final secret = await _automaticSecret();
+      await _ensureDirectory(privateDirectory);
+      if (await automaticFile.exists()) {
+        final existing = await _readAndVerify(automaticFile, secret);
+        if (existing.localDate == _localDate(_now())) {
+          return BackupResult(
+            file: automaticFile,
+            kind: BackupKind.automatic,
+            createdAtEpoch: existing.createdAtEpoch,
+            schemaVersion: existing.schemaVersion,
+            bytes: existing.bytes,
+          );
+        }
       }
+      final result = await _create(
+        kind: BackupKind.automatic,
+        secret: secret,
+        output: automaticFile,
+      );
+      final validated = await _readAndVerify(result.file, secret);
+      if (!validated.valid) {
+        throw const DatabaseFailure('backup_validation_failed');
+      }
+      return result;
     }
-    final result = await _create(
-      kind: BackupKind.automatic,
-      secret: secret,
-      output: automaticFile,
-    );
-    final validated = await _readAndVerify(result.file, secret);
-    if (!validated.valid) {
-      throw const DatabaseFailure('backup_validation_failed');
-    }
-    return result;
-  });
 
-  Future<BackupResult> createManual() async => _withLock(() async {
-    final secret = await storage.read(_recoverySecretKey);
-    if (secret == null) {
-      throw const ValidationFailure('recovery_secret_required');
+    return _runDiagnostic(
+      eventCode: 'backup.automatic',
+      action: action,
+      metadata: const <String, Object?>{'kind': 'automatic'},
+    );
+  }
+
+  Future<BackupResult> createManual() {
+    Future<BackupResult> action() async {
+      final secret = await storage.read(_recoverySecretKey);
+      if (secret == null) {
+        throw const ValidationFailure('recovery_secret_required');
+      }
+      final directory = Directory(
+        p.join(privateDirectory.path, 'manual_exports'),
+      );
+      await _ensureDirectory(directory);
+      await _cleanManualExports(directory);
+      final timestamp = _fileTimestamp(_now());
+      final output = File(
+        p.join(directory.path, 'tagerly_backup_$timestamp.tagerlybackup'),
+      );
+      final result = await _create(
+        kind: BackupKind.manual,
+        secret: secret,
+        output: output,
+      );
+      final validated = await _readAndVerify(result.file, secret);
+      if (!validated.valid) {
+        throw const DatabaseFailure('backup_validation_failed');
+      }
+      return result;
     }
-    final directory = Directory(
-      p.join(privateDirectory.path, 'manual_exports'),
+
+    return _runDiagnostic(
+      eventCode: 'backup.manual',
+      action: action,
+      metadata: const <String, Object?>{'kind': 'manual'},
     );
-    await _ensureDirectory(directory);
-    await _cleanManualExports(directory);
-    final timestamp = _fileTimestamp(_now());
-    final output = File(
-      p.join(directory.path, 'tagerly_backup_$timestamp.tagerlybackup'),
-    );
-    final result = await _create(
-      kind: BackupKind.manual,
-      secret: secret,
-      output: output,
-    );
-    final validated = await _readAndVerify(result.file, secret);
-    if (!validated.valid) {
-      throw const DatabaseFailure('backup_validation_failed');
-    }
-    return result;
-  });
+  }
 
   Future<BackupStatus> automaticStatus() async {
     try {
@@ -334,88 +353,129 @@ final class EncryptedBackupService {
     required bool confirmed,
     Future<void> Function()? closeCurrent,
     Future<void> Function()? reopen,
-  }) async => _withLock(() async {
-    if (!confirmed) {
-      return const RestoreResult(
-        replaced: false,
-        failureCode: 'confirmation_required',
-      );
-    }
-    final parsed = await _readAndVerify(backup, recoverySecret);
-    if (!parsed.valid) {
-      return const RestoreResult(
-        replaced: false,
-        failureCode: 'backup_invalid',
-      );
-    }
-    final staging = File('${destination.path}.restore-source.tmp');
-    final candidate = File('${destination.path}.restore-candidate.tmp');
-    final previous = File('${destination.path}.restore-previous.tmp');
-    final destinationWal = File('${destination.path}-wal');
-    final destinationShm = File('${destination.path}-shm');
-    final previousWal = File('${previous.path}-wal');
-    final previousShm = File('${previous.path}-shm');
-    try {
-      await _copyPayload(backup, parsed, staging);
-      await _copyEncryptedDatabase(
-        source: staging,
-        sourceKey: parsed.sqliteKey,
-        destination: candidate,
-        destinationKey: destinationKey,
-      );
-      await closeCurrent?.call();
-      try {
-        await _validateEncryptedDatabase(candidate, destinationKey);
-      } catch (error) {
-        await reopen?.call();
-        return RestoreResult(replaced: false, failureCode: _failureCode(error));
+  }) async => _runDiagnostic(
+    eventCode: 'backup.restore',
+    action: () => _withLock(() async {
+      if (!confirmed) {
+        return const RestoreResult(
+          replaced: false,
+          failureCode: 'confirmation_required',
+        );
       }
-
-      if (await previous.exists()) await previous.delete();
-      await _deleteIfExists(previousWal);
-      await _deleteIfExists(previousShm);
+      final parsed = await _readAndVerify(backup, recoverySecret);
+      if (!parsed.valid) {
+        return const RestoreResult(
+          replaced: false,
+          failureCode: 'backup_invalid',
+        );
+      }
+      final staging = File('${destination.path}.restore-source.tmp');
+      final candidate = File('${destination.path}.restore-candidate.tmp');
+      final previous = File('${destination.path}.restore-previous.tmp');
+      final destinationWal = File('${destination.path}-wal');
+      final destinationShm = File('${destination.path}-shm');
+      final previousWal = File('${previous.path}-wal');
+      final previousShm = File('${previous.path}-shm');
       try {
-        if (await destination.exists()) {
-          await _moveIfExists(destinationWal, previousWal);
-          await _moveIfExists(destinationShm, previousShm);
-          await destination.rename(previous.path);
+        await _copyPayload(backup, parsed, staging);
+        await _copyEncryptedDatabase(
+          source: staging,
+          sourceKey: parsed.sqliteKey,
+          destination: candidate,
+          destinationKey: destinationKey,
+        );
+        await closeCurrent?.call();
+        try {
+          await _validateEncryptedDatabase(candidate, destinationKey);
+        } catch (error) {
+          await reopen?.call();
+          return RestoreResult(
+            replaced: false,
+            failureCode: _failureCode(error),
+          );
         }
-        await candidate.rename(destination.path);
-      } catch (error) {
-        await _restorePrevious(
-          destination: destination,
-          previous: previous,
-          destinationWal: destinationWal,
-          destinationShm: destinationShm,
-          previousWal: previousWal,
-          previousShm: previousShm,
-        );
-        rethrow;
+
+        if (await previous.exists()) await previous.delete();
+        await _deleteIfExists(previousWal);
+        await _deleteIfExists(previousShm);
+        try {
+          if (await destination.exists()) {
+            await _moveIfExists(destinationWal, previousWal);
+            await _moveIfExists(destinationShm, previousShm);
+            await destination.rename(previous.path);
+          }
+          await candidate.rename(destination.path);
+        } catch (error) {
+          await _restorePrevious(
+            destination: destination,
+            previous: previous,
+            destinationWal: destinationWal,
+            destinationShm: destinationShm,
+            previousWal: previousWal,
+            previousShm: previousShm,
+          );
+          rethrow;
+        }
+        try {
+          await reopen?.call();
+        } catch (error) {
+          if (await destination.exists()) await destination.delete();
+          await _restorePrevious(
+            destination: destination,
+            previous: previous,
+            destinationWal: destinationWal,
+            destinationShm: destinationShm,
+            previousWal: previousWal,
+            previousShm: previousShm,
+          );
+          await reopen?.call();
+          return RestoreResult(
+            replaced: false,
+            failureCode: _failureCode(error),
+          );
+        }
+        if (await previous.exists()) await previous.delete();
+        await _deleteIfExists(previousWal);
+        await _deleteIfExists(previousShm);
+        return const RestoreResult(replaced: true);
+      } finally {
+        await _deleteIfExists(staging);
+        await _deleteIfExists(candidate);
       }
-      try {
-        await reopen?.call();
-      } catch (error) {
-        if (await destination.exists()) await destination.delete();
-        await _restorePrevious(
-          destination: destination,
-          previous: previous,
-          destinationWal: destinationWal,
-          destinationShm: destinationShm,
-          previousWal: previousWal,
-          previousShm: previousShm,
-        );
-        await reopen?.call();
-        return RestoreResult(replaced: false, failureCode: _failureCode(error));
-      }
-      if (await previous.exists()) await previous.delete();
-      await _deleteIfExists(previousWal);
-      await _deleteIfExists(previousShm);
-      return const RestoreResult(replaced: true);
-    } finally {
-      await _deleteIfExists(staging);
-      await _deleteIfExists(candidate);
-    }
-  });
+    }),
+    metadata: const <String, Object?>{'kind': 'restore'},
+  );
+
+  Future<T> _runDiagnostic<T>({
+    required String eventCode,
+    required Future<T> Function() action,
+    Map<String, Object?> metadata = const {},
+  }) {
+    final logger = diagnostics;
+    if (logger == null) return action();
+    return logger.runOperation(
+      module: 'backup',
+      eventCode: eventCode,
+      action: action,
+      metadata: metadata,
+    );
+  }
+
+  void _logStage(
+    String eventCode,
+    Stopwatch stopwatch, {
+    Map<String, Object?> metadata = const {},
+  }) {
+    diagnostics?.info(
+      module: 'backup',
+      eventCode: eventCode,
+      message: 'Backup stage completed',
+      metadata: <String, Object?>{
+        ...metadata,
+        'duration_ms': stopwatch.elapsedMilliseconds,
+      },
+    );
+  }
 
   Future<BackupResult> _create({
     required BackupKind kind,
@@ -431,7 +491,14 @@ final class EncryptedBackupService {
       throw const DatabaseFailure('database_file_missing');
     }
     final salt = List<int>.generate(16, (_) => _random.nextInt(256));
+    final keyDerivation = Stopwatch()..start();
     final keys = await deriveBackupKeys(recoverySecret: secret, salt: salt);
+    keyDerivation.stop();
+    _logStage(
+      'backup.key_derivation.completed',
+      keyDerivation,
+      metadata: <String, Object?>{'kind': kind.name},
+    );
     final sqliteKey = encodeBytes(keys.sqliteKey);
     final stagingDirectory = Directory(
       p.join(privateDirectory.path, 'staging'),
@@ -442,13 +509,27 @@ final class EncryptedBackupService {
     final snapshot = File(p.join(stagingDirectory.path, 'snapshot_$id.db'));
     final temporaryOutput = File('${output.path}.$id.tmp');
     try {
+      final snapshotTimer = Stopwatch()..start();
       await _copyEncryptedDatabase(
         source: source,
         sourceKey: sourceKey,
         destination: snapshot,
         destinationKey: sqliteKey,
       );
+      snapshotTimer.stop();
+      _logStage(
+        'backup.snapshot.completed',
+        snapshotTimer,
+        metadata: <String, Object?>{'kind': kind.name, 'stage': 'snapshot'},
+      );
+      final snapshotValidation = Stopwatch()..start();
       final health = await _readSnapshotHealth(snapshot, sqliteKey);
+      snapshotValidation.stop();
+      _logStage(
+        'backup.snapshot_validation.completed',
+        snapshotValidation,
+        metadata: <String, Object?>{'kind': kind.name},
+      );
       final createdAt = _now().millisecondsSinceEpoch;
       final manifest = <String, Object>{
         'app_build': '0.1.0+1',
@@ -463,13 +544,27 @@ final class EncryptedBackupService {
         'salt': encodeBytes(salt),
         'sqlite_cipher': health.cipher,
       };
+      final encryption = Stopwatch()..start();
       await _writeContainer(
         snapshot: snapshot,
         output: temporaryOutput,
         manifest: manifest,
         macKey: keys.macKey,
       );
+      encryption.stop();
+      _logStage(
+        'backup.container_write.completed',
+        encryption,
+        metadata: <String, Object?>{'kind': kind.name},
+      );
+      final validation = Stopwatch()..start();
       await _validateContainerFile(temporaryOutput, secret);
+      validation.stop();
+      _logStage(
+        'backup.container_validation.completed',
+        validation,
+        metadata: <String, Object?>{'kind': kind.name},
+      );
       await _publish(temporaryOutput, output, kind == BackupKind.automatic);
       return BackupResult(
         file: output,

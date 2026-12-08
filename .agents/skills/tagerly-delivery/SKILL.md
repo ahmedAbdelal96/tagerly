@@ -17,6 +17,10 @@ description: "Use when planning a Tagerly task, finishing a phase, reviewing a P
 - Never approve a commercial release without data-preservation and migration
   acceptance for every supported upgrade path, including encrypted fixtures,
   failure/retry recovery and update-over-existing-APK evidence.
+- Require meaningful diagnostic events for future business operations,
+  migrations, backup/restore workers and critical error paths. Verify the
+  allowlist/privacy boundary and ensure logging failures cannot change business
+  outcomes.
 
 ## Handoff format
 1. Role, scope and commit/branch (actual).

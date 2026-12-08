@@ -194,6 +194,7 @@ class _QuickAddSupplierSheetState
           phone: phone.isEmpty ? null : phone,
           nowEpoch: nowEpoch,
         ),
+        operationCode: 'supplier.create',
       );
       if (mounted) {
         Navigator.of(context).pop(

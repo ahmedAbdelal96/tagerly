@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 
 import '../../core/errors/app_error.dart';
+import '../diagnostics/diagnostic_log_service.dart';
 import 'security_contracts.dart';
 
 const _licenseStorageKey = 'activation.license.v1';
@@ -82,16 +83,28 @@ final class LicenseVerifier {
 
 /// Activation persistence and the single protected-operation boundary.
 final class ActivationService implements ProtectedOperationGate {
-  ActivationService({required this.storage, required this.verifier});
+  ActivationService({
+    required this.storage,
+    required this.verifier,
+    this.diagnostics,
+  });
 
   final SecureStorage storage;
   final LicenseVerifier verifier;
+  final DiagnosticLogService? diagnostics;
 
-  Future<ActivationRequest> request() async => ActivationRequest(
-    productId: verifier.expectedProductId,
-    installationId: await storage.installationId(),
-    requestVersion: 1,
-  );
+  Future<ActivationRequest> request() async {
+    diagnostics?.info(
+      module: 'activation',
+      eventCode: 'activation.request.created',
+      message: 'Activation request created',
+    );
+    return ActivationRequest(
+      productId: verifier.expectedProductId,
+      installationId: await storage.installationId(),
+      requestVersion: 1,
+    );
+  }
 
   Future<ActivationStatus> activate(String token) async {
     try {
@@ -100,13 +113,34 @@ final class ActivationService implements ProtectedOperationGate {
         installationId: await storage.installationId(),
       );
       await storage.write(_licenseStorageKey, token);
+      diagnostics?.info(
+        module: 'activation',
+        eventCode: 'activation.verified',
+        message: 'Activation verified and stored',
+        metadata: const <String, Object?>{'result': 'active'},
+      );
       return ActivationStatus(state: ActivationState.active, claims: claims);
     } on AppFailure catch (error) {
+      diagnostics?.warning(
+        module: 'activation',
+        eventCode: 'activation.rejected',
+        message: 'Activation rejected',
+        metadata: <String, Object?>{
+          'failure_code': error.code,
+          'result': 'rejected',
+        },
+      );
       return ActivationStatus(
         state: ActivationState.invalid,
         reason: error.code,
       );
     } on Object {
+      diagnostics?.error(
+        module: 'activation',
+        eventCode: 'activation.storage_failed',
+        message: 'Activation storage failed',
+        errorCode: 'activation_storage_unavailable',
+      );
       return const ActivationStatus(
         state: ActivationState.storageUnavailable,
         reason: 'activation_storage_unavailable',
@@ -124,13 +158,34 @@ final class ActivationService implements ProtectedOperationGate {
         token: token,
         installationId: await storage.installationId(),
       );
+      diagnostics?.info(
+        module: 'activation',
+        eventCode: 'activation.status.checked',
+        message: 'Activation status checked',
+        metadata: const <String, Object?>{'result': 'active'},
+      );
       return ActivationStatus(state: ActivationState.active, claims: claims);
     } on AppFailure catch (error) {
+      diagnostics?.warning(
+        module: 'activation',
+        eventCode: 'activation.status.invalid',
+        message: 'Stored activation is invalid',
+        metadata: <String, Object?>{
+          'failure_code': error.code,
+          'result': 'rejected',
+        },
+      );
       return ActivationStatus(
         state: ActivationState.invalid,
         reason: error.code,
       );
     } on Object {
+      diagnostics?.error(
+        module: 'activation',
+        eventCode: 'activation.status_storage_failed',
+        message: 'Activation status storage failed',
+        errorCode: 'activation_storage_unavailable',
+      );
       return const ActivationStatus(
         state: ActivationState.storageUnavailable,
         reason: 'activation_storage_unavailable',

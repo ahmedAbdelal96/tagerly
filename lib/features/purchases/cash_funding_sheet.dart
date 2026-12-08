@@ -76,6 +76,7 @@ class _CashFundingSheetState extends ConsumerState<_CashFundingSheet> {
             postedAtEpoch: nowEpoch,
           ),
         ),
+        operationCode: 'cash.funding.post',
       );
       ref.invalidate(dashboardReportProvider);
       if (mounted) {

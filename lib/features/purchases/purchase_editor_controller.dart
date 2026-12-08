@@ -396,7 +396,7 @@ class PurchaseEditorController extends Notifier<PurchaseEditorState> {
           );
         }
         return PurchasePostingRepository(db).postPurchase(command);
-      });
+      }, operationCode: 'purchase.post');
 
       ref.invalidate(dashboardReportProvider);
       ref.invalidate(productsListProvider);

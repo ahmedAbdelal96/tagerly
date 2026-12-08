@@ -226,53 +226,58 @@ class ReturnEditorController extends Notifier<ReturnEditorState> {
       final date = now.year * 10000 + now.month * 100 + now.day;
       final epoch = now.millisecondsSinceEpoch;
       final session = await ref.read(licensedDatabaseSessionProvider.future);
-      final result = await session.write((db) {
-        final repository = ReturnPostingRepository(db);
-        if (state.kind == ReturnKind.supplier) {
-          return repository.postPurchaseReturn(
-            PurchaseReturnCommand(
+      final result = await session.write(
+        (db) {
+          final repository = ReturnPostingRepository(db);
+          if (state.kind == ReturnKind.supplier) {
+            return repository.postPurchaseReturn(
+              PurchaseReturnCommand(
+                operationId: operationId,
+                supplierId: source.document.partyId!,
+                lines: [
+                  for (final line in selected)
+                    PurchaseReturnLineInput(
+                      returnLineId: _nextId('return-line'),
+                      sourcePurchaseLineId: line.sourceLineId,
+                      quantity: state.quantities[line.sourceLineId]!,
+                      unitCode: line.unitCode,
+                    ),
+                ],
+                settlement: state.cashRefund
+                    ? SupplierReturnSettlement.cashRefund
+                    : SupplierReturnSettlement.supplierCredit,
+                businessDate: date,
+                effectiveAtEpoch: epoch,
+                postedAtEpoch: epoch,
+              ),
+            );
+          }
+          return repository.postCustomerReturn(
+            CustomerReturnCommand(
               operationId: operationId,
-              supplierId: source.document.partyId!,
+              customerId: source.document.partyId,
               lines: [
                 for (final line in selected)
-                  PurchaseReturnLineInput(
+                  SaleReturnLineInput(
                     returnLineId: _nextId('return-line'),
-                    sourcePurchaseLineId: line.sourceLineId,
+                    sourceSaleLineId: line.sourceLineId,
                     quantity: state.quantities[line.sourceLineId]!,
                     unitCode: line.unitCode,
                   ),
               ],
               settlement: state.cashRefund
-                  ? SupplierReturnSettlement.cashRefund
-                  : SupplierReturnSettlement.supplierCredit,
+                  ? CustomerReturnSettlement.cashRefund
+                  : CustomerReturnSettlement.accountCredit,
               businessDate: date,
               effectiveAtEpoch: epoch,
               postedAtEpoch: epoch,
             ),
           );
-        }
-        return repository.postCustomerReturn(
-          CustomerReturnCommand(
-            operationId: operationId,
-            customerId: source.document.partyId,
-            lines: [
-              for (final line in selected)
-                SaleReturnLineInput(
-                  returnLineId: _nextId('return-line'),
-                  sourceSaleLineId: line.sourceLineId,
-                  quantity: state.quantities[line.sourceLineId]!,
-                  unitCode: line.unitCode,
-                ),
-            ],
-            settlement: state.cashRefund
-                ? CustomerReturnSettlement.cashRefund
-                : CustomerReturnSettlement.accountCredit,
-            businessDate: date,
-            effectiveAtEpoch: epoch,
-            postedAtEpoch: epoch,
-          ),
-        );
-      });
+        },
+        operationCode: state.kind == ReturnKind.supplier
+            ? 'supplier.return.post'
+            : 'customer.return.post',
+      );
       state = state.copyWith(isSubmitting: false, clearOperationId: true);
       return result;
     } catch (error) {

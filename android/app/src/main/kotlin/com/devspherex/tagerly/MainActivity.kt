@@ -46,6 +46,21 @@ class MainActivity : FlutterActivity() {
                             startActivity(Intent.createChooser(send, null))
                             result.success(true)
                         }
+                        "shareDiagnostics" -> {
+                            val file = allowedDiagnosticFile(call.argument<String>("path"))
+                            val uri: Uri = FileProvider.getUriForFile(
+                                this,
+                                "$packageName.backup.provider",
+                                file,
+                            )
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "application/json"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(send, null))
+                            result.success(true)
+                        }
                         "scheduleDailyAutomaticBackup" -> {
                             TagerlyBackupScheduler.schedule(this)
                             result.success(true)
@@ -121,6 +136,18 @@ class MainActivity : FlutterActivity() {
             !file.name.endsWith(".tagerlybackup") || !file.isFile
         ) {
             throw IllegalArgumentException("backup_path_not_allowed")
+        }
+        return file
+    }
+
+    private fun allowedDiagnosticFile(path: String?): File {
+        val raw = path ?: throw IllegalArgumentException("diagnostic_path_required")
+        val file = File(raw).canonicalFile
+        val allowed = File(filesDir, "diagnostics/exports").canonicalFile
+        if (!file.path.startsWith("${allowed.path}${File.separator}") ||
+            !file.name.endsWith(".log") || !file.isFile
+        ) {
+            throw IllegalArgumentException("diagnostic_path_not_allowed")
         }
         return file
     }

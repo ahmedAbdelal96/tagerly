@@ -79,6 +79,11 @@ These rules apply to all future work in this repository. This file is persistent
 - No commercial release is allowed until data-preservation and migration
   acceptance passes for every supported upgrade path, including encrypted
   fixtures, failure/retry recovery and update-over-existing-APK evidence.
+- Meaningful business operations, database lifecycle transitions, migrations,
+  backup/restore workers and critical error paths must use the centralized
+  privacy-safe diagnostic logger. Do not log secrets, customer data, financial
+  values or raw database contents, and never make accounting behavior depend on
+  diagnostic storage.
 
 ## Review checklist
 

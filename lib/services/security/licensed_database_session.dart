@@ -10,13 +10,31 @@ final class LicensedDatabaseSession {
   final AppDatabase database;
   final ProtectedOperationGate gate;
 
-  Future<T> read<T>(Future<T> Function(AppDatabase database) action) async {
-    await gate.requireActive();
-    return action(database);
+  Future<T> read<T>(
+    Future<T> Function(AppDatabase database) action, {
+    String operationCode = 'database.read',
+  }) async {
+    return database.runDiagnosticOperation(
+      module: 'licensed_session',
+      eventCode: operationCode,
+      action: () async {
+        await gate.requireActive();
+        return action(database);
+      },
+    );
   }
 
-  Future<T> write<T>(Future<T> Function(AppDatabase database) action) async {
-    await gate.requireActive();
-    return action(database);
+  Future<T> write<T>(
+    Future<T> Function(AppDatabase database) action, {
+    String operationCode = 'business.write',
+  }) async {
+    return database.runDiagnosticOperation(
+      module: 'licensed_session',
+      eventCode: operationCode,
+      action: () async {
+        await gate.requireActive();
+        return action(database);
+      },
+    );
   }
 }

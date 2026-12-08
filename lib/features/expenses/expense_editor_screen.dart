@@ -70,7 +70,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
           ),
         );
         return result.documentId;
-      });
+      }, operationCode: 'expense.post');
       ref.invalidate(dashboardReportProvider);
       ref.invalidate(recentDashboardDocumentsProvider);
       if (!mounted) return;

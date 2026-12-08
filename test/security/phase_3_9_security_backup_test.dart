@@ -9,6 +9,7 @@ import 'package:tagerly/core/errors/app_error.dart';
 import 'package:tagerly/data/database/app_database.dart';
 import 'package:tagerly/data/database/production_database_bootstrap.dart';
 import 'package:tagerly/services/backup/encrypted_backup_service.dart';
+import 'package:tagerly/services/diagnostics/diagnostic_log_service.dart';
 import 'package:tagerly/services/security/activation_service.dart';
 import 'package:tagerly/services/security/licensed_database_session.dart';
 import 'package:tagerly/services/security/security_contracts.dart';
@@ -75,14 +76,22 @@ void main() {
       addTearDown(source.close);
 
       final storage = MemorySecureStorage(installationId: 'backup-install-a');
+      final diagnostics = DiagnosticLogService(
+        directory: Directory(p.join(root.path, 'diagnostics')),
+      );
+      await diagnostics.initialize(Directory(p.join(root.path, 'diagnostics')));
       final service = EncryptedBackupService(
         database: source,
         storage: storage,
         privateDirectory: Directory(p.join(root.path, 'backups')),
         now: () => DateTime(2026, 12, 7, 2, 5),
+        diagnostics: diagnostics,
       );
       await service.configureRecoverySecret('recovery-secret-123');
       final manual = await service.createManual();
+      await diagnostics.flush();
+      final diagnosticText = await _diagnosticText(diagnostics);
+      expect(diagnosticText, contains('backup.manual.completed'));
       final header = await manual.file
           .openRead(0, 4)
           .fold<List<int>>(
@@ -117,9 +126,9 @@ void main() {
         isFalse,
       );
 
-    // A production owner closes the managed database before candidate
-    // migration/validation; the service then swaps only after validation.
-    await source.close();
+      // A production owner closes the managed database before candidate
+      // migration/validation; the service then swaps only after validation.
+      await source.close();
       final destination = File(p.join(root.path, 'destination.db'));
       final restored = await service.restore(
         backup: manual.file,
@@ -143,6 +152,11 @@ void main() {
           )
           .get();
       expect(rows, hasLength(1));
+      await diagnostics.flush();
+      expect(
+        await _diagnosticText(diagnostics),
+        contains('backup.restore.completed'),
+      );
     },
   );
 
@@ -223,6 +237,18 @@ void main() {
       );
     },
   );
+}
+
+Future<String> _diagnosticText(DiagnosticLogService diagnostics) async {
+  final directory = diagnostics.directory;
+  if (directory == null) return '';
+  final chunks = <String>[];
+  await for (final entity in directory.list()) {
+    if (entity is File && entity.path.endsWith('.jsonl')) {
+      chunks.add(await entity.readAsString());
+    }
+  }
+  return chunks.join('\n');
 }
 
 Future<String> _token({

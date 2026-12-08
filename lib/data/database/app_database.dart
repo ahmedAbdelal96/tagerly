@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../core/errors/app_error.dart';
+import '../../services/diagnostics/diagnostic_log_service.dart';
 import 'database_health.dart';
 
 part 'app_database.g.dart';
@@ -1159,6 +1160,7 @@ class AppDatabase extends _$AppDatabase {
     this.isEncrypted = false,
     this.backingFile,
     this.encryptionKey,
+    this.diagnostics,
   });
 
   factory AppDatabase.inMemory() => AppDatabase(
@@ -1177,6 +1179,7 @@ class AppDatabase extends _$AppDatabase {
     required File file,
     required String passphrase,
     bool runInBackground = true,
+    DiagnosticLogService? diagnostics,
   }) {
     if (passphrase.isEmpty) {
       throw const DatabaseFailure('empty_passphrase');
@@ -1204,6 +1207,7 @@ class AppDatabase extends _$AppDatabase {
       isEncrypted: true,
       backingFile: file,
       encryptionKey: passphrase,
+      diagnostics: diagnostics,
     );
   }
 
@@ -1246,6 +1250,25 @@ class AppDatabase extends _$AppDatabase {
   /// presentation contract. Backup code uses it only to open a consistent
   /// SQLite snapshot.
   final String? encryptionKey;
+  final DiagnosticLogService? diagnostics;
+
+  /// Runs a bounded diagnostic operation without making logging a dependency
+  /// of database correctness. Tests and isolated databases may omit logging.
+  Future<T> runDiagnosticOperation<T>({
+    required String module,
+    required String eventCode,
+    required Future<T> Function() action,
+    Map<String, Object?> metadata = const {},
+  }) {
+    final logger = diagnostics;
+    if (logger == null) return action();
+    return logger.runOperation(
+      module: module,
+      eventCode: eventCode,
+      action: action,
+      metadata: metadata,
+    );
+  }
 
   @override
   int get schemaVersion => currentSchemaVersion;

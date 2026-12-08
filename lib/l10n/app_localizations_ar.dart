@@ -837,6 +837,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsVersionTitle => 'إصدار التطبيق';
 
   @override
+  String get diagnosticsShareAction => 'مشاركة تقرير الأعطال';
+
+  @override
+  String get diagnosticsShareHint => 'إرسال ملف تشخيصي للدعم الفني';
+
+  @override
+  String get diagnosticsSharedSuccess => 'تم فتح خيارات مشاركة التقرير.';
+
+  @override
+  String get diagnosticsAndroidOnly =>
+      'مشاركة التقرير متاحة من جهاز أندرويد فقط حالياً.';
+
+  @override
+  String get diagnosticsExportFailed =>
+      'تعذر تجهيز تقرير الأعطال. حاول مرة أخرى.';
+
+  @override
   String get lockSetupTitle => 'تفعيل قفل التطبيق';
 
   @override

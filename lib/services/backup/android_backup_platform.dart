@@ -34,6 +34,19 @@ final class AndroidBackupPlatform {
     }
   }
 
+  Future<bool> shareDiagnostics(File log) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>(
+            'shareDiagnostics',
+            <String, Object>{'path': log.path},
+          ) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   Future<bool> save(File backup) async {
     if (!Platform.isAndroid) return false;
     try {
