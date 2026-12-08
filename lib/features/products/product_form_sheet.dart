@@ -25,8 +25,23 @@ Future<ProductPriceSnapshot?> showCreateProductSheet(
   );
 }
 
+Future<ProductPriceSnapshot?> showEditProductSheet(
+  BuildContext context,
+  WidgetRef ref,
+  ProductPriceSnapshot product,
+) {
+  return showModalBottomSheet<ProductPriceSnapshot>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _CreateProductSheet(product: product),
+  );
+}
+
 class _CreateProductSheet extends ConsumerStatefulWidget {
-  const _CreateProductSheet();
+  const _CreateProductSheet({this.product});
+
+  final ProductPriceSnapshot? product;
 
   @override
   ConsumerState<_CreateProductSheet> createState() =>
@@ -47,8 +62,15 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
   @override
   void initState() {
     super.initState();
-    final suffix = DateTime.now().millisecondsSinceEpoch % 100000;
-    _codeController.text = 'P-$suffix';
+    final product = widget.product;
+    if (product == null) {
+      final suffix = DateTime.now().millisecondsSinceEpoch % 100000;
+      _codeController.text = 'P-$suffix';
+    } else {
+      _codeController.text = product.code;
+      _nameController.text = product.name;
+      _unitController.text = product.baseUnitCode;
+    }
   }
 
   @override
@@ -78,14 +100,20 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
 
     setState(() => _isSaving = true);
     try {
-      final created = await ref
-          .read(productsListProvider.notifier)
-          .createProduct(
-            code: code,
-            name: name,
-            baseUnitCode: unit,
-            defaultPurchasePrice: _purchasePrice,
-          );
+      final notifier = ref.read(productsListProvider.notifier);
+      final created = widget.product == null
+          ? await notifier.createProduct(
+              code: code,
+              name: name,
+              baseUnitCode: unit,
+              defaultPurchasePrice: _purchasePrice,
+            )
+          : await notifier.updateProduct(
+              product: widget.product!,
+              code: code,
+              name: name,
+              defaultPurchasePrice: _purchasePrice,
+            );
       if (mounted) {
         Navigator.of(context).pop(created);
       }
@@ -117,7 +145,9 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.productCreateTitle,
+              widget.product == null
+                  ? l10n.productCreateTitle
+                  : l10n.productEditTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.s16),
@@ -156,6 +186,9 @@ class _CreateProductSheetState extends ConsumerState<_CreateProductSheet> {
             MoneyInput(
               key: const ValueKey('product-purchase-price-input'),
               label: l10n.productPurchasePriceLabel,
+              initialValue: widget.product?.purchasePriceMinor == null
+                  ? null
+                  : Money(widget.product!.purchasePriceMinor!),
               enabled: !_isSaving,
               onChanged: (value) => _purchasePrice = value,
             ),

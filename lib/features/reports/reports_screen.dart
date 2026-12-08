@@ -273,6 +273,22 @@ class _ReportBody extends StatelessWidget {
           label: l10n.reportsCollections,
           value: data.dashboard.customerCollections,
         ),
+        _ReportLine(
+          label: l10n.reportsCashOnHand,
+          value: data.dashboard.cashOnHand,
+        ),
+        _ReportLine(
+          label: l10n.reportsCustomerDue,
+          value: data.dashboard.customerAmountsDue,
+        ),
+        _ReportLine(
+          label: l10n.reportsSupplierOwed,
+          value: data.dashboard.supplierAmountsOwed,
+        ),
+        _ReportLine(
+          label: l10n.reportsInventoryValue,
+          value: data.dashboard.inventoryValue,
+        ),
       ],
     );
   }

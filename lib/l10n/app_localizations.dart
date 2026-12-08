@@ -1129,6 +1129,78 @@ abstract class AppLocalizations {
   /// **'من غير رصيد'**
   String get accountsBalanceZero;
 
+  /// No description provided for @accountsAddCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل جديد'**
+  String get accountsAddCustomer;
+
+  /// No description provided for @accountsAddSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'مورد جديد'**
+  String get accountsAddSupplier;
+
+  /// No description provided for @accountsEditAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البيانات'**
+  String get accountsEditAction;
+
+  /// No description provided for @accountsPhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم التليفون (اختياري)'**
+  String get accountsPhoneLabel;
+
+  /// No description provided for @accountsAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان (اختياري)'**
+  String get accountsAddressLabel;
+
+  /// No description provided for @accountsCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود'**
+  String get accountsCodeLabel;
+
+  /// No description provided for @accountsSaveCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العميل'**
+  String get accountsSaveCustomer;
+
+  /// No description provided for @accountsSaveSupplier.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المورد'**
+  String get accountsSaveSupplier;
+
+  /// No description provided for @accountsEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات الحساب'**
+  String get accountsEditTitle;
+
+  /// No description provided for @accountsCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة حساب جديد'**
+  String get accountsCreateTitle;
+
+  /// No description provided for @accountsActiveLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب نشط'**
+  String get accountsActiveLabel;
+
+  /// No description provided for @accountsAddressMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير عنوان مسجل'**
+  String get accountsAddressMissing;
+
   /// No description provided for @accountsHistoryTitle.
   ///
   /// In ar, this message translates to:
@@ -1356,6 +1428,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرتجعات البيع'**
   String get reportsReturns;
+
+  /// No description provided for @reportsCashOnHand.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقدية الحالية'**
+  String get reportsCashOnHand;
+
+  /// No description provided for @reportsCustomerDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحق عند العملاء'**
+  String get reportsCustomerDue;
+
+  /// No description provided for @reportsSupplierOwed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحق للموردين'**
+  String get reportsSupplierOwed;
+
+  /// No description provided for @reportsInventoryValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المخزون'**
+  String get reportsInventoryValue;
 
   /// No description provided for @reportsProductsTitle.
   ///
@@ -1662,6 +1758,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المتاح:'**
   String get productStockPrefix;
+
+  /// No description provided for @productUnitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات'**
+  String get productUnitsTitle;
+
+  /// No description provided for @productBaseUnitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة الأساسية'**
+  String get productBaseUnitLabel;
+
+  /// No description provided for @productPricesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرائح الأسعار'**
+  String get productPricesTitle;
+
+  /// No description provided for @productMovementsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركات المخزون'**
+  String get productMovementsTitle;
+
+  /// No description provided for @productMovementsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حركات مخزون مسجلة'**
+  String get productMovementsEmpty;
 
   /// No description provided for @purchaseTitle.
   ///

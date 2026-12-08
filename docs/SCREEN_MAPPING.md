@@ -54,9 +54,9 @@ Reference screenshots are generated from the corresponding approved HTML export 
 | `01_splash/code.html` | Boot/onboarding precursor | App bootstrap | Platform launch resources only; no custom Flutter splash | Shell loading/recovery state | Reference only |
 | `02_activation/code.html` | S01 activation | Activation | `lib/features/activation/activation_screen.dart`, `/activation` | `AppTextField`, `PrimaryButton`, error/loading | Partial |
 | `03_home/code.html` | S03 home | Home dashboard | `lib/features/home/home_dashboard_screen.dart`, `/home` | `MoneyCard`, `QuickActionTile`, `StatusLabel`, recent document and latest cash-count read models | Connected visual-validated |
-| `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, paged list, empty/error, product form; edit and richer stock states missing | Partial |
+| `04_products/code.html` | S10 inventory, S17 product edit | Products | `products_screen.dart`, `product_form_sheet.dart`, `/inventory` | Search, bounded paging, create/edit, current stock, units, price tiers and recent movement detail | Connected compact state |
 | `05_customers/code.html` | S12/S18 parties | Accounts/customer list | `accounts_screen.dart`, `/accounts` | Party rows, balances, search, empty/error, detail navigation | Connected compact state |
-| `06_statement/code.html` | S13 statement | Party statement | `AccountDetailScreen`, `/accounts/:id` | Customer statement and supplier history bounded reads; date filtering remains follow-up | Connected compact state |
+| `06_statement/code.html` | S13 statement | Party statement | `AccountDetailScreen`, `/accounts/:id` | Customer statement and supplier history bounded reads, party details/edit and balance actions; date filtering remains follow-up | Connected compact state |
 | `07_new_sale/code.html` | S04 sale | Sale editor | `lib/features/sales/sale_editor_screen.dart`, `sale_editor_controller.dart`, `/sales/new` | Licensed price-list/product/customer reads, invoice lines, payment, discount and atomic `SalePostingCommand` | Connected visual-validated |
 | `08_purchase/code.html` | S05 purchase | Purchase editor | `purchase_editor_screen.dart`, controller, supplier/product sheets, `/purchases/new` | Shared editor components, supplier balance, latest-price lines, compact discount/payment group and atomic posting | Connected visual-validated |
 | `09_collection/code.html` | S06 collection | Collection editor | `quick_money_editor.dart`, `/collections/new` | Party picker, money input, resulting balance, licensed atomic save/error | Connected |
@@ -69,11 +69,11 @@ Reference screenshots are generated from the corresponding approved HTML export 
 | `16/code.html` | S20 item profit | Item profit detail | No implementation | Bounded item report rows, cost/sales/profit labels | Not started |
 | `17_settings/code.html` | S22 settings/S27 setup | Settings | `settings_screen.dart`, `/settings` | Activation status, reports/reconciliation navigation, honest backup capability note | Connected compact state |
 | `18/code.html` | S23 backup/S24 recovery | Backup/restore | No implementation | Backup status, preview, confirmation, failure/recovery states | Not started |
-| `19_transactions/code.html` | S11 operations | Transactions | `operations_screen.dart`, `/operations` | Bounded typed document history, filters, compact rows and purchase detail navigation | Connected compact state |
-| `20/code.html` | S14 detail/S26 correction | Document detail | `purchase_detail_screen.dart`, `/purchases/:id` | Read-only detail and source lines; generic document/correction actions missing | Purchase-only partial |
+| `19_transactions/code.html` | S11 operations | Transactions | `operations_screen.dart`, `/operations` | Bounded typed document history, filters, date grouping, compact rows and detail navigation | Connected compact state |
+| `20/code.html` | S14 detail/S26 correction | Document detail | `purchase_detail_screen.dart`, `operation_detail_screen.dart` | Purchase and sale line details plus truthful header details for collections, payments, expenses and returns; correction actions remain gated | Connected read-only |
 | `21/code.html` | S15/S21 count review | Count history/review | No implementation | Count history, stale/review/settlement states | Not started |
-| `22/code.html` | S12/S13 supplier account | Supplier account | No dedicated implementation | Supplier balance, statement rows, purchase/payment/return actions | Not started |
-| `23/code.html` | S25 quick add/states | Shared picker/feedback states | Dev showcase plus feature-local quick-add sheets | Generic add, loading, empty, error and validation states need standard contracts | Foundation only |
+| `22/code.html` | S12/S13 supplier account | Supplier account | `AccountDetailScreen`, `/accounts/:id` | Supplier balance, statement rows, edit and supplier-payment action; date filtering remains follow-up | Connected compact state |
+| `23/code.html` | S25 quick add/states | Shared picker/feedback states | `PagedPickerSheet`, customer/supplier pickers, `party_form_sheet.dart` | Customer and supplier quick-add, loading, empty, error and validation states | Connected compact state |
 
 ## Current purchase-screen audit
 
@@ -145,3 +145,10 @@ The purchase reference is `design/references/stitch/08_purchase.png`. The Flutte
 
 The captures use deterministic fixtures posted through the production repositories. The visual test explicitly loads the bundled Cairo weights and local Material icon font so golden output cannot silently replace glyphs with tofu squares.
 - The core-screen widget test loads the committed Cairo font assets before capture. The deterministic return capture intentionally stops before source selection because no posted source document is fabricated.
+
+## Phase 4 implementation and evidence
+
+- Master-data coverage now includes product create/edit/detail and party create/edit/detail on the licensed read/write repositories; no accounting formulas or posting rules were changed.
+- Operations keeps bounded search, pagination, date filtering and compact rows. Purchase details remain on the existing screen; sale details use the production sale read model; other operation types show truthful document header details.
+- Reports now expose the existing dashboard cash, customer due, supplier owed and inventory-value read models in addition to period totals. Settings continues to state backup capability honestly; backup/restore UX remains Phase 5.
+- Current full-viewport captures copied from the inspected Flutter renders are under `artifacts/visual_qa/phase-4/` with a timestamp manifest. They are evidence captures, not Android/device claims.

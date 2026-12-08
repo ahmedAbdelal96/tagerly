@@ -93,32 +93,39 @@ class ProductsScreen extends ConsumerWidget {
                         '${ArabicNumbers.formatMoney(Money(product.purchasePriceMinor!), currencyLabel: l10n.currencyEgp)} / ${product.purchasePriceUnitCode}';
               return Material(
                 color: theme.colorScheme.surface,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: AppSpacing.s12,
-                    vertical: AppSpacing.s8,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.inventory_2_outlined, size: 20),
-                      const SizedBox(width: AppSpacing.s8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              product.name,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            Text(
-                              '${ArabicNumbers.bidiIsolate(product.code)} • $priceText',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
+                child: InkWell(
+                  onTap: () => showProductDetailsSheet(context, ref, product),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: AppSpacing.s12,
+                      vertical: AppSpacing.s8,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.inventory_2_outlined, size: 20),
+                        const SizedBox(width: AppSpacing.s8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product.name,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              Text(
+                                '${ArabicNumbers.bidiIsolate(product.code)} • $priceText',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              Text(
+                                '${l10n.productStockPrefix} ${ArabicNumbers.formatQuantity(Quantity(product.availableQuantityMilli))} / ${product.baseUnitCode}',
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const Icon(Icons.chevron_left, size: 20),
-                    ],
+                        const Icon(Icons.chevron_left, size: 20),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -126,6 +133,162 @@ class ProductsScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+Future<void> showProductDetailsSheet(
+  BuildContext context,
+  WidgetRef ref,
+  ProductPriceSnapshot product,
+) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _ProductDetailsSheet(productId: product.productId),
+  );
+}
+
+class _ProductDetailsSheet extends ConsumerWidget {
+  const _ProductDetailsSheet({required this.productId});
+
+  final int productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final details = ref.watch(productDetailsProvider(productId));
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.gutter,
+          AppSpacing.s16,
+          AppSpacing.gutter,
+          AppSpacing.gutter,
+        ),
+        child: details.when(
+          loading: () => LoadingState(label: l10n.loadingStateLabel),
+          error: (error, _) => ErrorState(
+            title: l10n.errorBannerTitle,
+            body: AppFailureLocalizer.message(l10n, error),
+            onRetry: () => ref.invalidate(productDetailsProvider(productId)),
+            retryLabel: l10n.retryAction,
+          ),
+          data: (value) {
+            if (value == null) return Text(l10n.productsEmptyTitle);
+            final product = value.product;
+            final price = product.purchasePriceMinor == null
+                ? l10n.productNoPriceYet
+                : ArabicNumbers.formatMoney(
+                    Money(product.purchasePriceMinor!),
+                    currencyLabel: l10n.currencyEgp,
+                  );
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          product.name,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.productEditTitle,
+                        onPressed: () async {
+                          Navigator.of(context).pop();
+                          if (context.mounted) {
+                            await showEditProductSheet(context, ref, product);
+                          }
+                        },
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    '${ArabicNumbers.bidiIsolate(product.code)} • ${product.baseUnitCode}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  _ProductDetailValue(
+                    label: l10n.productStockPrefix,
+                    value:
+                        '${ArabicNumbers.formatQuantity(Quantity(product.availableQuantityMilli))} ${product.baseUnitCode}',
+                  ),
+                  _ProductDetailValue(
+                    label: l10n.productLatestPricePrefix,
+                    value: price,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    l10n.productUnitsTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  for (final unit in value.units)
+                    _ProductDetailValue(
+                      label: unit.unitCode,
+                      value: unit.isBase
+                          ? l10n.productBaseUnitLabel
+                          : '${unit.conversionNumerator}/${unit.conversionDenominator}',
+                    ),
+                  if (value.priceTiers.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.s12),
+                    Text(
+                      l10n.productPricesTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    for (final tier in value.priceTiers)
+                      _ProductDetailValue(
+                        label: '${tier.priceListName} • ${tier.unitCode}',
+                        value: ArabicNumbers.formatMoney(
+                          Money(tier.priceMinor),
+                          currencyLabel: l10n.currencyEgp,
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    l10n.productMovementsTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (value.movements.isEmpty)
+                    Text(l10n.productMovementsEmpty)
+                  else
+                    for (final movement in value.movements.take(10))
+                      _ProductDetailValue(
+                        label: movement.documentType,
+                        value:
+                            '${ArabicNumbers.formatQuantity(Quantity(movement.quantityDeltaMilli))} • ${ArabicNumbers.bidiIsolate(movement.externalId)}',
+                      ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductDetailValue extends StatelessWidget {
+  const _ProductDetailValue({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.s4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          Text(value, style: Theme.of(context).textTheme.titleSmall),
+        ],
+      ),
     );
   }
 }

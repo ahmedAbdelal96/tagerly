@@ -31,6 +31,25 @@ final class BackendReadRepository {
     );
   }
 
+  Future<PartyDetails?> fetchPartyDetails(int partyId) async {
+    final row = await (db.select(
+      db.catalogParties,
+    )..where((t) => t.id.equals(partyId))).getSingleOrNull();
+    if (row == null) return null;
+    return PartyDetails(
+      party: PartySummary(
+        id: row.id,
+        code: row.code,
+        name: row.name,
+        kind: row.kind,
+        phone: row.phone,
+        active: row.active,
+      ),
+      address: row.address,
+      balance: await fetchPartyBalance(partyId),
+    );
+  }
+
   Future<int> createProduct({
     required String code,
     required String name,
@@ -143,6 +162,37 @@ final class BackendReadRepository {
     if (changed == 0) throw const ValidationFailure('product_not_found');
   }
 
+  Future<void> updateProduct({
+    required int productId,
+    required String code,
+    required String name,
+    int? defaultPurchasePriceMinor,
+  }) async {
+    final displayCode = code.trim();
+    final displayName = name.trim();
+    final normalizedCode = SearchKey.normalize(displayCode);
+    final normalizedName = SearchKey.normalize(displayName);
+    if (normalizedCode.isEmpty || normalizedName.isEmpty) {
+      throw const ValidationFailure('product_identity_required');
+    }
+    if (defaultPurchasePriceMinor != null && defaultPurchasePriceMinor < 0) {
+      throw const ValidationFailure('purchase_price_negative');
+    }
+    final changed =
+        await (db.update(
+          db.catalogProducts,
+        )..where((t) => t.id.equals(productId))).write(
+          CatalogProductsCompanion(
+            code: Value(displayCode),
+            name: Value(displayName),
+            normalizedCode: Value(normalizedCode),
+            normalizedName: Value(normalizedName),
+            defaultPurchasePriceMinor: Value(defaultPurchasePriceMinor),
+          ),
+        );
+    if (changed == 0) throw const ValidationFailure('product_not_found');
+  }
+
   Future<int> createParty({
     required String code,
     required String name,
@@ -182,6 +232,31 @@ final class BackendReadRepository {
     final changed =
         await (db.update(db.catalogParties)..where((t) => t.id.equals(partyId)))
             .write(CatalogPartiesCompanion(active: Value(active)));
+    if (changed == 0) throw const ValidationFailure('party_not_found');
+  }
+
+  Future<void> updateParty({
+    required int partyId,
+    required String name,
+    String? phone,
+    String? address,
+  }) async {
+    final displayName = name.trim();
+    final normalizedName = SearchKey.normalize(displayName);
+    if (normalizedName.isEmpty) {
+      throw const ValidationFailure('party_identity_required');
+    }
+    final changed =
+        await (db.update(
+          db.catalogParties,
+        )..where((t) => t.id.equals(partyId))).write(
+          CatalogPartiesCompanion(
+            name: Value(displayName),
+            normalizedName: Value(normalizedName),
+            phone: Value(_optionalTrim(phone)),
+            address: Value(_optionalTrim(address)),
+          ),
+        );
     if (changed == 0) throw const ValidationFailure('party_not_found');
   }
 
@@ -327,14 +402,23 @@ final class BackendReadRepository {
              l.base_unit_price_denominator,
              l.actual_unit_price_minor, l.line_net_amount_minor,
              l.received_quantity_milli, l.business_date,
-             l.effective_at_epoch, l.posting_sequence
+             l.effective_at_epoch, l.posting_sequence,
+             COALESCE((SELECT sb.quantity_milli FROM stock_balances sb
+               JOIN catalog_stock_locations sl ON sl.id = sb.location_id
+               WHERE sb.product_id = p.id AND sl.active = 1 AND sl.is_default = 1
+               LIMIT 1), 0) AS available_quantity_milli
       FROM catalog_products p
       LEFT JOIN latest_product_purchase_prices l ON l.product_id = p.id
       WHERE p.id = ? AND p.active = 1
       LIMIT 1;
       ''',
           variables: [Variable.withInt(productId)],
-          readsFrom: {db.catalogProducts, db.latestProductPurchasePrices},
+          readsFrom: {
+            db.catalogProducts,
+            db.latestProductPurchasePrices,
+            db.stockBalances,
+            db.catalogStockLocations,
+          },
         )
         .get();
     if (rows.isEmpty) return null;
@@ -397,7 +481,11 @@ final class BackendReadRepository {
              l.base_unit_price_denominator,
              l.actual_unit_price_minor, l.line_net_amount_minor,
              l.received_quantity_milli, l.business_date,
-             l.effective_at_epoch, l.posting_sequence
+             l.effective_at_epoch, l.posting_sequence,
+             COALESCE((SELECT sb.quantity_milli FROM stock_balances sb
+               JOIN catalog_stock_locations sl ON sl.id = sb.location_id
+               WHERE sb.product_id = c.id AND sl.active = 1 AND sl.is_default = 1
+               LIMIT 1), 0) AS available_quantity_milli
       FROM candidates c
       LEFT JOIN latest_product_purchase_prices l ON l.product_id = c.id
       $cursorWhere
@@ -405,7 +493,12 @@ final class BackendReadRepository {
       LIMIT ?;
       ''',
           variables: variables,
-          readsFrom: {db.catalogProducts, db.latestProductPurchasePrices},
+          readsFrom: {
+            db.catalogProducts,
+            db.latestProductPurchasePrices,
+            db.stockBalances,
+            db.catalogStockLocations,
+          },
         )
         .get();
     final hasMore = rows.length > limit;
@@ -550,6 +643,86 @@ final class BackendReadRepository {
       quantityMilli: row.quantityMilli,
       carryingCostMinor: row.carryingCostMinor,
       sourceSequence: row.sourceSequence,
+    );
+  }
+
+  Future<ProductDetails?> fetchProductDetails(int productId) async {
+    final row = await (db.select(
+      db.catalogProducts,
+    )..where((t) => t.id.equals(productId))).getSingleOrNull();
+    if (row == null) return null;
+    final snapshot = await fetchProductPriceSnapshot(productId);
+    if (snapshot == null) return null;
+    final units =
+        await (db.select(db.productUnits)
+              ..where((t) => t.productId.equals(productId))
+              ..orderBy([(t) => OrderingTerm.asc(t.unitCode)]))
+            .get();
+    final tiers = await db
+        .customSelect(
+          '''
+      SELECT e.price_list_id, p.name, p.kind, e.unit_code,
+             e.price_minor, e.active
+      FROM price_list_entries e
+      JOIN price_lists p ON p.id = e.price_list_id
+      WHERE e.product_id = ?
+      ORDER BY p.name ASC, e.unit_code ASC;
+      ''',
+          variables: [Variable.withInt(productId)],
+          readsFrom: {db.priceListEntries, db.priceLists},
+        )
+        .get();
+    final movements = await db
+        .customSelect(
+          '''
+      SELECT d.document_type, d.external_id, d.business_date,
+             m.quantity_delta_milli, m.carrying_value_delta_minor
+      FROM inventory_movements m
+      JOIN financial_documents d ON d.id = m.document_id
+      WHERE m.product_id = ?
+      ORDER BY m.id DESC
+      LIMIT 20;
+      ''',
+          variables: [Variable.withInt(productId)],
+          readsFrom: {db.inventoryMovements, db.financialDocuments},
+        )
+        .get();
+    return ProductDetails(
+      product: snapshot,
+      active: row.active,
+      defaultPurchasePriceMinor: row.defaultPurchasePriceMinor,
+      units: [
+        for (final unit in units)
+          ProductUnitSummary(
+            unitCode: unit.unitCode,
+            conversionNumerator: unit.conversionNumerator,
+            conversionDenominator: unit.conversionDenominator,
+            isBase: unit.isBase,
+            active: unit.active,
+          ),
+      ],
+      priceTiers: [
+        for (final tier in tiers)
+          ProductPriceTierSummary(
+            priceListId: tier.data['price_list_id'] as int,
+            priceListName: tier.data['name'] as String,
+            priceListKind: tier.data['kind'] as String,
+            unitCode: tier.data['unit_code'] as String,
+            priceMinor: tier.data['price_minor'] as int,
+            active: (tier.data['active'] as int) == 1,
+          ),
+      ],
+      movements: [
+        for (final movement in movements)
+          ProductMovementSummary(
+            documentType: movement.data['document_type'] as String,
+            externalId: movement.data['external_id'] as String,
+            businessDate: movement.data['business_date'] as int,
+            quantityDeltaMilli: movement.data['quantity_delta_milli'] as int,
+            carryingValueDeltaMinor:
+                movement.data['carrying_value_delta_minor'] as int,
+          ),
+      ],
     );
   }
 
@@ -963,6 +1136,7 @@ final class BackendReadRepository {
       purchasePriceUnitCode: sourceLineId == null
           ? data['base_unit_code'] as String
           : data['unit_code'] as String,
+      availableQuantityMilli: (data['available_quantity_milli'] as int?) ?? 0,
     );
   }
 

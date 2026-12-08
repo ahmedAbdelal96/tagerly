@@ -349,19 +349,7 @@ class OperationsScreen extends ConsumerWidget {
                   context.push('/purchases/${entry.id}');
                   return;
                 }
-                showModalBottomSheet<void>(
-                  context: context,
-                  showDragHandle: true,
-                  builder: (_) => Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.narrowGutter,
-                      0,
-                      AppSpacing.narrowGutter,
-                      AppSpacing.s24,
-                    ),
-                    child: _OperationSummary(entry: entry),
-                  ),
-                );
+                context.push('/operations/${entry.id}', extra: entry);
               },
             ),
           ),
@@ -552,34 +540,6 @@ bool _showDateHeader(
 ) {
   final index = items.indexOf(entry);
   return index == 0 || items[index - 1].businessDate != entry.businessDate;
-}
-
-class _OperationSummary extends StatelessWidget {
-  const _OperationSummary({required this.entry});
-
-  final DocumentHistoryEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _label(l10n, entry.documentType),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        Text(
-          '${l10n.operationsReference}: ${ArabicNumbers.bidiIsolate(entry.externalId)}',
-        ),
-        Text('${l10n.operationsDate}: ${_date(entry.businessDate)}'),
-        Text(
-          '${l10n.operationsAmount}: ${ArabicNumbers.formatMoney(Money(entry.totalMinor), currencyLabel: l10n.currencyEgp)}',
-        ),
-      ],
-    );
-  }
 }
 
 String _label(AppLocalizations l10n, String type) => switch (type) {

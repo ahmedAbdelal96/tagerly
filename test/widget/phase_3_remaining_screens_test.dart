@@ -84,6 +84,7 @@ void main() {
     final router = container.read(appRouterProvider);
     for (final route in [
       'operations',
+      'inventory',
       'accounts',
       'reports',
       'reconciliation',

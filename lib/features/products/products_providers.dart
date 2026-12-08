@@ -54,6 +54,14 @@ final productsListProvider =
       ProductsListNotifier.new,
     );
 
+final productDetailsProvider = FutureProvider.autoDispose
+    .family<ProductDetails?, int>((ref, productId) async {
+      final session = await ref.watch(licensedDatabaseSessionProvider.future);
+      return session.read(
+        (db) => BackendReadRepository(db).fetchProductDetails(productId),
+      );
+    });
+
 class ProductsListNotifier extends Notifier<ProductsListState> {
   int _requestToken = 0;
 
@@ -80,10 +88,9 @@ class ProductsListNotifier extends Notifier<ProductsListState> {
     try {
       final session = await ref.read(licensedDatabaseSessionProvider.future);
       final page = await session.read(
-        (db) => BackendReadRepository(db).searchProductsPage(
-          query: state.query,
-          limit: 20,
-        ),
+        (db) =>
+            BackendReadRepository(db)
+                .searchProductsPage(query: state.query, limit: 20),
       );
       if (token != _requestToken) return;
       state = state.copyWith(
@@ -167,5 +174,33 @@ class ProductsListNotifier extends Notifier<ProductsListState> {
 
     await loadInitial();
     return snapshot;
+  }
+
+  Future<ProductPriceSnapshot> updateProduct({
+    required ProductPriceSnapshot product,
+    required String code,
+    required String name,
+    Money? defaultPurchasePrice,
+  }) async {
+    final session = await ref.read(licensedDatabaseSessionProvider.future);
+    await session.write(
+      (db) => BackendReadRepository(db).updateProduct(
+        productId: product.productId,
+        code: code,
+        name: name,
+        defaultPurchasePriceMinor: defaultPurchasePrice?.minorUnits,
+      ),
+    );
+    await loadInitial();
+    return ProductPriceSnapshot(
+      productId: product.productId,
+      code: code.trim(),
+      name: name.trim(),
+      baseUnitCode: product.baseUnitCode,
+      purchasePriceMinor:
+          defaultPurchasePrice?.minorUnits ?? product.purchasePriceMinor,
+      purchasePriceUnitCode: product.purchasePriceUnitCode,
+      availableQuantityMilli: product.availableQuantityMilli,
+    );
   }
 }

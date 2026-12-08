@@ -48,6 +48,18 @@ final class PartySummary {
   final bool active;
 }
 
+final class PartyDetails {
+  const PartyDetails({
+    required this.party,
+    required this.address,
+    required this.balance,
+  });
+
+  final PartySummary party;
+  final String? address;
+  final PartyBalanceSnapshot? balance;
+}
+
 final class PartySearchPage {
   const PartySearchPage({
     required this.items,
@@ -84,6 +96,7 @@ final class ProductPriceSnapshot {
     required this.baseUnitCode,
     required this.purchasePriceMinor,
     required this.purchasePriceUnitCode,
+    this.availableQuantityMilli = 0,
   });
 
   final int productId;
@@ -96,6 +109,75 @@ final class ProductPriceSnapshot {
   /// purchase exists. Internal source facts and carrying cost stay in SQLite.
   final int? purchasePriceMinor;
   final String purchasePriceUnitCode;
+  final int availableQuantityMilli;
+}
+
+final class ProductUnitSummary {
+  const ProductUnitSummary({
+    required this.unitCode,
+    required this.conversionNumerator,
+    required this.conversionDenominator,
+    required this.isBase,
+    required this.active,
+  });
+
+  final String unitCode;
+  final int conversionNumerator;
+  final int conversionDenominator;
+  final bool isBase;
+  final bool active;
+}
+
+final class ProductPriceTierSummary {
+  const ProductPriceTierSummary({
+    required this.priceListId,
+    required this.priceListName,
+    required this.priceListKind,
+    required this.unitCode,
+    required this.priceMinor,
+    required this.active,
+  });
+
+  final int priceListId;
+  final String priceListName;
+  final String priceListKind;
+  final String unitCode;
+  final int priceMinor;
+  final bool active;
+}
+
+final class ProductMovementSummary {
+  const ProductMovementSummary({
+    required this.documentType,
+    required this.externalId,
+    required this.businessDate,
+    required this.quantityDeltaMilli,
+    required this.carryingValueDeltaMinor,
+  });
+
+  final String documentType;
+  final String externalId;
+  final int businessDate;
+  final int quantityDeltaMilli;
+  final int carryingValueDeltaMinor;
+}
+
+final class ProductDetails {
+  const ProductDetails({
+    required this.product,
+    required this.active,
+    required this.defaultPurchasePriceMinor,
+    required this.units,
+    required this.priceTiers,
+    required this.movements,
+  });
+
+  final ProductPriceSnapshot product;
+  final bool active;
+  final int? defaultPurchasePriceMinor;
+  final List<ProductUnitSummary> units;
+  final List<ProductPriceTierSummary> priceTiers;
+  final List<ProductMovementSummary> movements;
 }
 
 final class StockBalanceSnapshot {

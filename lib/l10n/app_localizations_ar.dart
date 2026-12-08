@@ -552,6 +552,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsBalanceZero => 'من غير رصيد';
 
   @override
+  String get accountsAddCustomer => 'عميل جديد';
+
+  @override
+  String get accountsAddSupplier => 'مورد جديد';
+
+  @override
+  String get accountsEditAction => 'تعديل البيانات';
+
+  @override
+  String get accountsPhoneLabel => 'رقم التليفون (اختياري)';
+
+  @override
+  String get accountsAddressLabel => 'العنوان (اختياري)';
+
+  @override
+  String get accountsCodeLabel => 'الكود';
+
+  @override
+  String get accountsSaveCustomer => 'حفظ العميل';
+
+  @override
+  String get accountsSaveSupplier => 'حفظ المورد';
+
+  @override
+  String get accountsEditTitle => 'تعديل بيانات الحساب';
+
+  @override
+  String get accountsCreateTitle => 'إضافة حساب جديد';
+
+  @override
+  String get accountsActiveLabel => 'الحساب نشط';
+
+  @override
+  String get accountsAddressMissing => 'من غير عنوان مسجل';
+
+  @override
   String get accountsHistoryTitle => 'آخر الحركات';
 
   @override
@@ -668,6 +704,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportsReturns => 'مرتجعات البيع';
+
+  @override
+  String get reportsCashOnHand => 'النقدية الحالية';
+
+  @override
+  String get reportsCustomerDue => 'المستحق عند العملاء';
+
+  @override
+  String get reportsSupplierOwed => 'المستحق للموردين';
+
+  @override
+  String get reportsInventoryValue => 'قيمة المخزون';
 
   @override
   String get reportsProductsTitle => 'ربحية الأصناف';
@@ -829,6 +877,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productStockPrefix => 'المتاح:';
+
+  @override
+  String get productUnitsTitle => 'الوحدات';
+
+  @override
+  String get productBaseUnitLabel => 'الوحدة الأساسية';
+
+  @override
+  String get productPricesTitle => 'شرائح الأسعار';
+
+  @override
+  String get productMovementsTitle => 'آخر حركات المخزون';
+
+  @override
+  String get productMovementsEmpty => 'مفيش حركات مخزون مسجلة';
 
   @override
   String get purchaseTitle => 'فاتورة شراء جديدة';

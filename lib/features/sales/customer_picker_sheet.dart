@@ -7,6 +7,7 @@ import '../../data/repositories/backend_read_repository.dart';
 import '../../design_system/components/picker_sheet.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/app_failure_localizer.dart';
+import '../accounts/party_form_sheet.dart';
 
 Future<PartySummary?> showCustomerPickerSheet(
   BuildContext context,
@@ -85,6 +86,11 @@ class _CustomerPickerSheetState extends ConsumerState<_CustomerPickerSheet> {
     }
   }
 
+  Future<void> _quickAddCustomer() async {
+    final created = await showPartyFormSheet(context, ref, kind: 'customer');
+    if (created != null && mounted) Navigator.of(context).pop(created);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -105,6 +111,8 @@ class _CustomerPickerSheetState extends ConsumerState<_CustomerPickerSheet> {
       onRetry: () => _load(reset: true),
       emptyTitle: l10n.customersEmptyTitle,
       emptyBody: l10n.customersEmptyBody,
+      quickAddLabel: l10n.accountsAddCustomer,
+      onQuickAdd: _quickAddCustomer,
       onSearchChanged: (query) {
         _query = query.trim();
         _load(reset: true);

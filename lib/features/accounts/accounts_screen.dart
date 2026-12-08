@@ -17,6 +17,7 @@ import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/theme/tagerly_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/app_failure_localizer.dart';
+import 'party_form_sheet.dart';
 
 enum AccountsPartyKind { customer, supplier }
 
@@ -95,23 +96,43 @@ final partySummaryProvider = FutureProvider.autoDispose
       );
     });
 
-final customerStatementProvider = FutureProvider.autoDispose
-    .family<CustomerStatementPage, int>((ref, partyId) async {
+final partyDetailsProvider = FutureProvider.autoDispose
+    .family<PartyDetails?, int>((ref, partyId) async {
       final session = await ref.watch(licensedDatabaseSessionProvider.future);
       return session.read(
-        (db) =>
-            SalesReadRepository(db)
-                .fetchCustomerStatement(customerId: partyId, limit: 20),
+        (db) => BackendReadRepository(db).fetchPartyDetails(partyId),
+      );
+    });
+
+final customerStatementProvider = FutureProvider.autoDispose
+    .family<CustomerStatementPage, ({int partyId, int? from, int? to})>((
+      ref,
+      query,
+    ) async {
+      final session = await ref.watch(licensedDatabaseSessionProvider.future);
+      return session.read(
+        (db) => SalesReadRepository(db).fetchCustomerStatement(
+          customerId: query.partyId,
+          fromEffectiveAtEpoch: query.from,
+          toEffectiveAtEpoch: query.to,
+          limit: 20,
+        ),
       );
     });
 
 final supplierHistoryProvider = FutureProvider.autoDispose
-    .family<DocumentHistoryPage, int>((ref, partyId) async {
+    .family<DocumentHistoryPage, ({int partyId, int? from, int? to})>((
+      ref,
+      query,
+    ) async {
       final session = await ref.watch(licensedDatabaseSessionProvider.future);
       return session.read(
-        (db) =>
-            BackendReadRepository(db)
-                .fetchDocumentHistory(partyId: partyId, limit: 20),
+        (db) => BackendReadRepository(db).fetchDocumentHistory(
+          partyId: query.partyId,
+          fromBusinessDate: query.from,
+          toBusinessDateInclusive: query.to,
+          limit: 20,
+        ),
       );
     });
 
@@ -243,6 +264,22 @@ class AccountsScreen extends ConsumerWidget {
                   l10n.accountsTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
+              ),
+              IconButton(
+                tooltip: state.kind == AccountsPartyKind.customer
+                    ? l10n.accountsAddCustomer
+                    : l10n.accountsAddSupplier,
+                onPressed: () async {
+                  final created = await showPartyFormSheet(
+                    context,
+                    ref,
+                    kind: state.kind == AccountsPartyKind.customer
+                        ? 'customer'
+                        : 'supplier',
+                  );
+                  if (created != null) await notifier.loadInitial();
+                },
+                icon: const Icon(Icons.person_add_alt_1_outlined),
               ),
               TextButton.icon(
                 onPressed: () => context.push('/collections/new'),
@@ -451,6 +488,7 @@ class AccountDetailScreen extends ConsumerWidget {
       data: (value) {
         if (value == null) return Scaffold(body: Text(l10n.accountsEmptyTitle));
         final isCustomer = value.kind == 'customer';
+        final details = ref.watch(partyDetailsProvider(partyId));
         return Scaffold(
           appBar: AppBar(title: Text(value.name)),
           body: ListView(
@@ -462,6 +500,45 @@ class AccountDetailScreen extends ConsumerWidget {
                     ? AccountsPartyKind.customer
                     : AccountsPartyKind.supplier,
                 onTap: () {},
+              ),
+              details.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (account) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        account?.address?.isNotEmpty == true
+                            ? account!.address!
+                            : l10n.accountsAddressMissing,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.accountsEditAction,
+                      onPressed: account == null
+                          ? null
+                          : () async {
+                              final edited = await showPartyFormSheet(
+                                context,
+                                ref,
+                                kind: value.kind,
+                                details: account,
+                              );
+                              if (edited != null && context.mounted) {
+                                ref.invalidate(partySummaryProvider(partyId));
+                                ref.invalidate(partyDetailsProvider(partyId));
+                                ref.invalidate(partyBalanceProvider(partyId));
+                                ref
+                                    .read(accountsListProvider.notifier)
+                                    .loadInitial();
+                              }
+                            },
+                      icon: const Icon(Icons.edit_outlined),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.s8),
               if (isCustomer)
@@ -482,10 +559,7 @@ class AccountDetailScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.s4),
-              if (isCustomer)
-                _CustomerStatement(partyId: partyId)
-              else
-                _SupplierHistory(partyId: partyId),
+              _AccountHistory(partyId: partyId, isCustomer: isCustomer),
             ],
           ),
         );
@@ -494,16 +568,72 @@ class AccountDetailScreen extends ConsumerWidget {
   }
 }
 
-class _CustomerStatement extends ConsumerWidget {
-  const _CustomerStatement({required this.partyId});
+class _AccountHistory extends ConsumerStatefulWidget {
+  const _AccountHistory({required this.partyId, required this.isCustomer});
 
   final int partyId;
+  final bool isCustomer;
+
+  @override
+  ConsumerState<_AccountHistory> createState() => _AccountHistoryState();
+}
+
+class _AccountHistoryState extends ConsumerState<_AccountHistory> {
+  DateTimeRange? _range;
+
+  Future<void> _pickRange() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: _range,
+    );
+    if (picked != null && mounted) setState(() => _range = picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final query = (
+      partyId: widget.partyId,
+      from: _range == null ? null : _dateValue(_range!.start),
+      to: _range == null ? null : _dateValue(_range!.end),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            onPressed: _pickRange,
+            icon: const Icon(Icons.date_range_outlined),
+            label: Text(
+              _range == null
+                  ? l10n.operationsCustomPeriod
+                  : '${_dateLabel(_range!.start)} - ${_dateLabel(_range!.end)}',
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        if (widget.isCustomer)
+          _CustomerStatement(query: query)
+        else
+          _SupplierHistory(query: query),
+      ],
+    );
+  }
+}
+
+class _CustomerStatement extends ConsumerWidget {
+  const _CustomerStatement({required this.query});
+
+  final ({int partyId, int? from, int? to}) query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return ref
-        .watch(customerStatementProvider(partyId))
+        .watch(customerStatementProvider(query))
         .when(
           loading: () => LoadingState(label: l10n.loadingStateLabel),
           error: (error, _) => Text(AppFailureLocalizer.message(l10n, error)),
@@ -513,7 +643,7 @@ class _CustomerStatement extends ConsumerWidget {
                   children: [
                     for (final item in page.items)
                       _StatementRow(
-                        label: item.kind,
+                        label: _customerStatementLabel(l10n, item.kind),
                         date: item.businessDate,
                         amount: item.amount,
                       ),
@@ -524,15 +654,15 @@ class _CustomerStatement extends ConsumerWidget {
 }
 
 class _SupplierHistory extends ConsumerWidget {
-  const _SupplierHistory({required this.partyId});
+  const _SupplierHistory({required this.query});
 
-  final int partyId;
+  final ({int partyId, int? from, int? to}) query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return ref
-        .watch(supplierHistoryProvider(partyId))
+        .watch(supplierHistoryProvider(query))
         .when(
           loading: () => LoadingState(label: l10n.loadingStateLabel),
           error: (error, _) => Text(AppFailureLocalizer.message(l10n, error)),
@@ -542,7 +672,7 @@ class _SupplierHistory extends ConsumerWidget {
                   children: [
                     for (final item in page.items)
                       _StatementRow(
-                        label: item.documentType,
+                        label: _documentTypeLabel(l10n, item.documentType),
                         date: item.businessDate,
                         amount: Money(item.totalMinor),
                       ),
@@ -551,6 +681,31 @@ class _SupplierHistory extends ConsumerWidget {
         );
   }
 }
+
+String _customerStatementLabel(AppLocalizations l10n, String kind) {
+  return switch (kind) {
+    'sale' => l10n.saleTitle,
+    'collection' => l10n.collectionTitle,
+    'return' => l10n.returnTitleCustomer,
+    _ => kind,
+  };
+}
+
+String _documentTypeLabel(AppLocalizations l10n, String type) {
+  return switch (type) {
+    'purchase' => l10n.purchaseTitle,
+    'supplier_payment' => l10n.supplierPaymentTitle,
+    'return' => l10n.returnTitleSupplier,
+    _ => type,
+  };
+}
+
+int _dateValue(DateTime value) =>
+    value.year * 10000 + value.month * 100 + value.day;
+
+String _dateLabel(DateTime value) => ArabicNumbers.bidiIsolate(
+  '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}',
+);
 
 class _StatementRow extends StatelessWidget {
   const _StatementRow({

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/repositories/backend_read_contracts.dart';
 import '../../design_system/layouts/app_shell_scaffold.dart';
 import '../../features/activation/activation_providers.dart';
 import '../../features/activation/activation_screen.dart';
@@ -9,6 +10,7 @@ import '../../features/accounts/accounts_screen.dart';
 import '../../features/expenses/expense_editor_screen.dart';
 import '../../features/home/home_dashboard_screen.dart';
 import '../../features/operations/operations_screen.dart';
+import '../../features/operations/operation_detail_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/purchases/purchase_detail_screen.dart';
 import '../../features/purchases/purchase_editor_screen.dart';
@@ -113,6 +115,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/operations/:id',
+        builder: (context, state) {
+          final entry = state.extra;
+          if (entry is! DocumentHistoryEntry) {
+            return Scaffold(
+              body: Center(
+                child: Text(AppLocalizations.of(context).errorBannerTitle),
+              ),
+            );
+          }
+          return OperationDetailScreen(entry: entry);
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
