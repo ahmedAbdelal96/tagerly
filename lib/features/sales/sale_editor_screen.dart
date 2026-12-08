@@ -71,13 +71,14 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
           _CustomerCard(
             name: state.customer?.name ?? l10n.saleSelectCustomer,
             phone: state.customer?.phone,
+            balance: state.customerAccount?.amountOwed,
             changeLabel: state.customer == null
                 ? l10n.saleSelectCustomer
                 : l10n.saleChangeCustomer,
             enabled: !state.isSubmitting,
             onSelect: () async {
               final customer = await showCustomerPickerSheet(context, ref);
-              if (customer != null) controller.selectCustomer(customer);
+              if (customer != null) await controller.selectCustomer(customer);
             },
           ),
           const SizedBox(height: AppSpacing.s16),
@@ -143,30 +144,49 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
               ),
             ],
             const SizedBox(height: AppSpacing.s20),
-            DiscountEditor(
-              mode: state.discountMode,
-              fixedAmount: state.fixedDiscount,
-              percentBasisPoints: state.percentBasisPoints,
-              enabled: !state.isSubmitting,
-              onModeChanged: controller.setDiscountMode,
-              onFixedChanged: controller.setFixedDiscount,
-              onPercentChanged: controller.setPercentDiscount,
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            PaymentModeControl(
-              selected: state.paymentMode,
-              enabled: !state.isSubmitting,
-              onChanged: controller.setPaymentMode,
-            ),
-            if (state.paymentMode == PaymentMode.partial) ...[
-              const SizedBox(height: AppSpacing.s12),
-              MoneyInput(
-                label: l10n.salePaidNowLabel,
-                initialValue: state.partialPaidAmount,
-                enabled: !state.isSubmitting,
-                onChanged: controller.setPartialPaidAmount,
+            Card(
+              child: Column(
+                children: [
+                  DiscountEditor(
+                    mode: state.discountMode,
+                    fixedAmount: state.fixedDiscount,
+                    percentBasisPoints: state.percentBasisPoints,
+                    enabled: !state.isSubmitting,
+                    onModeChanged: controller.setDiscountMode,
+                    onFixedChanged: controller.setFixedDiscount,
+                    onPercentChanged: controller.setPercentDiscount,
+                    title: l10n.saleDiscountSection,
+                    noneLabel: l10n.saleDiscountNone,
+                    fixedLabel: l10n.saleDiscountFixed,
+                    percentLabel: l10n.saleDiscountPercent,
+                    valueLabel: l10n.saleDiscountValueLabel,
+                    embedded: true,
+                  ),
+                  PaymentModeControl(
+                    selected: state.paymentMode,
+                    enabled: !state.isSubmitting,
+                    onChanged: controller.setPaymentMode,
+                    title: l10n.salePaymentSection,
+                    embedded: true,
+                  ),
+                  if (state.paymentMode == PaymentMode.partial)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        AppSpacing.s12,
+                        0,
+                        AppSpacing.s12,
+                        AppSpacing.s12,
+                      ),
+                      child: MoneyInput(
+                        label: l10n.salePaidNowLabel,
+                        initialValue: state.partialPaidAmount,
+                        enabled: !state.isSubmitting,
+                        onChanged: controller.setPartialPaidAmount,
+                      ),
+                    ),
+                ],
               ),
-            ],
+            ),
             const SizedBox(height: AppSpacing.s16),
           ],
         ],
@@ -190,6 +210,10 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                   context.go('/operations');
                 }
               },
+        netLabel: l10n.saleNetSummaryLabel,
+        paidLabel: l10n.salePaidSummaryLabel,
+        remainingLabel: l10n.saleRemainingSummaryLabel,
+        saveIcon: Icons.check_circle_outline,
       ),
     );
   }
@@ -199,6 +223,7 @@ class _CustomerCard extends StatelessWidget {
   const _CustomerCard({
     required this.name,
     required this.phone,
+    required this.balance,
     required this.changeLabel,
     required this.enabled,
     required this.onSelect,
@@ -206,12 +231,14 @@ class _CustomerCard extends StatelessWidget {
 
   final String name;
   final String? phone;
+  final Money? balance;
   final String changeLabel;
   final bool enabled;
   final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
       child: Padding(
@@ -231,6 +258,13 @@ class _CustomerCard extends StatelessWidget {
                   Text(name, style: theme.textTheme.titleMedium),
                   if (phone != null)
                     Text(phone!, style: theme.textTheme.labelSmall),
+                  if (balance != null)
+                    Text(
+                      '${l10n.saleCustomerBalanceBefore}: ${ArabicNumbers.formatMoney(balance!, currencyLabel: l10n.currencyEgp)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
                 ],
               ),
             ),

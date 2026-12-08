@@ -375,6 +375,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboardCountUnavailable => 'لسه مفيش جرد محفوظ';
 
   @override
+  String get dashboardCountConfirmed => 'تم تأكيد الجرد';
+
+  @override
+  String get dashboardCountReview => 'الجرد محتاج مراجعة';
+
+  @override
+  String dashboardCountVariance(Object amount) {
+    return 'الفرق: $amount';
+  }
+
+  @override
   String get dashboardCountAction => 'جرد الفلوس';
 
   @override
@@ -412,6 +423,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardVehicleCount => 'جرد العربية';
+
+  @override
+  String get dashboardSaleSubtitle => 'فاتورة بيع';
+
+  @override
+  String get dashboardPurchaseSubtitle => 'من المورد';
+
+  @override
+  String get dashboardCollectionSubtitle => 'من عميل';
+
+  @override
+  String get dashboardExpenseSubtitle => 'مصروف أو توريد';
+
+  @override
+  String get dashboardReturnSubtitle => 'بضاعة راجعة';
+
+  @override
+  String get dashboardCountSubtitle => 'بضاعة وفلوس';
 
   @override
   String get productsTitle => 'البضاعة والأصناف';
@@ -486,6 +515,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get purchaseTitle => 'فاتورة شراء جديدة';
+
+  @override
+  String get purchaseSupplierBalanceLabel => 'عليه للمورد';
 
   @override
   String get purchaseSelectSupplier => 'اختر المورد';
@@ -683,6 +715,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saleAmountDueLabel => 'المتبقي من الفاتورة';
 
   @override
+  String get saleNetSummaryLabel => 'صافي الفاتورة';
+
+  @override
+  String get salePaidSummaryLabel => 'المدفوع من العميل';
+
+  @override
+  String get saleRemainingSummaryLabel => 'المتبقي على العميل';
+
+  @override
   String get saleSaveAction => 'حفظ الفاتورة';
 
   @override
@@ -692,6 +733,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saleCustomerBalanceAfter => 'إجمالي عليه بعد البيع';
+
+  @override
+  String get saleCustomerBalanceBefore => 'عليه قبل البيع';
 
   @override
   String get saleNoPriceLists => 'جهّز قائمة أسعار من الإعدادات أولاً.';
@@ -716,6 +760,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnSelectSource => 'اختيار الفاتورة الأصلية';
+
+  @override
+  String get returnSourceReference => 'رقم الفاتورة';
 
   @override
   String get returnChangeSource => 'تغيير';
@@ -778,6 +825,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnProductUnavailable => 'الصنف غير متاح حالياً.';
+
+  @override
+  String get returnValueSummaryLabel => 'قيمة المرتجع';
+
+  @override
+  String get returnPaidSummaryLabel => 'المسترد كاش';
+
+  @override
+  String get returnRemainingSummaryLabel => 'على الحساب';
 
   @override
   String get purchasesHistoryTitle => 'سجل فواتير الشراء';

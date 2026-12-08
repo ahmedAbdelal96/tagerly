@@ -16,11 +16,15 @@ class PaymentModeControl extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.enabled = true,
+    this.title,
+    this.embedded = false,
   });
 
   final PaymentMode selected;
   final ValueChanged<PaymentMode> onChanged;
   final bool enabled;
+  final String? title;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -32,87 +36,86 @@ class PaymentModeControl extends StatelessWidget {
     ];
 
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.purchasePaymentSection,
-              style: Theme.of(context).textTheme.titleMedium,
+    final content = Padding(
+      padding: EdgeInsetsDirectional.all(
+        embedded ? AppSpacing.s4 : AppSpacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title ?? l10n.purchasePaymentSection,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.s4),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
             ),
-            const SizedBox(height: AppSpacing.s8),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.s4),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-              ),
-              child: Row(
-                children: options.map((opt) {
-                  final (mode, label, icon) = opt;
-                  final isSelected = selected == mode;
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 2,
+            child: Row(
+              children: options.map((opt) {
+                final (mode, label, icon) = opt;
+                final isSelected = selected == mode;
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 2,
+                    ),
+                    child: Material(
+                      color: isSelected ? colors.primary : Colors.transparent,
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusSmall,
                       ),
-                      child: Material(
-                        color: isSelected ? colors.primary : Colors.transparent,
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusSmall,
                         ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusSmall,
+                        onTap: enabled ? () => onChanged(mode) : null,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: AppSpacing.minTouchTarget,
                           ),
-                          onTap: enabled ? () => onChanged(mode) : null,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: AppSpacing.minTouchTarget,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 18,
-                                  color: isSelected
-                                      ? colors.onPrimary
-                                      : colors.onSurfaceVariant,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                icon,
+                                size: 18,
+                                color: isSelected
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: AppSpacing.s4),
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: isSelected
+                                            ? colors.onPrimary
+                                            : colors.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                 ),
-                                const SizedBox(width: AppSpacing.s4),
-                                Flexible(
-                                  child: Text(
-                                    label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(
-                                          color: isSelected
-                                              ? colors.onPrimary
-                                              : colors.onSurfaceVariant,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
+                  ),
+                );
+              }).toList(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+    return embedded ? content : Card(child: content);
   }
 }

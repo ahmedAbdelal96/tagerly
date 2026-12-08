@@ -50,3 +50,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/Cairo-Bold.ttf
           weight: 700
+
+  # Explicit local copy used by visual-test captures; Flutter also packages
+  # Material icons through uses-material-design for the Android runtime.
+  assets:
+    - assets/fonts/MaterialIcons-Regular.otf

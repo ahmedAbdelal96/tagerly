@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -16,6 +15,8 @@ import 'package:tagerly/features/purchases/purchase_editor_controller.dart';
 import 'package:tagerly/services/security/activation_service.dart';
 import 'package:tagerly/services/security/licensed_database_session.dart';
 import 'package:tagerly/services/security/security_contracts.dart';
+
+import 'visual_font_loader.dart';
 
 Future<String> _signTestToken({
   required Ed25519 algorithm,
@@ -53,20 +54,11 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
 }
 
-Future<void> _loadCairoForVisualTest() async {
-  final loader = FontLoader('Cairo')
-    ..addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Cairo-Medium.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Cairo-SemiBold.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
-  await loader.load();
-}
-
 void main() {
   testWidgets(
     'Phase 4.1 E2E: activation -> dashboard -> products -> purchase with insufficient cash -> cash funding -> retry -> detail & history',
     (tester) async {
-      await _loadCairoForVisualTest();
+      await loadVisualTestFonts();
       late Directory tempDir;
       late AppDatabase db;
       late MemorySecureStorage storage;

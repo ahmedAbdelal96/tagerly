@@ -3,6 +3,27 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 
+@immutable
+class TagerlyModuleColor {
+  const TagerlyModuleColor({
+    required this.accent,
+    required this.container,
+    required this.onContainer,
+  });
+
+  final Color accent;
+  final Color container;
+  final Color onContainer;
+
+  TagerlyModuleColor lerp(TagerlyModuleColor other, double t) {
+    return TagerlyModuleColor(
+      accent: Color.lerp(accent, other.accent, t)!,
+      container: Color.lerp(container, other.container, t)!,
+      onContainer: Color.lerp(onContainer, other.onContainer, t)!,
+    );
+  }
+}
+
 /// Semantic status and surface tokens exposed via [ThemeExtension].
 @immutable
 class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
@@ -17,6 +38,14 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
     required this.textSecondary,
     required this.textMutedOnTint,
     required this.outlineStrong,
+    required this.sales,
+    required this.purchases,
+    required this.collections,
+    required this.expenses,
+    required this.returns,
+    required this.inventory,
+    required this.reconciliation,
+    required this.accounts,
   });
 
   static const light = TagerlySemanticColors(
@@ -30,6 +59,46 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
     textSecondary: AppColors.textSecondary,
     textMutedOnTint: AppColors.textMutedOnTint,
     outlineStrong: AppColors.outlineStrong,
+    sales: TagerlyModuleColor(
+      accent: AppColors.sales,
+      container: AppColors.salesContainer,
+      onContainer: AppColors.salesOnContainer,
+    ),
+    purchases: TagerlyModuleColor(
+      accent: AppColors.purchases,
+      container: AppColors.purchasesContainer,
+      onContainer: AppColors.purchasesOnContainer,
+    ),
+    collections: TagerlyModuleColor(
+      accent: AppColors.collections,
+      container: AppColors.collectionsContainer,
+      onContainer: AppColors.collectionsOnContainer,
+    ),
+    expenses: TagerlyModuleColor(
+      accent: AppColors.expenses,
+      container: AppColors.expensesContainer,
+      onContainer: AppColors.expensesOnContainer,
+    ),
+    returns: TagerlyModuleColor(
+      accent: AppColors.returns,
+      container: AppColors.returnsContainer,
+      onContainer: AppColors.returnsOnContainer,
+    ),
+    inventory: TagerlyModuleColor(
+      accent: AppColors.inventory,
+      container: AppColors.inventoryContainer,
+      onContainer: AppColors.inventoryOnContainer,
+    ),
+    reconciliation: TagerlyModuleColor(
+      accent: AppColors.reconciliation,
+      container: AppColors.reconciliationContainer,
+      onContainer: AppColors.reconciliationOnContainer,
+    ),
+    accounts: TagerlyModuleColor(
+      accent: AppColors.accounts,
+      container: AppColors.accountsContainer,
+      onContainer: AppColors.accountsOnContainer,
+    ),
   );
 
   final Color success;
@@ -42,6 +111,14 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
   final Color textSecondary;
   final Color textMutedOnTint;
   final Color outlineStrong;
+  final TagerlyModuleColor sales;
+  final TagerlyModuleColor purchases;
+  final TagerlyModuleColor collections;
+  final TagerlyModuleColor expenses;
+  final TagerlyModuleColor returns;
+  final TagerlyModuleColor inventory;
+  final TagerlyModuleColor reconciliation;
+  final TagerlyModuleColor accounts;
 
   @override
   TagerlySemanticColors copyWith({
@@ -55,6 +132,14 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
     Color? textSecondary,
     Color? textMutedOnTint,
     Color? outlineStrong,
+    TagerlyModuleColor? sales,
+    TagerlyModuleColor? purchases,
+    TagerlyModuleColor? collections,
+    TagerlyModuleColor? expenses,
+    TagerlyModuleColor? returns,
+    TagerlyModuleColor? inventory,
+    TagerlyModuleColor? reconciliation,
+    TagerlyModuleColor? accounts,
   }) {
     return TagerlySemanticColors(
       success: success ?? this.success,
@@ -67,6 +152,14 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
       textSecondary: textSecondary ?? this.textSecondary,
       textMutedOnTint: textMutedOnTint ?? this.textMutedOnTint,
       outlineStrong: outlineStrong ?? this.outlineStrong,
+      sales: sales ?? this.sales,
+      purchases: purchases ?? this.purchases,
+      collections: collections ?? this.collections,
+      expenses: expenses ?? this.expenses,
+      returns: returns ?? this.returns,
+      inventory: inventory ?? this.inventory,
+      reconciliation: reconciliation ?? this.reconciliation,
+      accounts: accounts ?? this.accounts,
     );
   }
 
@@ -95,6 +188,14 @@ class TagerlySemanticColors extends ThemeExtension<TagerlySemanticColors> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textMutedOnTint: Color.lerp(textMutedOnTint, other.textMutedOnTint, t)!,
       outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t)!,
+      sales: sales.lerp(other.sales, t),
+      purchases: purchases.lerp(other.purchases, t),
+      collections: collections.lerp(other.collections, t),
+      expenses: expenses.lerp(other.expenses, t),
+      returns: returns.lerp(other.returns, t),
+      inventory: inventory.lerp(other.inventory, t),
+      reconciliation: reconciliation.lerp(other.reconciliation, t),
+      accounts: accounts.lerp(other.accounts, t),
     );
   }
 }
@@ -116,11 +217,11 @@ abstract final class TagerlyTheme {
       onPrimary: AppColors.onPrimary,
       primaryContainer: AppColors.primaryContainer,
       onPrimaryContainer: AppColors.onPrimaryContainer,
-      secondary: AppColors.primaryPressed,
+      secondary: AppColors.collections,
       onSecondary: AppColors.onPrimary,
       secondaryContainer: AppColors.surfaceVariant,
       onSecondaryContainer: AppColors.textPrimary,
-      tertiary: AppColors.warning,
+      tertiary: AppColors.purchases,
       onTertiary: AppColors.onPrimary,
       tertiaryContainer: AppColors.warningContainer,
       onTertiaryContainer: AppColors.warning,
@@ -138,11 +239,11 @@ abstract final class TagerlyTheme {
       onSurfaceVariant: AppColors.textSecondary,
       outline: AppColors.outlineStrong,
       outlineVariant: AppColors.outline,
-      shadow: Color(0x14152238),
+      shadow: Color(0x1414243D),
       scrim: Color(0x52152238),
       inverseSurface: AppColors.textPrimary,
       onInverseSurface: AppColors.surface,
-      inversePrimary: Color(0xFF8BB5FF),
+      inversePrimary: Color(0xFF93C5FD),
     );
 
     const textTheme = TextTheme(
@@ -218,11 +319,12 @@ abstract final class TagerlyTheme {
       textTheme: textTheme,
       extensions: const [TagerlySemanticColors.light],
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         centerTitle: false,
+        toolbarHeight: 64,
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 20,
@@ -232,11 +334,10 @@ abstract final class TagerlyTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
+        elevation: 1,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-          side: const BorderSide(color: AppColors.outline),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

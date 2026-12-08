@@ -39,7 +39,8 @@ final class PurchaseDraftLine {
   /// and allocation happen inside [PurchasePostingRepository.postPurchase].
   Money get displayGross {
     final totalMinor =
-        (BigInt.from(quantity.milliUnits) * BigInt.from(unitPrice.minorUnits)) ~/
+        (BigInt.from(quantity.milliUnits) *
+            BigInt.from(unitPrice.minorUnits)) ~/
         BigInt.from(Quantity.scale);
     return Money(totalMinor.toInt());
   }
@@ -64,6 +65,7 @@ final class PurchaseDraftLine {
 final class PurchaseEditorState {
   const PurchaseEditorState({
     this.supplier,
+    this.supplierBalance,
     this.lines = const [],
     this.discountMode = DiscountMode.none,
     this.fixedDiscount,
@@ -77,6 +79,7 @@ final class PurchaseEditorState {
   });
 
   final PartySummary? supplier;
+  final PartyBalanceSnapshot? supplierBalance;
   final List<PurchaseDraftLine> lines;
   final DiscountMode discountMode;
   final Money? fixedDiscount;
@@ -131,6 +134,8 @@ final class PurchaseEditorState {
 
   PurchaseEditorState copyWith({
     PartySummary? supplier,
+    PartyBalanceSnapshot? supplierBalance,
+    bool clearSupplierBalance = false,
     List<PurchaseDraftLine>? lines,
     DiscountMode? discountMode,
     Money? fixedDiscount,
@@ -149,6 +154,9 @@ final class PurchaseEditorState {
   }) {
     return PurchaseEditorState(
       supplier: supplier ?? this.supplier,
+      supplierBalance: clearSupplierBalance
+          ? null
+          : (supplierBalance ?? this.supplierBalance),
       lines: lines ?? this.lines,
       discountMode: discountMode ?? this.discountMode,
       fixedDiscount: clearFixedDiscount
@@ -188,13 +196,23 @@ class PurchaseEditorController extends Notifier<PurchaseEditorState> {
   @override
   PurchaseEditorState build() => const PurchaseEditorState();
 
-  void selectSupplier(PartySummary supplier) {
+  Future<void> selectSupplier(PartySummary supplier) async {
     state = state.copyWith(
       supplier: supplier,
+      clearSupplierBalance: true,
       clearError: true,
       insufficientCash: false,
       clearOperationId: true,
     );
+    try {
+      final session = await ref.read(licensedDatabaseSessionProvider.future);
+      final balance = await session.read(
+        (db) => BackendReadRepository(db).fetchPartyBalance(supplier.id),
+      );
+      state = state.copyWith(supplierBalance: balance);
+    } catch (error) {
+      state = state.copyWith(submitError: error);
+    }
   }
 
   void addProductLine(ProductPriceSnapshot product) {

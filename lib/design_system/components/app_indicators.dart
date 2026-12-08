@@ -130,6 +130,10 @@ class QuickActionTile extends StatelessWidget {
     required this.onTap,
     this.vertical = false,
     this.emphasized = false,
+    this.subtitle,
+    this.accent,
+    this.accentContainer,
+    this.accentOnContainer,
   });
 
   final String label;
@@ -137,13 +141,20 @@ class QuickActionTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool vertical;
   final bool emphasized;
+  final String? subtitle;
+  final Color? accent;
+  final Color? accentContainer;
+  final Color? accentOnContainer;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final actionColor = accent ?? scheme.primary;
+    final actionContainer = accentContainer ?? scheme.primaryContainer;
+    final actionOnContainer = accentOnContainer ?? scheme.onPrimaryContainer;
     final card = Card(
-      color: emphasized ? scheme.primary : null,
+      color: emphasized ? actionColor : actionContainer,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -156,25 +167,50 @@ class QuickActionTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _QuickActionIcon(icon: icon, emphasized: emphasized),
+                      _QuickActionIcon(
+                        icon: icon,
+                        emphasized: emphasized,
+                        accent: actionColor,
+                      ),
+                      const SizedBox(height: AppSpacing.s8),
                       Text(
                         label,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: emphasized ? scheme.onPrimary : null,
+                          color: emphasized
+                              ? scheme.onPrimary
+                              : actionOnContainer,
+                          fontWeight: FontWeight.w700,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: emphasized
+                                ? scheme.onPrimary.withValues(alpha: 0.88)
+                                : actionOnContainer.withValues(alpha: 0.8),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                     ],
                   )
                 : Row(
                     children: [
-                      _QuickActionIcon(icon: icon, emphasized: emphasized),
+                      _QuickActionIcon(
+                        icon: icon,
+                        emphasized: emphasized,
+                        accent: actionColor,
+                      ),
                       const SizedBox(width: AppSpacing.s12),
                       Expanded(
                         child: Text(
                           label,
-                          style: theme.textTheme.titleMedium,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: actionOnContainer,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -190,10 +226,15 @@ class QuickActionTile extends StatelessWidget {
 }
 
 class _QuickActionIcon extends StatelessWidget {
-  const _QuickActionIcon({required this.icon, required this.emphasized});
+  const _QuickActionIcon({
+    required this.icon,
+    required this.emphasized,
+    required this.accent,
+  });
 
   final IconData icon;
   final bool emphasized;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -203,14 +244,14 @@ class _QuickActionIcon extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         color: emphasized
-            ? scheme.onPrimary.withValues(alpha: 0.12)
-            : scheme.primaryContainer,
+            ? scheme.onPrimary.withValues(alpha: 0.16)
+            : scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
       ),
       child: Icon(
         icon,
         size: 24,
-        color: emphasized ? scheme.onPrimary : scheme.primary,
+        color: emphasized ? scheme.onPrimary : accent,
       ),
     );
   }

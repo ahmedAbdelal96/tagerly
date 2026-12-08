@@ -69,15 +69,14 @@ class ReturnEditorScreen extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.receipt_long_outlined),
               title: Text(
-                state.source?.document.externalId ?? l10n.returnSelectSource,
+                state.partyName ??
+                    state.source?.document.externalId ??
+                    l10n.returnSelectSource,
               ),
               subtitle: state.source == null
                   ? null
                   : Text(
-                      ArabicNumbers.formatMoney(
-                        state.source!.document.total,
-                        currencyLabel: l10n.currencyEgp,
-                      ),
+                      '${l10n.returnSourceReference}: ${state.source!.document.externalId}',
                     ),
               trailing: TextButton(
                 onPressed: state.isSubmitting
@@ -158,6 +157,10 @@ class ReturnEditorScreen extends ConsumerWidget {
                   context.go('/operations');
                 }
               },
+        netLabel: l10n.returnValueSummaryLabel,
+        paidLabel: l10n.returnPaidSummaryLabel,
+        remainingLabel: l10n.returnRemainingSummaryLabel,
+        saveIcon: Icons.assignment_return_outlined,
       ),
     );
   }

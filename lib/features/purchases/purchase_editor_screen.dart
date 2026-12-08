@@ -120,6 +120,13 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
                           state.supplier?.name ?? l10n.purchaseSelectSupplier,
                           style: theme.textTheme.titleMedium,
                         ),
+                        if (state.supplierBalance != null)
+                          Text(
+                            '${l10n.purchaseSupplierBalanceLabel}: ${ArabicNumbers.formatMoney(Money(state.supplierBalance!.payableMinor), currencyLabel: l10n.currencyEgp)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.tertiary,
+                            ),
+                          ),
                         if (state.supplier?.phone != null)
                           Text(
                             ArabicNumbers.bidiIsolate(state.supplier!.phone!),
@@ -138,7 +145,7 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
                               ref,
                             );
                             if (supplier != null) {
-                              controller.selectSupplier(supplier);
+                              await controller.selectSupplier(supplier);
                             }
                           },
                     child: Text(
@@ -206,33 +213,43 @@ class _PurchaseEditorScreenState extends ConsumerState<PurchaseEditorScreen> {
 
           const SizedBox(height: AppSpacing.s20),
 
-          DiscountEditor(
-            mode: state.discountMode,
-            fixedAmount: state.fixedDiscount,
-            percentBasisPoints: state.percentBasisPoints,
-            enabled: !state.isSubmitting,
-            onModeChanged: controller.setDiscountMode,
-            onFixedChanged: controller.setFixedDiscount,
-            onPercentChanged: controller.setPercentDiscount,
-          ),
-
-          const SizedBox(height: AppSpacing.s20),
-
-          PaymentModeControl(
-            selected: state.paymentMode,
-            enabled: !state.isSubmitting,
-            onChanged: controller.setPaymentMode,
-          ),
-
-          if (state.paymentMode == PaymentMode.partial) ...[
-            const SizedBox(height: AppSpacing.s12),
-            MoneyInput(
-              label: l10n.purchasePaidAmountLabel,
-              initialValue: state.partialPaidAmount,
-              enabled: !state.isSubmitting,
-              onChanged: controller.setPartialPaidAmount,
+          Card(
+            child: Column(
+              children: [
+                DiscountEditor(
+                  mode: state.discountMode,
+                  fixedAmount: state.fixedDiscount,
+                  percentBasisPoints: state.percentBasisPoints,
+                  enabled: !state.isSubmitting,
+                  onModeChanged: controller.setDiscountMode,
+                  onFixedChanged: controller.setFixedDiscount,
+                  onPercentChanged: controller.setPercentDiscount,
+                  embedded: true,
+                ),
+                PaymentModeControl(
+                  selected: state.paymentMode,
+                  enabled: !state.isSubmitting,
+                  onChanged: controller.setPaymentMode,
+                  embedded: true,
+                ),
+                if (state.paymentMode == PaymentMode.partial)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.s12,
+                      0,
+                      AppSpacing.s12,
+                      AppSpacing.s12,
+                    ),
+                    child: MoneyInput(
+                      label: l10n.purchasePaidAmountLabel,
+                      initialValue: state.partialPaidAmount,
+                      enabled: !state.isSubmitting,
+                      onChanged: controller.setPartialPaidAmount,
+                    ),
+                  ),
+              ],
             ),
-          ],
+          ),
           const SizedBox(height: AppSpacing.s16),
         ],
       ),

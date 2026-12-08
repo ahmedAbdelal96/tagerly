@@ -60,9 +60,14 @@ final class ReturnSourceLine {
 }
 
 final class ReturnSourceDetail {
-  const ReturnSourceDetail({required this.document, required this.lines});
+  const ReturnSourceDetail({
+    required this.document,
+    required this.lines,
+    this.partyName,
+  });
   final ReturnSourceSummary document;
   final List<ReturnSourceLine> lines;
+  final String? partyName;
 }
 
 final class ReturnAllCandidate {

@@ -54,6 +54,7 @@ final class SaleEditorState {
     this.priceLists = const [],
     this.selectedPriceList,
     this.customer,
+    this.customerAccount,
     this.lines = const [],
     this.discountMode = DiscountMode.none,
     this.fixedDiscount,
@@ -69,6 +70,7 @@ final class SaleEditorState {
   final List<PriceListSummary> priceLists;
   final PriceListSummary? selectedPriceList;
   final PartySummary? customer;
+  final CustomerAccountSummary? customerAccount;
   final List<SaleDraftLine> lines;
   final DiscountMode discountMode;
   final Money? fixedDiscount;
@@ -120,6 +122,8 @@ final class SaleEditorState {
     PriceListSummary? selectedPriceList,
     PartySummary? customer,
     bool clearCustomer = false,
+    CustomerAccountSummary? customerAccount,
+    bool clearCustomerAccount = false,
     List<SaleDraftLine>? lines,
     DiscountMode? discountMode,
     Money? fixedDiscount,
@@ -140,6 +144,9 @@ final class SaleEditorState {
       priceLists: priceLists ?? this.priceLists,
       selectedPriceList: selectedPriceList ?? this.selectedPriceList,
       customer: clearCustomer ? null : (customer ?? this.customer),
+      customerAccount: clearCustomerAccount
+          ? null
+          : (customerAccount ?? this.customerAccount),
       lines: lines ?? this.lines,
       discountMode: discountMode ?? this.discountMode,
       fixedDiscount: clearFixedDiscount
@@ -206,10 +213,29 @@ class SaleEditorController extends Notifier<SaleEditorState> {
     );
   }
 
-  void selectCustomer(PartySummary? value) {
-    state = value == null
-        ? state.copyWith(clearCustomer: true, clearError: true)
-        : state.copyWith(customer: value, clearError: true);
+  Future<void> selectCustomer(PartySummary? value) async {
+    if (value == null) {
+      state = state.copyWith(
+        clearCustomer: true,
+        clearCustomerAccount: true,
+        clearError: true,
+      );
+      return;
+    }
+    state = state.copyWith(
+      customer: value,
+      clearCustomerAccount: true,
+      clearError: true,
+    );
+    try {
+      final session = await ref.read(licensedDatabaseSessionProvider.future);
+      final account = await session.read(
+        (db) => SalesReadRepository(db).fetchCustomerAccount(value.id),
+      );
+      state = state.copyWith(customerAccount: account);
+    } catch (error) {
+      state = state.copyWith(error: error);
+    }
   }
 
   void addProductLine(SaleProductPickerItem product) {

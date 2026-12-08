@@ -19,6 +19,7 @@ final class ReturnEditorState {
   const ReturnEditorState({
     this.kind = ReturnKind.supplier,
     this.source,
+    this.partyName,
     this.productNames = const {},
     this.quantities = const {},
     this.cashRefund = false,
@@ -30,6 +31,7 @@ final class ReturnEditorState {
 
   final ReturnKind kind;
   final ReturnSourceDetail? source;
+  final String? partyName;
   final Map<int, String> productNames;
   final Map<String, Quantity> quantities;
   final bool cashRefund;
@@ -60,6 +62,8 @@ final class ReturnEditorState {
     ReturnKind? kind,
     ReturnSourceDetail? source,
     bool clearSource = false,
+    String? partyName,
+    bool clearPartyName = false,
     Map<int, String>? productNames,
     Map<String, Quantity>? quantities,
     bool? cashRefund,
@@ -73,6 +77,7 @@ final class ReturnEditorState {
     return ReturnEditorState(
       kind: kind ?? this.kind,
       source: clearSource ? null : (source ?? this.source),
+      partyName: clearPartyName ? null : (partyName ?? this.partyName),
       productNames: productNames ?? this.productNames,
       quantities: quantities ?? this.quantities,
       cashRefund: cashRefund ?? this.cashRefund,
@@ -107,6 +112,7 @@ class ReturnEditorController extends Notifier<ReturnEditorState> {
     state = state.copyWith(
       kind: kind,
       clearSource: true,
+      clearPartyName: true,
       quantities: const {},
       clearError: true,
     );
@@ -116,6 +122,7 @@ class ReturnEditorController extends Notifier<ReturnEditorState> {
     state = state.copyWith(
       isLoadingSource: true,
       clearError: true,
+      clearPartyName: true,
       quantities: const {},
     );
     try {
@@ -146,6 +153,7 @@ class ReturnEditorController extends Notifier<ReturnEditorState> {
       });
       state = state.copyWith(
         source: detail,
+        partyName: detail.partyName,
         productNames: names,
         quantities: {
           for (final line in detail.lines) line.sourceLineId: Quantity.zero,

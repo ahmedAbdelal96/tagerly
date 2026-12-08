@@ -89,8 +89,14 @@ final class ReturnsReadRepository {
     final prior = await _purchasePrior(
       lines.map((e) => e.sourceLineId).toSet(),
     );
+    final party = document.partyId == null
+        ? null
+        : await (db.select(
+            db.catalogParties,
+          )..where((t) => t.id.equals(document.partyId!))).getSingleOrNull();
     return ReturnSourceDetail(
       document: _summary(document),
+      partyName: party?.name,
       lines: [
         for (final line in lines)
           ReturnSourceLine(

@@ -22,6 +22,12 @@ class DiscountEditor extends StatefulWidget {
     required this.onFixedChanged,
     required this.onPercentChanged,
     this.enabled = true,
+    this.title,
+    this.noneLabel,
+    this.fixedLabel,
+    this.percentLabel,
+    this.valueLabel,
+    this.embedded = false,
   });
 
   final DiscountMode mode;
@@ -31,6 +37,12 @@ class DiscountEditor extends StatefulWidget {
   final ValueChanged<Money?> onFixedChanged;
   final ValueChanged<int?> onPercentChanged;
   final bool enabled;
+  final String? title;
+  final String? noneLabel;
+  final String? fixedLabel;
+  final String? percentLabel;
+  final String? valueLabel;
+  final bool embedded;
 
   @override
   State<DiscountEditor> createState() => _DiscountEditorState();
@@ -80,59 +92,63 @@ class _DiscountEditorState extends State<DiscountEditor> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final modes = <(DiscountMode, String)>[
-      (DiscountMode.none, l10n.purchaseDiscountNone),
-      (DiscountMode.fixed, l10n.purchaseDiscountFixed),
-      (DiscountMode.percent, l10n.purchaseDiscountPercent),
+      (DiscountMode.none, widget.noneLabel ?? l10n.purchaseDiscountNone),
+      (DiscountMode.fixed, widget.fixedLabel ?? l10n.purchaseDiscountFixed),
+      (
+        DiscountMode.percent,
+        widget.percentLabel ?? l10n.purchaseDiscountPercent,
+      ),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.purchaseDiscountSection,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            _DiscountModeSegment(
-              modes: modes,
-              selected: widget.mode,
+    final content = Padding(
+      padding: EdgeInsetsDirectional.all(
+        widget.embedded ? AppSpacing.s4 : AppSpacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.title ?? l10n.purchaseDiscountSection,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _DiscountModeSegment(
+            modes: modes,
+            selected: widget.mode,
+            enabled: widget.enabled,
+            onChanged: widget.onModeChanged,
+          ),
+          if (widget.mode == DiscountMode.fixed) ...[
+            const SizedBox(height: AppSpacing.s12),
+            MoneyInput(
+              label: widget.valueLabel ?? l10n.purchaseDiscountValueLabel,
+              initialValue: widget.fixedAmount,
               enabled: widget.enabled,
-              onChanged: widget.onModeChanged,
+              onChanged: widget.onFixedChanged,
             ),
-            if (widget.mode == DiscountMode.fixed) ...[
-              const SizedBox(height: AppSpacing.s12),
-              MoneyInput(
-                label: l10n.purchaseDiscountValueLabel,
-                initialValue: widget.fixedAmount,
-                enabled: widget.enabled,
-                onChanged: widget.onFixedChanged,
+          ] else if (widget.mode == DiscountMode.percent) ...[
+            const SizedBox(height: AppSpacing.s12),
+            AppTextField(
+              controller: _percentController,
+              label: widget.valueLabel ?? l10n.purchaseDiscountValueLabel,
+              hint: '0 - 100',
+              errorText: _percentError,
+              enabled: widget.enabled,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-            ] else if (widget.mode == DiscountMode.percent) ...[
-              const SizedBox(height: AppSpacing.s12),
-              AppTextField(
-                controller: _percentController,
-                label: l10n.purchaseDiscountValueLabel,
-                hint: '0 - 100',
-                errorText: _percentError,
-                enabled: widget.enabled,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textDirection: TextDirection.ltr,
-                onChanged: _onPercentText,
-                suffixIcon: const Padding(
-                  padding: EdgeInsetsDirectional.only(top: 14, end: 12),
-                  child: Text('%'),
-                ),
+              textDirection: TextDirection.ltr,
+              onChanged: _onPercentText,
+              suffixIcon: const Padding(
+                padding: EdgeInsetsDirectional.only(top: 14, end: 12),
+                child: Text('%'),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
+    return widget.embedded ? content : Card(child: content);
   }
 }
 

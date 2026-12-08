@@ -6,9 +6,12 @@ import '../../app/bootstrap/app_providers.dart';
 import '../../core/formatting/arabic_numbers.dart';
 import '../../core/money/money.dart';
 import '../../data/repositories/backend_read_contracts.dart';
+import '../../data/repositories/reconciliation_read_contracts.dart';
 import '../../data/repositories/report_contracts.dart';
 import '../../design_system/components/app_buttons.dart';
 import '../../design_system/components/app_indicators.dart';
+import '../../design_system/theme/tagerly_theme.dart';
+import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/app_failure_localizer.dart';
@@ -24,6 +27,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final dashboardAsync = ref.watch(dashboardReportProvider);
     final recentAsync = ref.watch(recentDashboardDocumentsProvider);
+    final cashCountAsync = ref.watch(latestCashReconciliationProvider);
     final devEnabled = ref.watch(devRoutesEnabledProvider);
 
     return RefreshIndicator(
@@ -43,23 +47,45 @@ class HomeDashboardScreen extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(l10n.appTitle, style: theme.textTheme.headlineSmall),
-                    Text(
-                      l10n.dashboardToday,
-                      style: theme.textTheme.labelSmall,
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.deepNavy,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusMedium,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.storefront_outlined,
+                        color: AppColors.surface,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.appTitle,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        Text(
+                          l10n.dashboardToday,
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              TextButton.icon(
+              IconButton.filledTonal(
+                tooltip: l10n.dashboardReports,
                 onPressed: () => context.push('/reports'),
                 icon: const Icon(Icons.bar_chart_outlined, size: 18),
-                label: Text(l10n.dashboardReports),
               ),
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: l10n.dashboardSettings,
                 onPressed: () => context.push('/settings'),
                 icon: const Icon(Icons.settings_outlined),
@@ -75,8 +101,11 @@ class HomeDashboardScreen extends ConsumerWidget {
               retryLabel: l10n.retryAction,
               onRetry: () => ref.invalidate(dashboardReportProvider),
             ),
-            data: (report) =>
-                _DashboardBody(report: report, recentAsync: recentAsync),
+            data: (report) => _DashboardBody(
+              report: report,
+              recentAsync: recentAsync,
+              cashCountAsync: cashCountAsync,
+            ),
           ),
           if (devEnabled) ...[
             const SizedBox(height: AppSpacing.s16),
@@ -94,10 +123,15 @@ class HomeDashboardScreen extends ConsumerWidget {
 }
 
 class _DashboardBody extends StatelessWidget {
-  const _DashboardBody({required this.report, required this.recentAsync});
+  const _DashboardBody({
+    required this.report,
+    required this.recentAsync,
+    required this.cashCountAsync,
+  });
 
   final DashboardReport report;
   final AsyncValue<DocumentHistoryPage> recentAsync;
+  final AsyncValue<LatestCashReconciliation?> cashCountAsync;
 
   @override
   Widget build(BuildContext context) {
@@ -117,42 +151,7 @@ class _DashboardBody extends StatelessWidget {
         const SizedBox(height: AppSpacing.s8),
         const _QuickActions(),
         const SizedBox(height: AppSpacing.s16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.s12,
-              vertical: AppSpacing.s8,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: AppSpacing.s8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.dashboardLastCount,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      Text(
-                        l10n.dashboardCountUnavailable,
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => context.push('/reconciliation'),
-                  child: Text(l10n.dashboardCountAction),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _LatestCashCountCard(asyncCount: cashCountAsync),
         const SizedBox(height: AppSpacing.s16),
         Row(
           children: [
@@ -175,6 +174,89 @@ class _DashboardBody extends StatelessWidget {
   }
 }
 
+class _LatestCashCountCard extends StatelessWidget {
+  const _LatestCashCountCard({required this.asyncCount});
+
+  final AsyncValue<LatestCashReconciliation?> asyncCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.s12,
+          vertical: AppSpacing.s8,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              asyncCount.asData?.value?.variance.isZero == true
+                  ? Icons.check_circle_outline
+                  : Icons.fact_check_outlined,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: AppSpacing.s8),
+            Expanded(
+              child: asyncCount.when(
+                loading: () => Text(
+                  l10n.dashboardLastCount,
+                  style: theme.textTheme.titleMedium,
+                ),
+                error: (_, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dashboardLastCount,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      l10n.dashboardCountUnavailable,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+                data: (count) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dashboardLastCount,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      count == null
+                          ? l10n.dashboardCountUnavailable
+                          : (count.status == 'confirmed'
+                                ? l10n.dashboardCountConfirmed
+                                : l10n.dashboardCountReview),
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    if (count != null)
+                      Text(
+                        l10n.dashboardCountVariance(
+                          ArabicNumbers.formatMoney(
+                            count.variance,
+                            currencyLabel: l10n.currencyEgp,
+                          ),
+                        ),
+                        style: theme.textTheme.labelSmall,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.push('/reconciliation'),
+              child: Text(l10n.dashboardCountAction),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CashSummaryCard extends StatelessWidget {
   const _CashSummaryCard({required this.report});
 
@@ -185,7 +267,23 @@ class _CashSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currency = l10n.currencyEgp;
-    return Card(
+    final gradient = LinearGradient(
+      begin: AlignmentDirectional.topStart,
+      end: AlignmentDirectional.bottomEnd,
+      colors: [AppColors.deepNavy, Theme.of(context).colorScheme.primary],
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.deepNavy.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         child: Column(
@@ -196,13 +294,12 @@ class _CashSummaryCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l10n.dashboardCashOnHand,
-                    style: theme.textTheme.bodyLarge,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: AppColors.surface.withValues(alpha: 0.88),
+                    ),
                   ),
                 ),
-                Icon(
-                  Icons.visibility_outlined,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(Icons.visibility_outlined, color: AppColors.surface),
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
@@ -211,10 +308,13 @@ class _CashSummaryCard extends StatelessWidget {
                 report.cashOnHand,
                 currencyLabel: currency,
               ),
-              style: theme.textTheme.displaySmall,
+              style: theme.textTheme.displaySmall?.copyWith(
+                color: AppColors.surface,
+                fontSize: 32,
+              ),
             ),
             const SizedBox(height: AppSpacing.s12),
-            const Divider(height: 1),
+            Divider(height: 1, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: AppSpacing.s8),
             Row(
               children: [
@@ -258,11 +358,18 @@ class _DashboardInlineMetric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: theme.textTheme.labelSmall),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: AppColors.surface.withValues(alpha: 0.78),
+          ),
+        ),
         const SizedBox(height: AppSpacing.s4),
         Text(
           ArabicNumbers.formatMoney(amount, currencyLabel: currency),
-          style: theme.textTheme.titleMedium,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: AppColors.surface,
+          ),
         ),
       ],
     );
@@ -278,39 +385,63 @@ class _QuickActions extends StatelessWidget {
     final actions = [
       QuickActionTile(
         label: l10n.quickActionNewSale,
+        subtitle: l10n.dashboardSaleSubtitle,
         icon: Icons.point_of_sale_outlined,
         emphasized: true,
         vertical: true,
+        accent: context.semanticColors.sales.accent,
+        accentContainer: context.semanticColors.sales.container,
+        accentOnContainer: context.semanticColors.sales.onContainer,
         onTap: () => context.push('/sales/new'),
       ),
       QuickActionTile(
         label: l10n.quickActionNewPurchase,
+        subtitle: l10n.dashboardPurchaseSubtitle,
         icon: Icons.add_shopping_cart_outlined,
         vertical: true,
+        accent: context.semanticColors.purchases.accent,
+        accentContainer: context.semanticColors.purchases.container,
+        accentOnContainer: context.semanticColors.purchases.onContainer,
         onTap: () => context.push('/purchases/new'),
       ),
       QuickActionTile(
         label: l10n.dashboardExpenseAndSupply,
+        subtitle: l10n.dashboardExpenseSubtitle,
         icon: Icons.receipt_long_outlined,
         vertical: true,
+        accent: context.semanticColors.expenses.accent,
+        accentContainer: context.semanticColors.expenses.container,
+        accentOnContainer: context.semanticColors.expenses.onContainer,
         onTap: () => context.go('/operations'),
       ),
       QuickActionTile(
         label: l10n.quickActionCollect,
+        subtitle: l10n.dashboardCollectionSubtitle,
         icon: Icons.payments_outlined,
         vertical: true,
+        accent: context.semanticColors.collections.accent,
+        accentContainer: context.semanticColors.collections.container,
+        accentOnContainer: context.semanticColors.collections.onContainer,
         onTap: () => context.push('/collections/new'),
       ),
       QuickActionTile(
         label: l10n.dashboardReturnToSupplier,
+        subtitle: l10n.dashboardReturnSubtitle,
         icon: Icons.assignment_return_outlined,
         vertical: true,
+        accent: context.semanticColors.returns.accent,
+        accentContainer: context.semanticColors.returns.container,
+        accentOnContainer: context.semanticColors.returns.onContainer,
         onTap: () => context.push('/returns/new'),
       ),
       QuickActionTile(
         label: l10n.dashboardVehicleCount,
+        subtitle: l10n.dashboardCountSubtitle,
         icon: Icons.fact_check_outlined,
         vertical: true,
+        accent: context.semanticColors.reconciliation.accent,
+        accentContainer: context.semanticColors.reconciliation.container,
+        accentOnContainer: context.semanticColors.reconciliation.onContainer,
         onTap: () => context.push('/reconciliation'),
       ),
     ];

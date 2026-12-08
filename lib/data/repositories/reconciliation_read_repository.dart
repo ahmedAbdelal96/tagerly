@@ -116,6 +116,36 @@ final class ReconciliationReadRepository {
     );
   }
 
+  Future<LatestCashReconciliation?> fetchLatestCashReconciliation({
+    String cashboxCode = 'main',
+  }) async {
+    final row =
+        await (db.select(db.cashReconciliations).join([
+                innerJoin(
+                  db.financialDocuments,
+                  db.financialDocuments.id.equalsExp(
+                    db.cashReconciliations.documentId,
+                  ),
+                ),
+              ])
+              ..where(
+                db.cashReconciliations.cashboxCode.equals(cashboxCode.trim()),
+              )
+              ..orderBy([OrderingTerm.desc(db.cashReconciliations.id)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) return null;
+    final snapshot = row.readTable(db.cashReconciliations);
+    final document = row.readTable(db.financialDocuments);
+    return LatestCashReconciliation(
+      businessDate: document.businessDate,
+      expectedBalance: Money(snapshot.expectedBalanceMinor),
+      actualBalance: Money(snapshot.actualBalanceMinor),
+      variance: Money(snapshot.varianceMinor),
+      status: snapshot.status,
+    );
+  }
+
   Future<CatalogStockLocation> _location(int id) async {
     final row = await (db.select(
       db.catalogStockLocations,

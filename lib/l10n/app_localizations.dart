@@ -787,6 +787,24 @@ abstract class AppLocalizations {
   /// **'لسه مفيش جرد محفوظ'**
   String get dashboardCountUnavailable;
 
+  /// No description provided for @dashboardCountConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الجرد'**
+  String get dashboardCountConfirmed;
+
+  /// No description provided for @dashboardCountReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرد محتاج مراجعة'**
+  String get dashboardCountReview;
+
+  /// No description provided for @dashboardCountVariance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق: {amount}'**
+  String dashboardCountVariance(Object amount);
+
   /// No description provided for @dashboardCountAction.
   ///
   /// In ar, this message translates to:
@@ -864,6 +882,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرد العربية'**
   String get dashboardVehicleCount;
+
+  /// No description provided for @dashboardSaleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة بيع'**
+  String get dashboardSaleSubtitle;
+
+  /// No description provided for @dashboardPurchaseSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من المورد'**
+  String get dashboardPurchaseSubtitle;
+
+  /// No description provided for @dashboardCollectionSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من عميل'**
+  String get dashboardCollectionSubtitle;
+
+  /// No description provided for @dashboardExpenseSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف أو توريد'**
+  String get dashboardExpenseSubtitle;
+
+  /// No description provided for @dashboardReturnSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة راجعة'**
+  String get dashboardReturnSubtitle;
+
+  /// No description provided for @dashboardCountSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة وفلوس'**
+  String get dashboardCountSubtitle;
 
   /// No description provided for @productsTitle.
   ///
@@ -1008,6 +1062,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فاتورة شراء جديدة'**
   String get purchaseTitle;
+
+  /// No description provided for @purchaseSupplierBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه للمورد'**
+  String get purchaseSupplierBalanceLabel;
 
   /// No description provided for @purchaseSelectSupplier.
   ///
@@ -1393,6 +1453,24 @@ abstract class AppLocalizations {
   /// **'المتبقي من الفاتورة'**
   String get saleAmountDueLabel;
 
+  /// No description provided for @saleNetSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الفاتورة'**
+  String get saleNetSummaryLabel;
+
+  /// No description provided for @salePaidSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع من العميل'**
+  String get salePaidSummaryLabel;
+
+  /// No description provided for @saleRemainingSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي على العميل'**
+  String get saleRemainingSummaryLabel;
+
   /// No description provided for @saleSaveAction.
   ///
   /// In ar, this message translates to:
@@ -1410,6 +1488,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إجمالي عليه بعد البيع'**
   String get saleCustomerBalanceAfter;
+
+  /// No description provided for @saleCustomerBalanceBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه قبل البيع'**
+  String get saleCustomerBalanceBefore;
 
   /// No description provided for @saleNoPriceLists.
   ///
@@ -1458,6 +1542,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختيار الفاتورة الأصلية'**
   String get returnSelectSource;
+
+  /// No description provided for @returnSourceReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الفاتورة'**
+  String get returnSourceReference;
 
   /// No description provided for @returnChangeSource.
   ///
@@ -1578,6 +1668,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصنف غير متاح حالياً.'**
   String get returnProductUnavailable;
+
+  /// No description provided for @returnValueSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المرتجع'**
+  String get returnValueSummaryLabel;
+
+  /// No description provided for @returnPaidSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسترد كاش'**
+  String get returnPaidSummaryLabel;
+
+  /// No description provided for @returnRemainingSummaryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الحساب'**
+  String get returnRemainingSummaryLabel;
 
   /// No description provided for @purchasesHistoryTitle.
   ///

@@ -5,6 +5,8 @@ import '../../data/repositories/backend_read_contracts.dart';
 import '../../data/repositories/backend_read_repository.dart';
 import '../../data/repositories/report_contracts.dart';
 import '../../data/repositories/report_read_repository.dart';
+import '../../data/repositories/reconciliation_read_contracts.dart';
+import '../../data/repositories/reconciliation_read_repository.dart';
 
 /// Current calendar month [ReportPeriod] using YYYYMMDD integer business dates.
 ReportPeriod currentMonthReportPeriod([DateTime? now]) {
@@ -36,3 +38,12 @@ final recentDashboardDocumentsProvider = FutureProvider<DocumentHistoryPage>((
     (db) => BackendReadRepository(db).fetchDocumentHistory(limit: 3),
   );
 });
+
+final latestCashReconciliationProvider =
+    FutureProvider<LatestCashReconciliation?>((ref) async {
+      final session = await ref.watch(licensedDatabaseSessionProvider.future);
+      return session.read(
+        (db) =>
+            ReconciliationReadRepository(db).fetchLatestCashReconciliation(),
+      );
+    });

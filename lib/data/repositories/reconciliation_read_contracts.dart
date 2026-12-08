@@ -35,3 +35,19 @@ final class CashReconciliationExpected {
   final Money expectedBalance;
   final int sourceSequence;
 }
+
+final class LatestCashReconciliation {
+  const LatestCashReconciliation({
+    required this.businessDate,
+    required this.expectedBalance,
+    required this.actualBalance,
+    required this.variance,
+    required this.status,
+  });
+
+  final int businessDate;
+  final Money expectedBalance;
+  final Money actualBalance;
+  final Money variance;
+  final String status;
+}

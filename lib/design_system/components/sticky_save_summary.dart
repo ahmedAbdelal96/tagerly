@@ -17,6 +17,10 @@ class StickySaveSummary extends StatelessWidget {
     required this.pendingLabel,
     required this.isPending,
     required this.onSave,
+    this.netLabel,
+    this.paidLabel,
+    this.remainingLabel,
+    this.saveIcon,
   });
 
   final Money netTotal;
@@ -26,6 +30,10 @@ class StickySaveSummary extends StatelessWidget {
   final String pendingLabel;
   final bool isPending;
   final VoidCallback? onSave;
+  final String? netLabel;
+  final String? paidLabel;
+  final String? remainingLabel;
+  final IconData? saveIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +48,7 @@ class StickySaveSummary extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '${l10n.purchaseNetLabel} (${l10n.purchasePaidAmountLabel}: ${ArabicNumbers.formatMoney(paidAmount, currencyLabel: currency)} • ${l10n.purchaseRemainingLabel}: ${ArabicNumbers.formatMoney(remainingAmount, currencyLabel: currency)})',
+                '${netLabel ?? l10n.purchaseNetLabel} (${paidLabel ?? l10n.purchasePaidAmountLabel}: ${ArabicNumbers.formatMoney(paidAmount, currencyLabel: currency)} • ${remainingLabel ?? l10n.purchaseRemainingLabel}: ${ArabicNumbers.formatMoney(remainingAmount, currencyLabel: currency)})',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall,
@@ -58,7 +66,7 @@ class StickySaveSummary extends StatelessWidget {
           label: saveLabel,
           pendingLabel: pendingLabel,
           isPending: isPending,
-          icon: Icons.check_circle_outline,
+          icon: saveIcon ?? Icons.check_circle_outline,
           onPressed: onSave,
         ),
       ],
