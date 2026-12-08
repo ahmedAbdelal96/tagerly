@@ -113,7 +113,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
               if (items.isEmpty) return Text(l10n.expenseCategoryEmpty);
               _category ??= items.first;
               return DropdownButtonFormField<ExpenseCategory>(
-                value: _category,
+                initialValue: _category,
                 decoration: InputDecoration(
                   labelText: l10n.expenseCategoryLabel,
                 ),

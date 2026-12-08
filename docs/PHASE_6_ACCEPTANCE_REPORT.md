@@ -92,8 +92,10 @@ claim is made.
 - Full sequential `flutter test --reporter expanded`: **97 passed**.
 - `git diff --check`: **passed**.
 - `flutter analyze`: no errors; exits non-zero for the repository’s existing
-  69 informational deprecation notices. The new unused-variable warnings were
-  removed before handoff.
+  66 informational deprecation notices. One safe, directly relevant Flutter
+  deprecation was fixed in the expense category dropdown by replacing the
+  deprecated `value` parameter with `initialValue`; the remaining findings are
+  the repository-wide Material/Cupertino migration surface and test imports.
 - `flutter build apk --debug`: **blocked**. Gradle 9.5.0 attempts
   `https://services.gradle.org/distributions/gradle-9.5.0-all.zip` and Java 17
   reports `SSLHandshakeException: certificate_unknown` / `PKIX path building
@@ -110,3 +112,61 @@ claim is made.
 3. Perform Android-device release checks: encrypted database lifecycle,
    Keystore-backed storage, backup sharing/restore, worker scheduling and
    update-over-existing-APK migration.
+
+## Final release-readiness review
+
+**Review date:** 2026-12-08
+
+**Review baseline:** `e6f5947`
+
+### Functional guards
+
+The existing production guard suite was executed without duplicating backend
+validation. It passed coverage for anonymous cash sales, named credit/partial
+sales, supplier settlement, supplier-return settlement, duplicate operation
+identity, insufficient cash, insufficient stock, refreshable balances/reports,
+and return/reconciliation posting. No confirmed accounting defect was found,
+so no financial calculation or posting rule was changed.
+
+The monetary privacy control is not a current production feature. The Home
+visibility icon is a static visual cue; the approved UX specification marks
+masking as optional, and there is no existing persisted privacy contract to
+verify. No new setting was invented in this stabilization pass.
+
+Operations history currently receives `partyId` through
+`DocumentHistoryEntry`, not a party-name field. The existing read contract does
+not provide the name, so no unsafe UI-side lookup or new abstraction was added.
+
+### Mobile readiness
+
+The existing visual acceptance tests passed at 320, 360, 390 and 430 logical
+pixels, including 200% text scaling, compact invoice lines, sticky totals/save,
+footer value visibility, loading/error/empty states and overflow assertions.
+The measured invoice line height remains 96dp; the 390×884 evidence shows 6/10
+purchase lines and 5/10 sale lines. Keyboard-safe editor and numeric Arabic
+input coverage remains green in the existing widget flow tests. These are host
+Flutter tests, not Android runtime evidence.
+
+### Final gates
+
+- Focused backend guards: **25 passed**.
+- Focused UI/release-flow tests: **7 passed**.
+- Full sequential Flutter suite: **97 passed**.
+- Dart format: **passed** for the changed Dart file.
+- Full analyzer: **66 infos, no errors or warnings**.
+- `git diff --check`: **passed**.
+- Android build/device acceptance: **blocked/not run**. The verified TLS
+  failure is the Fortinet inspection leaf presented after the Gradle redirect;
+  the organization CA is absent from Java/Windows trust stores. Required IT
+  action: install the organization-approved Fortinet root/intermediate through
+  managed Windows and Java trust stores, verify the certificate fingerprint and
+  hostname chain with IT, then retry Gradle. Do not use `-k`, HTTP repositories,
+  disabled certificate checks, or a repository-local CA file.
+
+### Commercial readiness
+
+**Not commercially release-ready.** Host functional acceptance is green, but a
+trusted Android build plus physical/emulator verification of Keystore,
+encrypted DB lifecycle, activation, purchase/sale/returns/reconciliation,
+backup scheduling/sharing/restore, update preservation and low-end performance
+remain mandatory release blockers. No commercial APK was produced or claimed.
