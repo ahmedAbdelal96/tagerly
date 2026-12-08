@@ -76,6 +76,9 @@ These rules apply to all future work in this repository. This file is persistent
 - Use real SQLite integration tests, encrypted release-device checks, migration fixtures from every supported version, backup/restore verification and update-over-existing-APK tests before live data. Use mock repositories only for dev/test; never show fabricated success in production UI.
 - Enable and test SQLite foreign keys, durable transaction settings, WAL/encryption compatibility and safe backups before storing real financial data. A raw DB copy that ignores WAL is not a backup.
 - Keep signing keys, license private keys, recovery secrets and customer data out of source control, logs and unprotected temporary files. License failure must not erase data; restore must not silently move a device license.
+- No commercial release is allowed until data-preservation and migration
+  acceptance passes for every supported upgrade path, including encrypted
+  fixtures, failure/retry recovery and update-over-existing-APK evidence.
 
 ## Review checklist
 

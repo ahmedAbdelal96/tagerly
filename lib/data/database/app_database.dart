@@ -1182,22 +1182,23 @@ class AppDatabase extends _$AppDatabase {
       throw const DatabaseFailure('empty_passphrase');
     }
 
-    void configureRawDb(sqlite.Database rawDb) {
-      final escaped = passphrase.replaceAll("'", "''");
-      rawDb.execute("PRAGMA key = '$escaped';");
-      final cipherRows = rawDb.select('PRAGMA cipher;');
-      if (cipherRows.isEmpty || cipherRows.first.values.first == null) {
-        throw const DatabaseFailure('encryption_unavailable');
-      }
-      rawDb.select('SELECT count(*) FROM sqlite_master;');
-      rawDb.execute('PRAGMA foreign_keys = ON;');
-      rawDb.execute('PRAGMA journal_mode = WAL;');
-      rawDb.execute('PRAGMA synchronous = FULL;');
-    }
-
     final executor = runInBackground
-        ? NativeDatabase.createInBackground(file, setup: configureRawDb)
-        : NativeDatabase(file, setup: configureRawDb);
+        ? NativeDatabase.createInBackground(
+            file,
+            setup: (rawDb) => _configureEncryptedRawDb(
+              rawDb,
+              passphrase,
+              configureDurability: true,
+            ),
+          )
+        : NativeDatabase(
+            file,
+            setup: (rawDb) => _configureEncryptedRawDb(
+              rawDb,
+              passphrase,
+              configureDurability: true,
+            ),
+          );
     return AppDatabase(
       executor,
       isEncrypted: true,
@@ -1207,6 +1208,34 @@ class AppDatabase extends _$AppDatabase {
   }
 
   final bool isEncrypted;
+
+  /// Latest production schema. The Drift getter and backup manifest use the
+  /// same value so app/database compatibility cannot drift silently.
+  static const currentSchemaVersion = 9;
+
+  /// Reads an existing encrypted file without constructing Drift or running
+  /// migrations.
+  static int readEncryptedSchemaVersion({
+    required File file,
+    required String passphrase,
+  }) {
+    sqlite.Database? rawDb;
+    try {
+      rawDb = sqlite.sqlite3.open(file.path, mode: sqlite.OpenMode.readOnly);
+      _configureEncryptedRawDb(rawDb, passphrase, configureDurability: false);
+      final value = rawDb.select('PRAGMA user_version').first.values.first;
+      if (value is! int) {
+        throw const DatabaseFailure('database_schema_version_invalid');
+      }
+      return value;
+    } on DatabaseFailure {
+      rethrow;
+    } catch (_) {
+      throw const DatabaseFailure('database_open_failed');
+    } finally {
+      rawDb?.close();
+    }
+  }
 
   /// The live file used by the production bootstrap, if this is file-backed.
   final File? backingFile;
@@ -1219,7 +1248,7 @@ class AppDatabase extends _$AppDatabase {
   final String? encryptionKey;
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -2527,5 +2556,24 @@ class AppDatabase extends _$AppDatabase {
         errorDetail: error.toString(),
       );
     }
+  }
+}
+
+void _configureEncryptedRawDb(
+  sqlite.Database rawDb,
+  String passphrase, {
+  required bool configureDurability,
+}) {
+  final escaped = passphrase.replaceAll("'", "''");
+  rawDb.execute("PRAGMA key = '$escaped';");
+  final cipherRows = rawDb.select('PRAGMA cipher;');
+  if (cipherRows.isEmpty || cipherRows.first.values.first == null) {
+    throw const DatabaseFailure('encryption_unavailable');
+  }
+  rawDb.select('SELECT count(*) FROM sqlite_master;');
+  if (configureDurability) {
+    rawDb.execute('PRAGMA foreign_keys = ON;');
+    rawDb.execute('PRAGMA journal_mode = WAL;');
+    rawDb.execute('PRAGMA synchronous = FULL;');
   }
 }

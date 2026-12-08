@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -363,6 +365,9 @@ void main() {
       reopened.partyBalances,
     )..where((row) => row.partyId.equals(customerId))).getSingle();
     expect(customerAfter.receivableMinor, 170);
+    final canonicalDigestBeforeRestore = await _canonicalDatabaseDigest(
+      reopened,
+    );
 
     final backup = EncryptedBackupService(
       database: reopened,
@@ -414,6 +419,10 @@ void main() {
       (await restoredDb.select(restoredDb.financialDocuments).get()).length,
       greaterThanOrEqualTo(10),
     );
+    expect(
+      await _canonicalDatabaseDigest(restoredDb),
+      canonicalDigestBeforeRestore,
+    );
 
     // Retrying a posted sale must return the same document and not double-post.
     final retry = await SalePostingRepository(reopened).postSale(
@@ -438,4 +447,36 @@ void main() {
     expect(retry.wasExisting, isTrue);
     expect(retry.documentId, cashSale.documentId);
   });
+}
+
+Future<String> _canonicalDatabaseDigest(AppDatabase database) async {
+  final tables = await database.customSelect('''
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+    ORDER BY name
+  ''').get();
+  final canonical = StringBuffer();
+  for (final table in tables) {
+    final name = table.read<String>('name');
+    final quoted = '"${name.replaceAll('"', '""')}"';
+    final rows = await database
+        .customSelect('SELECT * FROM $quoted ORDER BY rowid')
+        .get();
+    canonical
+      ..write(name)
+      ..write('|')
+      ..writeln(rows.length);
+    for (final row in rows) {
+      for (final entry in row.data.entries) {
+        canonical
+          ..write(entry.key)
+          ..write('=')
+          ..write(entry.value ?? '<null>')
+          ..write('\u001f');
+      }
+      canonical.write('\n');
+    }
+  }
+  return sha256.convert(utf8.encode(canonical.toString())).toString();
 }

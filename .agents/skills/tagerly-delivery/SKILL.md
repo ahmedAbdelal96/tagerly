@@ -14,6 +14,9 @@ description: "Use when planning a Tagerly task, finishing a phase, reviewing a P
 - Keep docs current: one authoritative rule, cross-reference instead of duplicate reports; record confirmed owner decision with ID and evidence. Avoid sprawling docs for small changes. Document public contract changes, migration and known limitations. Do not create a new phase without owner approval.
 - Use descriptive commits (e.g. `fix(db): preserve multi-line purchase price events`), small coherent diff. Keep lockfile and generated files according to repo policy. Never commit private signing/license keys, secrets, customer data, machine SDK paths, build artifacts, unapproved certificates. Inspect status and history; no force push, destructive reset, rewrite or deletion. Only push/merge when authorized; preserve remote/local unrelated histories with explicit reviewed integration. Current Draft PRs and TLS blocker are context, not permission to merge or bypass.
 - For security/device gates, do not label debug-signed test build production. Android verification, ABI, update/restore and low-end performance are mandatory before commercial release. Don't repeat known blocked commands unnecessarily unless environment changed; report exact owner action.
+- Never approve a commercial release without data-preservation and migration
+  acceptance for every supported upgrade path, including encrypted fixtures,
+  failure/retry recovery and update-over-existing-APK evidence.
 
 ## Handoff format
 1. Role, scope and commit/branch (actual).

@@ -243,3 +243,81 @@ rule change was made.
 and no verified data-loss defect remains in the tested paths, but Android build,
 signing, device lifecycle and failure-recovery gates are mandatory and remain
 open.
+
+## Critical data-safety and update hardening
+
+**Review date:** 2026-12-08 (Africa/Cairo)
+
+**Review baseline:** `485e14bfb36dc829c818bbc60426c8bf0b4a9765`
+
+**Role:** Backend & Release Engineer. UI screens and financial rules were not
+changed.
+
+### Implemented host hardening
+
+- Centralized the production schema constant at v9 and added a raw encrypted
+  schema read before Drift initialization. Future schemas are rejected without
+  replacement; same-schema startup does not create a migration snapshot.
+- Added a shared OS file lock beside the database. Migration, backup and
+  restore maintenance now wait for the same lock across independent owners;
+  Windows lock contention retries for up to 30 seconds. The lock file contains
+  no business data.
+- Before an existing schema-changing open, the bootstrap creates a temporary
+  encrypted SQLite3MC recovery snapshot using the existing backup snapshot
+  mechanism. Migration success runs integrity/FK checks and removes the
+  temporary snapshot; a migration failure leaves it and the original database
+  available for a safe retry. This is not a user-visible backup history.
+- Added a deterministic ordered digest over every restored table in the Phase 6
+  encrypted backup scenario and compare it before/after restore, in addition to
+  independent cash, stock, party and report assertions.
+- Release signing now reads ignored external `android/key.properties`, binds
+  the release build to that configuration and fails the release tasks when the
+  owner-approved keystore and all credentials are unavailable. The application
+  ID remains `com.devspherex.tagerly`; no key or password was added.
+- Added a permanent rule to `AGENTS.md` and the repository delivery skill:
+  commercial release requires data-preservation and migration acceptance for
+  every supported upgrade path.
+
+### Migration and preservation evidence
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| Fresh encrypted v9 initialization and reopen | **PASS on Windows host** | Production bootstrap health gate and lifecycle tests preserve a committed marker. |
+| Reconstructed encrypted v1→v9 direct upgrade | **PASS** | Historical v1 fixture is reconstructed from the committed migration contract; it preserves the supported purchase-price facts. It is not an actual previous-release customer database. |
+| Complete financial preservation digest through backup/restore | **PASS on Windows host** | Phase 6 digest covers all current tables in the encrypted restore scenario, plus independent financial invariants. |
+| Future schema rejection and no replacement | **PASS on Windows host** | v10 marker test leaves the encrypted file unchanged. |
+| Failure before/inside migration and retry checkpoint | **PASS simulated host fault** | Version-mismatch fixture forces migration failure; encrypted recovery snapshot remains and the original marker survives repeated retry. This is not a process-kill or power-loss result. |
+| Cross-owner maintenance lock | **PASS on Windows host** | Independent lock owners serialize; backup/restore use the same lock. Android cross-process behavior remains unverified. |
+| Every historical release fixture / actual APK database | **NOT TESTED** | Git history identifies schema changes through v9, but no actual prior-release APK/database fixtures are present; only reconstructed fixtures are used. |
+| Exception injection at every migration statement | **NOT TESTED** | Current migration code has no injection seam; the practical version-mismatch failure path is covered without changing production schema. |
+| Disk-full, subprocess kill, power-loss and physical recovery | **NOT TESTED** | Requires controlled OS/device fault injection; no destructive simulation was claimed as device evidence. |
+
+### Signing owner actions
+
+The owner must create the commercial keystore offline, record the public
+certificate SHA-256 fingerprint, store encrypted offline recovery copies with
+restricted access, and provide the release pipeline only the external
+`key.properties` values (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`). The file and keystore remain ignored and outside Git. The
+fingerprint must be checked with `apksigner` for every release; no commercial
+key was generated in this task.
+
+### Updated release gate
+
+The host-side hardening and preservation checks are **PASS** where stated above.
+Actual signed APK installation/update, Keystore continuity, WorkManager after
+reboot, Android migration interruption, low-end performance and TLS remediation
+remain **BLOCKED/NOT TESTED** as recorded earlier. Commercial release remains
+**BLOCKED**.
+
+### Current hardening run
+
+- `flutter test --reporter expanded`: **PASS — 103 tests** (sequential).
+- Focused lifecycle, migration, backup and preservation tests: **PASS**.
+- `dart format --set-exit-if-changed`: **PASS**; `git diff --check`: **PASS**.
+- `flutter analyze`: **66 existing info-level deprecation findings**, no new
+  warning/error findings; the command exits non-zero because the repository
+  treats those infos as analyzer findings.
+- Current Windows encrypted-backup sample: source **1,183,744 bytes**,
+  authenticated backup **1,184,080 bytes**, creation **10,108 ms**. Android
+  startup, migration, memory and storage measurements remain **NOT TESTED**.

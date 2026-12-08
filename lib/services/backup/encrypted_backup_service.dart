@@ -9,6 +9,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../core/errors/app_error.dart';
 import '../../data/database/app_database.dart';
+import '../../data/database/database_lifecycle_lock.dart';
 import '../security/security_contracts.dart';
 import 'backup_contracts.dart';
 import 'backup_crypto.dart';
@@ -32,7 +33,7 @@ final class EncryptedBackupService {
   static const _automaticSecretKey = 'backup.automatic.secret.v1';
   static const _recoverySecretKey = 'backup.recovery.secret.v1';
   static const _productId = 'tagerly';
-  static const _currentSchemaVersion = 9;
+  static const _currentSchemaVersion = AppDatabase.currentSchemaVersion;
 
   final AppDatabase database;
   final SecureStorage storage;
@@ -40,9 +41,64 @@ final class EncryptedBackupService {
   final DateTime Function() _now;
   final Random _random;
   Future<void> _serial = Future<void>.value();
+  bool _maintenanceLockHeld = false;
 
   File get automaticFile =>
       File(p.join(privateDirectory.path, automaticFileName));
+
+  /// Creates a temporary encrypted recovery checkpoint for a schema
+  /// migration. It is not a user-visible backup and is deleted only after the
+  /// migrated database has been validated.
+  Future<File> createMigrationRecoverySnapshot({
+    required File destination,
+  }) async => _withLock(() async {
+    final source = database.backingFile;
+    final sourceKey = database.encryptionKey;
+    if (!database.isEncrypted || source == null || sourceKey == null) {
+      throw const DatabaseFailure('encrypted_file_database_required');
+    }
+    if (!await source.exists()) {
+      throw const DatabaseFailure('database_file_missing');
+    }
+    if (await destination.exists()) {
+      final existing = await _readSnapshotHealth(destination, sourceKey);
+      if (existing.schemaVersion < AppDatabase.currentSchemaVersion) {
+        return destination;
+      }
+      throw const DatabaseFailure('migration_recovery_invalid');
+    }
+    await _ensureDirectory(destination.parent);
+    await _copyEncryptedDatabase(
+      source: source,
+      sourceKey: sourceKey,
+      destination: destination,
+      destinationKey: sourceKey,
+    );
+    final health = await _readSnapshotHealth(destination, sourceKey);
+    if (health.schemaVersion >= AppDatabase.currentSchemaVersion) {
+      throw const DatabaseFailure('migration_recovery_invalid');
+    }
+    return destination;
+  });
+
+  /// Runs migration, backup and restore maintenance under one file lock that
+  /// is also visible to separate isolates or Android processes.
+  Future<T> withMaintenanceLock<T>(Future<T> Function() action) async {
+    if (_maintenanceLockHeld) return action();
+    final source = database.backingFile;
+    if (source == null) return action();
+    return withDatabaseLifecycleLock(
+      databaseFile: source,
+      action: () async {
+        _maintenanceLockHeld = true;
+        try {
+          return await action();
+        } finally {
+          _maintenanceLockHeld = false;
+        }
+      },
+    );
+  }
 
   Future<RecoverySecretStatus> recoverySecretStatus() async =>
       RecoverySecretStatus(
@@ -694,7 +750,7 @@ final class EncryptedBackupService {
     _serial = completer.future;
     await previous;
     try {
-      return await action();
+      return await withMaintenanceLock(action);
     } finally {
       completer.complete();
     }

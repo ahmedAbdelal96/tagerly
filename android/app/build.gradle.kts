@@ -1,8 +1,24 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val releaseSigningProperties = Properties()
+val releaseSigningFile = rootProject.file("key.properties")
+if (releaseSigningFile.isFile) {
+    FileInputStream(releaseSigningFile).use { releaseSigningProperties.load(it) }
+}
+val releaseStorePath = releaseSigningProperties.getProperty("storeFile")
+val releaseStoreFile = releaseStorePath?.let { rootProject.file(it) }
+val releaseSigningReady = !releaseStorePath.isNullOrBlank() &&
+    releaseStoreFile?.isFile == true &&
+    !releaseSigningProperties.getProperty("storePassword").isNullOrBlank() &&
+    !releaseSigningProperties.getProperty("keyAlias").isNullOrBlank() &&
+    !releaseSigningProperties.getProperty("keyPassword").isNullOrBlank()
 
 android {
     namespace = "com.devspherex.tagerly"
@@ -29,11 +45,32 @@ android {
         versionName = flutter.versionName
     }
 
+    val releaseSigning = signingConfigs.create("release")
+    if (!releaseStorePath.isNullOrBlank()) {
+        releaseStoreFile?.let { releaseSigning.storeFile = it }
+        releaseSigning.storePassword = releaseSigningProperties.getProperty("storePassword")
+        releaseSigning.keyAlias = releaseSigningProperties.getProperty("keyAlias")
+        releaseSigning.keyPassword = releaseSigningProperties.getProperty("keyPassword")
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Production credentials are external and ignored by Git. With
+            // no complete key.properties, release packaging fails closed
+            // instead of silently using the debug signing identity.
+            signingConfig = releaseSigning
+        }
+    }
+}
+
+tasks.matching {
+    it.name == "preReleaseBuild" || it.name == "validateSigningRelease"
+}.configureEach {
+    doFirst {
+        if (!releaseSigningReady) {
+            throw GradleException(
+                "Release signing is unavailable. Configure ignored android/key.properties with the owner-approved keystore; debug signing is not permitted.",
+            )
         }
     }
 }
