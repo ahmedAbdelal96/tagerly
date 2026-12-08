@@ -35,9 +35,11 @@ object TagerlySecureStorageChannel {
                             result.success(null)
                         }
                         "secureDelete" -> {
-                            preferences(context).edit()
-                                .remove(requireKey(call.argument<String>("key")))
-                                .apply()
+                            if (!preferences(context).edit()
+                                    .remove(requireKey(call.argument<String>("key")))
+                                    .commit()) {
+                                throw IllegalStateException("secure_storage_delete_failed")
+                            }
                             result.success(null)
                         }
                         "installationId" -> {
@@ -107,9 +109,11 @@ object TagerlySecureStorageChannel {
         val packed = ByteArray(nonce.size + ciphertext.size)
         nonce.copyInto(packed, 0)
         ciphertext.copyInto(packed, nonce.size)
-        preferences(context).edit()
-            .putString(key, Base64.encodeToString(packed, Base64.NO_WRAP))
-            .apply()
+        if (!preferences(context).edit()
+                .putString(key, Base64.encodeToString(packed, Base64.NO_WRAP))
+                .commit()) {
+            throw IllegalStateException("secure_storage_write_failed")
+        }
     }
 
     private fun encode(bytes: ByteArray): String = Base64.encodeToString(

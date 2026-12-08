@@ -278,6 +278,8 @@ void main() {
     );
     final file = File(p.join(directory.path, 'v1.db'));
     final raw = sqlite.sqlite3.open(file.path);
+    const migrationKey = 'phase-3-2-migration-key';
+    raw.execute("PRAGMA key = '$migrationKey';");
     raw.execute('''
       CREATE TABLE catalog_products (
         id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
@@ -332,7 +334,11 @@ void main() {
     raw.close();
 
     await db.close();
-    final migrated = AppDatabase(NativeDatabase(file));
+    final migrated = AppDatabase.encryptedFile(
+      file: file,
+      passphrase: migrationKey,
+      runInBackground: false,
+    );
     final health = await migrated.inspectHealth();
     expect(health.isReady, isTrue, reason: health.errorDetail);
     expect(health.schemaVersion, 9);

@@ -170,3 +170,76 @@ trusted Android build plus physical/emulator verification of Keystore,
 encrypted DB lifecycle, activation, purchase/sale/returns/reconciliation,
 backup scheduling/sharing/restore, update preservation and low-end performance
 remain mandatory release blockers. No commercial APK was produced or claimed.
+
+## Database lifecycle and update acceptance
+
+**Review date:** 2026-12-08 (Africa/Cairo)
+
+**Review baseline:** `eebc87b1f0f26134a529d8b00e82ac8a70526c4d`
+
+**Scope:** Backend and release/data-safety only. No UI redesign or financial
+rule change was made.
+
+### Verified changes
+
+- `ProductionDatabaseBootstrap` now performs an actual encrypted open and
+  health check before returning the database. Failed/corrupt/wrong-key opens
+  are closed and fail with `database_open_failed`; no empty replacement or
+  plaintext fallback is created. Production readiness requires the expected
+  cipher, WAL, `synchronous=FULL` and foreign keys.
+- Android secure storage now uses synchronous `SharedPreferences.commit()` for
+  installation identity, database key, activation and related protected
+  values. A failed durable write/delete returns an error instead of leaving a
+  critical value pending asynchronously.
+- The implemented v1-to-v9 migration fixture is now encrypted with SQLite3MC
+  and is migrated directly to v9, preserving the historical purchase price
+  event and latest-price projection.
+- Added focused host lifecycle coverage for first open/reopen, committed-data
+  preservation, missing key, wrong key, encryption, WAL, FULL sync, FK and
+  no-replacement behavior.
+
+### Gate matrix
+
+| Gate | Status | Evidence / limitation |
+|---|---|---|
+| Host first open and repeated encrypted reopen | **PASS** | New lifecycle test; committed marker and v9 health survive close/reopen. |
+| Host missing/wrong key and plaintext rejection | **PASS** | New lifecycle test plus existing encryption regression; file remains encrypted and unchanged. |
+| Implemented schema migration, direct skipped v1→v9 | **PASS** | Encrypted populated v1 fixture in `phase_3_2_backend_test.dart`; price history preserved. |
+| All historical release fixtures and downgrade/future-schema matrix | **NOT TESTED** | Repository contains only the implemented v1 fixture; no additional release fixtures were invented. |
+| Phase 6 financial data preservation and encrypted backup/restore | **PASS on Windows host** | Existing encrypted E2E and backup/restore tests; 100 full-suite tests pass. |
+| Independent ordered digest of every canonical table | **NOT TESTED** | Existing E2E verifies independent financial facts and integrity, but does not emit a complete canonical-table digest. |
+| Migration interruption, process kill, disk-full and power-loss recovery | **NOT TESTED** | Requires fault injection and/or Android process/device execution; no destructive fallback was added. |
+| Concurrent UI/worker/backup/restore across process boundaries | **NOT TESTED** | Existing service lock is in-process; SQLite backup is WAL-aware. Cross-process Android evidence is still required. |
+| Android application identity/update-over-install/signature | **BLOCKED** | `com.devspherex.tagerly`, version `0.1.0+1`/versionCode 1 are configured; release Gradle still uses debug signing and no production key is authorized. No APK/apksigner evidence. |
+| Android build | **BLOCKED** | Gradle 9.5 download fails with Fortinet inspection certificate `PKIX`/`certificate_unknown`; no TLS bypass was used. |
+| Physical Android/Keystore/WorkManager/reboot/update acceptance | **BLOCKED** | `adb devices` returned no Android device; only Windows, Chrome and Edge were available. |
+| Host quality gates | **PASS** | `dart format`, `git diff --check`, focused tests and full `flutter test` pass; `flutter analyze` exits 0 with 66 existing infos and no errors/warnings. |
+
+### Host measurements
+
+- Full sequential `flutter test --reporter expanded`: **100 passed**, wall time
+  **64 seconds** on the available Windows host.
+- The current encrypted backup fixture reported **1,183,744 bytes** source,
+  **1,184,080 bytes** authenticated backup and **9,929 ms** creation time;
+  the test runner did not expose peak memory for this fixture.
+- The existing relational evidence remains host-only: 10k/100k bounded query
+  measurements and encrypted Phase 6 posting measurements are recorded in the
+  earlier audit section. Android cold/warm startup, migration, RSS, storage
+  overhead and low-end 15-year behavior remain unmeasured.
+
+### Required release actions
+
+1. IT must provide the organization-approved Fortinet root/intermediate CA via
+   managed Windows and Java trust stores (or a clean trusted build
+   environment), verify the certificate fingerprint/hostname chain, and retry
+   Gradle normally. Do not use `-k`, HTTP repositories or disabled TLS checks.
+2. The owner must authorize and provide the production signing configuration;
+   never ship the current debug signing fallback.
+3. Run the two-version signed APK update matrix on a physical low-end Android
+   device, including Keystore/key/license continuity, migration interruption,
+   reboot, worker/backup, restore, new postings and second update.
+
+**Commercial readiness:** **BLOCKED / not ready**. Host acceptance is improved
+and no verified data-loss defect remains in the tested paths, but Android build,
+signing, device lifecycle and failure-recovery gates are mandatory and remain
+open.

@@ -16,10 +16,25 @@ final class ProductionDatabaseBootstrap {
     if (key.isEmpty) {
       throw const DatabaseFailure('database_key_unavailable');
     }
-    return AppDatabase.encryptedFile(
+    final database = AppDatabase.encryptedFile(
       file: file,
       passphrase: key,
       runInBackground: true,
     );
+    try {
+      final health = await database.inspectHealth();
+      if (!health.isReady ||
+          !health.isEncrypted ||
+          health.cipherVersion == 'none' ||
+          health.journalMode.toLowerCase() != 'wal' ||
+          health.synchronousMode != 2 ||
+          !health.foreignKeysEnabled) {
+        throw const DatabaseFailure('database_open_failed');
+      }
+      return database;
+    } catch (_) {
+      await database.close();
+      rethrow;
+    }
   }
 }
